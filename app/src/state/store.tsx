@@ -24,6 +24,10 @@ export interface Settings {
   /** 'auto' follows the phone's region setting; otherwise a region tag you picked. */
   region: string;
   blocked: string[];
+  /** Whether you've confirmed the region on first launch. */
+  regionConfirmed: boolean;
+  /** Birds you've marked as favourites. */
+  favourites: string[];
   /** Which font and colour look is active (see theme.ts). */
   look: string;
   /** Which type style is active (see theme.ts). */
@@ -36,6 +40,8 @@ const DEFAULT_SETTINGS: Settings = {
   worldwide: false,
   region: 'auto',
   blocked: [],
+  regionConfirmed: false,
+  favourites: [],
   look: DEFAULT_LOOK,
   type: DEFAULT_TYPE,
 };

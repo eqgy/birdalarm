@@ -42,6 +42,7 @@ export default function LibraryScreen() {
                 </View>
                 <Text numberOfLines={2} style={[{ color: C.text, marginTop: 8 }, display(15)]}>
                   {bird.commonName}
+                  {settings.favourites.includes(bird.id) && ' ♥'}
                 </Text>
               </Press>
               <View style={styles.toggleRow}>

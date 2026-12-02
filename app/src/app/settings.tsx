@@ -87,7 +87,8 @@ export default function SettingsScreen() {
         })}
       </View>
       <Body style={{ fontSize: 13, lineHeight: 19, marginTop: 10 }}>
-        Auto uses your phone&apos;s region setting, never your location.
+        Auto uses your phone&apos;s region setting, never your location. If you change it, you&apos;ll hear a
+        different bird from family who haven&apos;t.
       </Body>
 
       <Label style={{ marginTop: 32, marginBottom: 4 }}>Birds</Label>

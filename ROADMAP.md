@@ -15,14 +15,14 @@ The current TestFlight build. It covers multiple alarms with snooze, the bird of
 
 ## v1.1: quick wins
 
-1. **Photo crops.** Work out an up/down/left/right focus point for every photo once, ahead of time, with a manual override per bird. Starts with the Eastern Phoebe.
+1. **Photo crops.** *(Up/down focus and Eastern Phoebe done; automatic focus for every photo still to do.)* Work out an up/down/left/right focus point for every photo once, ahead of time, with a manual override per bird. Starts with the Eastern Phoebe.
 2. **56 more North American birds.** The 50 already picked, plus 6 night birds: Common Nighthawk, Chuck-will's-widow, Barn Owl, Northern Saw-whet Owl, Western Screech Owl and Common Poorwill. Waiting on the song files.
-3. **Gentle start.** Every song starts at about 15% volume and reaches full volume after 20 seconds. Always on. The fade is built into the song files, because AlarmKit can't fade the volume.
-4. **Region on first launch.** Detect the region and ask the user to confirm it.
-5. **Show the bird when the alarm rings.** Unless guess mode is on, the alarm's title is the bird's name instead of "Good morning". After Stop, a Live Activity shows the bird's photo for a couple of minutes, if iOS allows the app to start one without a server. The first step is a test build to find out whether that works and how big a photo a Live Activity can show.
+3. **Gentle start.** *(Done.)* Every song starts at about 15% volume and reaches full volume after 20 seconds. Always on. The fade is built into the song files, because AlarmKit can't fade the volume.
+4. **Region on first launch.** *(Done.)* Detect the region and ask the user to confirm it.
+5. **Show the bird when the alarm rings.** *(Name as title and photo in the ringing Live Activity done; the after-Stop Live Activity needs a test build.)* Unless guess mode is on, the alarm's title is the bird's name instead of "Good morning". After Stop, a Live Activity shows the bird's photo for a couple of minutes, if iOS allows the app to start one without a server. The first step is a test build to find out whether that works and how big a photo a Live Activity can show.
 6. **Overnight Live Activity.** It starts just under 8 hours before the next alarm (Apple's limit) and shows the alarm time and a countdown, then hands over to the alarm.
-7. **Favourites.** Mark birds you love. A favourite can be used as an alarm, with the out-of-sync warning.
-8. **Share card.** A share button opens the iPhone share menu with a small card showing today's bird and how many times you snoozed ("Woke to a Wood Thrush · snoozed twice"). Wordle-style, for the family chat. In guess mode, the card also shows whether you guessed it.
+7. **Favourites.** *(Marking done; using one as an alarm still to do.)* Mark birds you love. A favourite can be used as an alarm, with the out-of-sync warning.
+8. **Share card.** *(Text share done; snooze count and picture card still to do.)* A share button opens the iPhone share menu with a small card showing today's bird and how many times you snoozed ("Woke to a Wood Thrush · snoozed twice"). Wordle-style, for the family chat. In guess mode, the card also shows whether you guessed it.
 
 ## Android: next
 

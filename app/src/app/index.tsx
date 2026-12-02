@@ -15,7 +15,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import {
-  AccessibilityInfo, Animated, Easing, ScrollView, type ScrollViewInstance, Platform, StyleSheet, Text, View, useWindowDimensions,
+  AccessibilityInfo, Animated, Easing, ScrollView, Share, type ScrollViewInstance, Platform, StyleSheet, Text, View, useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -216,6 +216,34 @@ function Chip({ children, onPress }: { children: string; onPress?: () => void })
     <Press onPress={onPress} accessibilityRole="link" hitSlop={4} style={style}>{text}</Press>
   ) : (
     <View style={style}>{text}</View>
+  );
+}
+
+/** Favourite and Share, under the song. Share only shows for today's bird. */
+function Actions({ bird, label }: { bird: LibraryBird; label: string }) {
+  const { settings, update } = useStore();
+  const { C, SANS } = useTheme();
+  const fav = settings.favourites.includes(bird.id);
+  const toggleFav = () =>
+    update({ favourites: fav ? settings.favourites.filter((id) => id !== bird.id) : [...settings.favourites, bird.id] });
+  const share = () => {
+    const quote = bird.listen ? songQuote(bird.listen) : undefined;
+    const first = label === 'woke you up' ? `Woke up to the ${bird.commonName} today.` : `Today's bird is the ${bird.commonName}.`;
+    Share.share({ message: [first, quote && `Listen for "${quote}".`, 'Dawn Chorus'].filter(Boolean).join(' ') }).catch(() => {});
+  };
+  const pill = [styles.pill, { borderColor: C.line }];
+  const text = { color: C.text, fontFamily: SANS, fontSize: 14 };
+  return (
+    <View style={styles.actions}>
+      <Press onPress={toggleFav} accessibilityRole="button" accessibilityState={{ selected: fav }} style={pill}>
+        <Text style={text}>{fav ? '♥ Favourite' : '♡ Favourite'}</Text>
+      </Press>
+      {label !== 'from the library' && (
+        <Press onPress={share} accessibilityRole="button" style={pill}>
+          <Text style={text}>Share</Text>
+        </Press>
+      )}
+    </View>
   );
 }
 
@@ -490,6 +518,9 @@ function BirdScene({ bird, label, showBack }: { bird: LibraryBird; label: string
           <FadeIn delay={2800}>
             <SongPlayer bird={bird} shade={shade} still={still} />
           </FadeIn>
+          <FadeIn delay={3100}>
+            <Actions bird={bird} label={label} />
+          </FadeIn>
           <FadeIn delay={3400}>
             <MoreHint
               bird={bird}
@@ -653,6 +684,8 @@ function BirdScene({ bird, label, showBack }: { bird: LibraryBird; label: string
 }
 
 const styles = StyleSheet.create({
+  actions: { flexDirection: 'row', gap: 10, marginTop: 18 },
+  pill: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 999, paddingVertical: 9, paddingHorizontal: 16 },
   header: { position: 'absolute', top: 0, left: 0, right: 0 },
   fade: { position: 'absolute', left: 0, right: 0 },
   words: { paddingHorizontal: 28, width: '100%', maxWidth: 560, alignSelf: 'center' },

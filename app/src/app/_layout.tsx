@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { RegionCheck } from '@/components/region-check';
 import { Sky } from '@/components/sky';
 import { TAB_BAR_HEIGHT, useTheme, Press } from '@/components/ui';
 import { StoreProvider } from '@/state/store';
@@ -62,6 +63,7 @@ function Shell() {
           </TabList>
         </Tabs>
       )}
+      {(loaded || error) && <RegionCheck />}
     </>
   );
 }
