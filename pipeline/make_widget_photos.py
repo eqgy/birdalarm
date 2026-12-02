@@ -1,6 +1,6 @@
 """Make the square bird photos the widget shows (app/targets/alarm-widget/birds/<id>.jpg).
 
-Crops each library photo to a square centred on the bird (focusX in photos.json) and scales it
+Crops each library photo to a square centred on the bird (focusX and focusY in photos.json) and scales it
 to 300px, about 17 KB each. Run after fetch_photos.py when birds or photos change.
 Usage: python pipeline/make_widget_photos.py
 """
@@ -19,7 +19,8 @@ for bid, c in credits.items():
     side = min(im.size)
     cx = int(im.width * c.get("focusX", 0.5))
     left = max(0, min(im.width - side, cx - side // 2))
-    top = (im.height - side) // 2
+    cy = int(im.height * c.get("focusY", 0.5))
+    top = max(0, min(im.height - side, cy - side // 2))
     im.crop((left, top, left + side, top + side)).resize((300, 300), Image.LANCZOS).save(
         out / f"{bid}.jpg", quality=80, optimize=True)
 print(len(credits), "widget photos written")

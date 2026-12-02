@@ -228,7 +228,8 @@
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Sayornis_phoebe_-Owen_Conservation_Park,_Madison,_Wisconsin,_USA-8.jpg",
     "file": "Sayornis_phoebe_-Owen_Conservation_Park,_Madison,_Wisconsin,_USA-8.jpg",
-    "focusX": 0.48
+    "focusX": 0.32,
+    "focusY": 0.3
   },
   "white-crowned-sparrow": {
     "artist": "Wolfgang Wander",

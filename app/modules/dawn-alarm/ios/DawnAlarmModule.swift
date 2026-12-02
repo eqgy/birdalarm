@@ -22,6 +22,8 @@ import SwiftUI
 /// so the widget can read it.
 struct DawnAlarmMetadata: AlarmMetadata {
   var birdName: String = ""
+  /// The bird's id, which is also the name of its photo in the widget's assets.
+  var birdId: String = ""
 }
 
 struct AlarmRequest: Record {
@@ -34,6 +36,7 @@ struct AlarmRequest: Record {
   @Field var sound: String? = nil
   /// The bird dealt to this morning, shown on the Live Activity while snoozing.
   @Field var birdName: String = ""
+  @Field var birdId: String = ""
   /// Minutes Snooze waits before ringing again. 0 = no Snooze button.
   @Field var snoozeMinutes: Double = 0
 }
@@ -132,7 +135,7 @@ public class DawnAlarmModule: Module {
 
     let attributes = AlarmAttributes<DawnAlarmMetadata>(
       presentation: presentation,
-      metadata: DawnAlarmMetadata(birdName: request.birdName),
+      metadata: DawnAlarmMetadata(birdName: request.birdName, birdId: request.birdId),
       tintColor: Color(red: 0.79, green: 0.47, blue: 0.37))
 
     let sound: AlertConfiguration.AlertSound

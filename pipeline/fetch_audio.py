@@ -180,12 +180,17 @@ def ffmpeg(*args: str) -> None:
                     "-map_metadata", "-1", "-fflags", "+bitexact", out], check=True)
 
 
+# Gentle start: the alarm begins at 15% volume and reaches full volume at 20 s. AlarmKit can't
+# fade the volume itself, so the fade is built into the alarm file. The playback file has none.
+GENTLE_START = "volume='min(1,0.15+0.85*t/20)':eval=frame"
+
+
 def make_files(src: Path, bid: str) -> None:
     # Skip leading quiet, even out the loudness, and fade the ends so it doesn't click.
     head = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.2,highpass=f=300"
     norm = "loudnorm=I=-14:TP=-1.5:LRA=11"
     ffmpeg("-i", str(src), "-t", str(ALARM_SECONDS + 2),
-           "-af", f"{head},{norm},afade=t=in:d=0.6,afade=t=out:st={ALARM_SECONDS - 2}:d=2,atrim=0:{ALARM_SECONDS}",
+           "-af", f"{head},{norm},{GENTLE_START},afade=t=in:d=0.6,afade=t=out:st={ALARM_SECONDS - 2}:d=2,atrim=0:{ALARM_SECONDS}",
            "-ac", "1", "-ar", "22050", "-c:a", "adpcm_ima_qt", str(SOUNDS / f"{bid}.caf"))
     ffmpeg("-i", str(src), "-t", str(PLAY_SECONDS + 2),
            "-af", f"{head},{norm},afade=t=in:d=0.6,afade=t=out:st={PLAY_SECONDS - 2}:d=2,atrim=0:{PLAY_SECONDS}",

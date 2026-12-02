@@ -14,6 +14,7 @@ import WidgetKit
 /// Must match the struct of the same name in modules/dawn-alarm/ios/DawnAlarmModule.swift.
 struct DawnAlarmMetadata: AlarmMetadata {
   var birdName: String = ""
+  var birdId: String = ""
 }
 
 private let night = Color(red: 0.043, green: 0.063, blue: 0.149)
@@ -31,14 +32,16 @@ struct DawnChorusWidgets: WidgetBundle {
 struct AlarmLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: AlarmAttributes<DawnAlarmMetadata>.self) { context in
-      LockScreenView(state: context.state, birdName: context.attributes.metadata?.birdName ?? "")
+      LockScreenView(state: context.state, birdName: context.attributes.metadata?.birdName ?? "",
+                     birdId: context.attributes.metadata?.birdId ?? "")
         .activityBackgroundTint(night)
         .activitySystemActionForegroundColor(cream)
     } dynamicIsland: { context in
       let bird = context.attributes.metadata?.birdName ?? ""
+      let birdId = context.attributes.metadata?.birdId ?? ""
       return DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
-          BirdBadge(size: 44)
+          BirdBadge(size: 44, birdId: birdId)
         }
         DynamicIslandExpandedRegion(.trailing) {
           CountdownText(state: context.state)
@@ -70,10 +73,11 @@ struct AlarmLiveActivity: Widget {
 private struct LockScreenView: View {
   let state: AlarmPresentationState
   let birdName: String
+  let birdId: String
 
   var body: some View {
     HStack(spacing: 14) {
-      BirdBadge(size: 52)
+      BirdBadge(size: 52, birdId: birdId)
       VStack(alignment: .leading, spacing: 4) {
         Headline(state: state, birdName: birdName)
         CountdownText(state: state)
@@ -87,10 +91,23 @@ private struct LockScreenView: View {
   }
 }
 
-/// A warm sunrise disc with a bird in it.
+/// The bird's photo in a circle, or a warm sunrise disc with a bird in it if there's no photo.
 private struct BirdBadge: View {
   let size: CGFloat
+  var birdId: String = ""
   var body: some View {
+    if !birdId.isEmpty, let photo = UIImage(named: birdId) {
+      Image(uiImage: photo)
+        .resizable()
+        .scaledToFill()
+        .frame(width: size, height: size)
+        .clipShape(Circle())
+    } else {
+      disc
+    }
+  }
+
+  private var disc: some View {
     ZStack {
       Circle().fill(LinearGradient(colors: [ember, Color(red: 0.98, green: 0.78, blue: 0.55)],
                                    startPoint: .bottom, endPoint: .top))
@@ -124,7 +141,7 @@ private struct Headline: View {
         Text("GOOD MORNING")
           .font(.system(size: 11, weight: .semibold)).tracking(1.4)
           .foregroundStyle(ember)
-        Text("Open Dawn Chorus to see who's singing")
+        Text(birdName.isEmpty ? "Open Dawn Chorus to see who's singing" : "This is the \(birdName)")
           .font(.system(size: 14, design: .serif)).italic()
           .foregroundStyle(cream.opacity(0.85))
       }

@@ -52,6 +52,8 @@ export interface PhotoCredit {
   file: string;
   /** Where the bird sits across the photo, 0 = left edge, 1 = right edge. Used to aim tall crops. */
   focusX?: number;
+  /** 0 = top, 1 = bottom. Where the bird's head is, so crops keep its face. */
+  focusY?: number;
 }
 
 export const BIRDS: LibraryBird[] = birdList;
@@ -173,3 +175,8 @@ export function birdOfDay(localDate: string, library: LibraryBird[], blocked: re
   const off = new Set(blocked.length >= ids.length ? [] : blocked);
   return birdById(dailyBird(localDate, ids, off)) ?? library[0]!;
 }
+
+/** The part of a photo to keep in view when it's cropped: the bird, not the branch. */
+export type Focus = { focusX?: number; focusY?: number };
+export const focusOf = (f?: Focus) =>
+  ({ left: `${Math.round((f?.focusX ?? 0.5) * 100)}%`, top: `${Math.round((f?.focusY ?? 0.5) * 100)}%` }) as const;

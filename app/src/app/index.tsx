@@ -22,7 +22,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { lastFired } from '@shared/queue';
 
 import { Body, FadeIn, Label, TAB_BAR_HEIGHT, useTheme, Press } from '@/components/ui';
-import { birdById, birdByName, birdOfDay, familyMates, localDateKey, lookalikePhoto, photoFor, recordingFor, type LibraryBird } from '@/data/birds';
+import { birdById, birdByName, birdOfDay, familyMates, focusOf, localDateKey, lookalikePhoto, photoFor, recordingFor, type Focus, type LibraryBird } from '@/data/birds';
 import { useStore } from '@/state/store';
 
 const NATIVE = Platform.OS !== 'web';
@@ -44,10 +44,10 @@ function rgba(hex: string, alpha: number) {
 
 /** The photo: soft-focus reveal plus a slow pan and zoom, restarted each time the tab opens. */
 function PhotoHeader({
-  source, focusX, still, shade, height, scrollY,
-}: { source: number; focusX: number; still: boolean; shade: string; height: number; scrollY: Animated.Value }) {
+  source, aim, still, shade, height, scrollY,
+}: { source: number; aim?: Focus; still: boolean; shade: string; height: number; scrollY: Animated.Value }) {
   // Aim the crop at the bird: most photos are wider than this frame.
-  const position = { left: `${Math.round(focusX * 100)}%`, top: '50%' } as const;
+  const position = focusOf(aim);
   const [drift] = useState(() => new Animated.Value(0));
   const [focus] = useState(() => new Animated.Value(0));
 
@@ -290,27 +290,27 @@ function seasonWords(months: string) {
   return `mostly ${MONTH_NAMES.filter((_, i) => months[i] === '2').join(', ')}`;
 }
 
-function RoundPhoto({ source, focusX, size }: { source?: number; focusX?: number; size: number }) {
+function RoundPhoto({ source, focus, size }: { source?: number; focus?: Focus; size: number }) {
   const { C } = useTheme();
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: C.fill }}>
       {source && (
         <Image source={source} style={{ width: size, height: size }} contentFit="cover"
-          contentPosition={{ left: `${Math.round((focusX ?? 0.5) * 100)}%`, top: '50%' }} transition={300} />
+          contentPosition={focusOf(focus)} transition={300} />
       )}
     </View>
   );
 }
 
 /** A square photo with the bird's name under it; a link when it's a library bird. */
-function ThumbCard({ source, focusX, name, onPress }: { source?: number; focusX?: number; name: string; onPress?: () => void }) {
+function ThumbCard({ source, focus, name, onPress }: { source?: number; focus?: Focus; name: string; onPress?: () => void }) {
   const { C, SANS } = useTheme();
   const body = (
     <>
       <View style={[styles.thumb, { backgroundColor: C.fill }]}>
         {source && (
           <Image source={source} style={StyleSheet.absoluteFill} contentFit="cover"
-            contentPosition={{ left: `${Math.round((focusX ?? 0.5) * 100)}%`, top: '50%' }} transition={300} />
+            contentPosition={focusOf(focus)} transition={300} />
         )}
       </View>
       <Text numberOfLines={2} style={{ color: C.text, fontFamily: SANS, fontSize: 13, marginTop: 8, textDecorationLine: onPress ? 'underline' : 'none' }}>
@@ -333,7 +333,7 @@ const SIZE_CM: Record<string, number> = {
 const REFERENCES = [{ name: 'Sparrow', cm: 15 }, { name: 'Robin', cm: 25 }, { name: 'Crow', cm: 45 }];
 
 /** Circles sized by body length: sparrow, robin and crow outlines, with this bird's photo slotted in. */
-function SizeScale({ size, source, focusX }: { size: string; source?: number; focusX?: number }) {
+function SizeScale({ size, source, focus }: { size: string; source?: number; focus?: Focus }) {
   const { C, LABEL } = useTheme();
   const cm = SIZE_CM[size];
   if (!cm) return null;
@@ -348,7 +348,7 @@ function SizeScale({ size, source, focusX }: { size: string; source?: number; fo
         <View key={it.name} style={{ alignItems: 'center', gap: 8 }}>
           {it.self ? (
             <View style={{ borderWidth: 2, borderColor: C.text, borderRadius: px(it.cm) }}>
-              <RoundPhoto source={source} focusX={focusX} size={px(it.cm)} />
+              <RoundPhoto source={source} focus={focus} size={px(it.cm)} />
             </View>
           ) : (
             <View style={{ width: px(it.cm), height: px(it.cm), borderRadius: px(it.cm), borderWidth: 1, borderStyle: 'dashed', borderColor: C.dim }} />
@@ -464,7 +464,7 @@ function BirdScene({ bird, label, showBack }: { bird: LibraryBird; label: string
 
   return (
     <View style={{ flex: 1, backgroundColor: shade }}>
-      {photo && <PhotoHeader key={bird.id} source={photo.source} focusX={photo.credit.focusX ?? 0.5} still={still} shade={shade} height={headerH} scrollY={scrollY} />}
+      {photo && <PhotoHeader key={bird.id} source={photo.source} aim={photo.credit} still={still} shade={shade} height={headerH} scrollY={scrollY} />}
 
       <Animated.ScrollView
         ref={scroller}
@@ -538,11 +538,11 @@ function BirdScene({ bird, label, showBack }: { bird: LibraryBird; label: string
                     return (
                       <View key={l.name} style={[styles.compare, { borderColor: C.line, width: Math.min(300, width - 80) }]}>
                         <View style={styles.compareRow}>
-                          <ThumbCard source={photo?.source} focusX={photo?.credit.focusX} name={bird.commonName} />
+                          <ThumbCard source={photo?.source} focus={photo?.credit} name={bird.commonName} />
                           <Text style={[styles.vs, { color: C.faint, fontFamily: ITALIC }]}>vs</Text>
                           <ThumbCard
                             source={lookalikePhoto(l.name)?.source}
-                            focusX={lookalikePhoto(l.name)?.credit.focusX}
+                            focus={lookalikePhoto(l.name)?.credit}
                             name={l.name}
                             onPress={other ? () => open(other.id) : undefined}
                           />
@@ -582,7 +582,7 @@ function BirdScene({ bird, label, showBack }: { bird: LibraryBird; label: string
 
             {(bird.size || bird.family) && (
               <Chapter title="Size and family">
-                {bird.size && <SizeScale size={bird.size} source={photo?.source} focusX={photo?.credit.focusX} />}
+                {bird.size && <SizeScale size={bird.size} source={photo?.source} focus={photo?.credit} />}
                 <View style={[styles.pair, { marginTop: 14 }]}>
                   {bird.size && (
                     <View style={styles.cell}>
@@ -602,7 +602,7 @@ function BirdScene({ bird, label, showBack }: { bird: LibraryBird; label: string
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.rail}>
                       {mates.map((m) => (
                         <Press key={m.id} onPress={() => open(m.id)} accessibilityRole="link" style={styles.mate}>
-                          <RoundPhoto source={photoFor(m.id)?.source} focusX={photoFor(m.id)?.credit.focusX} size={64} />
+                          <RoundPhoto source={photoFor(m.id)?.source} focus={photoFor(m.id)?.credit} size={64} />
                           <Text numberOfLines={2} style={{ color: C.text, fontFamily: SANS, fontSize: 12, textAlign: 'center', marginTop: 6 }}>
                             {m.commonName}
                           </Text>

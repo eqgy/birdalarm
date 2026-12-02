@@ -14,6 +14,8 @@ export interface AlarmRequest {
   title: string;
   /** The bird dealt to this morning, for the Live Activity. */
   birdName?: string;
+  /** The bird's id; the Live Activity uses it to find the bird's photo. */
+  birdId?: string;
   /** Minutes Snooze waits; 0 or missing = no Snooze button. */
   snoozeMinutes?: number;
   /** Exact bundled sound filename, or omit for the system alarm sound. */

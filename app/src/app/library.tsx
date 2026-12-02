@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Body, Press, Screen, Title, Toggle, useTheme } from '@/components/ui';
-import { REGION_NAMES, photoFor } from '@/data/birds';
+import { REGION_NAMES, focusOf, photoFor } from '@/data/birds';
 import { useStore } from '@/state/store';
 
 export default function LibraryScreen() {
@@ -35,7 +35,7 @@ export default function LibraryScreen() {
                       source={photo.source}
                       style={StyleSheet.absoluteFill}
                       contentFit="cover"
-                      contentPosition={{ left: `${Math.round((photo.credit.focusX ?? 0.5) * 100)}%`, top: '50%' }}
+                      contentPosition={focusOf(photo.credit)}
                       transition={300}
                     />
                   )}

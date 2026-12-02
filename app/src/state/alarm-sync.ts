@@ -39,9 +39,10 @@ export function useAlarmSync(upcoming: ScheduledAlarm[], ready: boolean, snoozeM
       upcoming.map((a) => ({
         id: a.id,
         fireAt: a.fireAt,
-        title: 'Good morning',
-        // Shown on the Live Activity while snoozing, after you've already heard it.
+        // The alarm's title is the bird's name, so you see who's singing when it rings.
+        title: birdById(a.birdId)?.commonName ?? 'Good morning',
         birdName: birdById(a.birdId)?.commonName ?? 'Your bird',
+        birdId: a.birdId,
         snoozeMinutes,
         // The bird's own song; birds without a recording use the system alarm sound.
         sound: recordingFor(a.birdId)?.alarmFile,
