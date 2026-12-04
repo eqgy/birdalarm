@@ -1,10 +1,38 @@
 {
+  "american-pipit": {
+    "name": "American Pipit",
+    "artist": "Kathy & Sam from Beaverton OR, USA",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Anthus_rubescens_-Harney_County,_Oregon,_USA-8.jpg",
+    "file": "Anthus_rubescens_-Harney_County,_Oregon,_USA-8.jpg"
+  },
   "american-tree-sparrow": {
     "name": "American Tree Sparrow",
     "artist": "Fyn Kynd",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:American_Tree_Sparrow_-_Flickr_-_Fyn_Kynd.jpg",
     "file": "American_Tree_Sparrow_-_Flickr_-_Fyn_Kynd.jpg"
+  },
+  "ash-throated-flycatcher": {
+    "name": "Ash-throated Flycatcher",
+    "artist": "docentjoyce on Flickr",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Myiarchus_cinerascens.jpg",
+    "file": "Myiarchus_cinerascens.jpg"
+  },
+  "bay-breasted-warbler": {
+    "name": "Bay-breasted Warbler",
+    "artist": "Mdf",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dendroica-castanea-001.jpg",
+    "file": "Dendroica-castanea-001.jpg"
+  },
+  "bells-vireo": {
+    "name": "Bell's Vireo",
+    "artist": "Wildreturn",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bell%27s_Vireo_-_17504639703.jpg",
+    "file": "Bell's_Vireo_-_17504639703.jpg"
   },
   "bewicks-wren": {
     "name": "Bewick's Wren",
@@ -27,12 +55,33 @@
     "source": "https://commons.wikimedia.org/wiki/File:Black-crested_Titmouse.jpg",
     "file": "Black-crested_Titmouse.jpg"
   },
+  "black-throated-gray-warbler": {
+    "name": "Black-throated Gray Warbler",
+    "artist": "Patricia Ware",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Black-throated_Gray_Warbler,_Anza-Borrego_Desert_State_Park,_California.jpg",
+    "file": "Black-throated_Gray_Warbler,_Anza-Borrego_Desert_State_Park,_California.jpg"
+  },
+  "blackpoll-warbler": {
+    "name": "Blackpoll Warbler",
+    "artist": "Cephas",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dendroica_striata_MN.jpg",
+    "file": "Dendroica_striata_MN.jpg"
+  },
   "blue-grosbeak": {
     "name": "Blue Grosbeak",
     "artist": "Dan Pancamo",
     "license": "CC BY-SA 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Blue_Grosbeak_by_Dan_Pancamo.jpg",
     "file": "Blue_Grosbeak_by_Dan_Pancamo.jpg"
+  },
+  "boat-tailed-grackle": {
+    "name": "Boat-tailed Grackle",
+    "artist": "JeffreyGammon",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Boat_Tailed_Grackle_Male_JG.jpg",
+    "file": "Boat_Tailed_Grackle_Male_JG.jpg"
   },
   "bohemian-waxwing": {
     "name": "Bohemian Waxwing",
@@ -62,6 +111,13 @@
     "source": "https://commons.wikimedia.org/wiki/File:Bullock%27s_Oriole.jpg",
     "file": "Bullock's_Oriole.jpg"
   },
+  "bushtit": {
+    "name": "Bushtit",
+    "artist": "Francis C. Franklin",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Aegithalos_caudatus_side-on.jpg",
+    "file": "Aegithalos_caudatus_side-on.jpg"
+  },
   "california-scrub-jay": {
     "name": "California Scrub-Jay",
     "artist": "Becky Matsubara from El Sobrante, California",
@@ -76,12 +132,26 @@
     "source": "https://commons.wikimedia.org/wiki/File:Spizella_pallida4_edit.jpg",
     "file": "Spizella_pallida4_edit.jpg"
   },
+  "cliff-swallow": {
+    "name": "Cliff Swallow",
+    "artist": "Ingrid Taylar",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cliff_Swallow_Builder.jpg",
+    "file": "Cliff_Swallow_Builder.jpg"
+  },
   "coal-tit": {
     "name": "Coal Tit",
     "artist": "Alexis Lours",
     "license": "CC BY 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Coal_Tit_2026_03_23.jpg",
     "file": "Coal_Tit_2026_03_23.jpg"
+  },
+  "common-nighthawk": {
+    "name": "Common Nighthawk",
+    "artist": "Andy Reago & Chrissy McClarren",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Common_Nighthawk_(14428313550).jpg",
+    "file": "Common_Nighthawk_(14428313550).jpg"
   },
   "common-raven": {
     "name": "Common Raven",
@@ -111,6 +181,20 @@
     "source": "https://commons.wikimedia.org/wiki/File:927_-_DICKCISSEL_(5-28-2018)_rick_evans_prairie_w_m_a,_hemstead_co,_ar_-01_(3)_(42677954221).jpg",
     "file": "927_-_DICKCISSEL_(5-28-2018)_rick_evans_prairie_w_m_a,_hemstead_co,_ar_-01_(3)_(42677954221).jpg"
   },
+  "double-crested-cormorant": {
+    "name": "Double-crested Cormorant",
+    "artist": "Mdf",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Phalacrocorax-auritus-007.jpg",
+    "file": "Phalacrocorax-auritus-007.jpg"
+  },
+  "eastern-screech-owl": {
+    "name": "Eastern Screech Owl",
+    "artist": "Wolfgang Wander",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Eastern_Screech_Owl.jpg",
+    "file": "Eastern_Screech_Owl.jpg"
+  },
   "eurasian-bullfinch": {
     "name": "Eurasian Bullfinch",
     "artist": "Francis Franklin",
@@ -132,12 +216,26 @@
     "source": "https://commons.wikimedia.org/wiki/File:Eurasian_Treecreeper_-_Certhia_familiaris_(54192274817).jpg",
     "file": "Eurasian_Treecreeper_-_Certhia_familiaris_(54192274817).jpg"
   },
+  "gambels-quail": {
+    "name": "Gambel's Quail",
+    "artist": "Polinova",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Gambel%27s_Quail_Rockhound_State_Park.jpg",
+    "file": "Gambel's_Quail_Rockhound_State_Park.jpg"
+  },
   "garden-warbler": {
     "name": "Garden Warbler",
     "artist": "Biillyboy",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Sylvia_borin_(%C3%96rebro_County).jpg",
     "file": "Sylvia_borin_(Örebro_County).jpg"
+  },
+  "golden-crowned-kinglet": {
+    "name": "Golden-crowned Kinglet",
+    "artist": "Chuck Homler, Focus On Wildlife",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden-Crowned_Kinglet_EBFNWR.jpg",
+    "file": "Golden-Crowned_Kinglet_EBFNWR.jpg"
   },
   "golden-crowned-sparrow": {
     "name": "Golden-crowned Sparrow",
@@ -146,6 +244,13 @@
     "source": "https://commons.wikimedia.org/wiki/File:Zonotrichia_atricapilla_-British_Columbia,_Canada-8.jpg",
     "file": "Zonotrichia_atricapilla_-British_Columbia,_Canada-8.jpg"
   },
+  "great-blue-heron": {
+    "name": "Great Blue Heron",
+    "artist": "DallasPenner",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:GreatBlueHeronInARiver.jpg",
+    "file": "GreatBlueHeronInARiver.jpg"
+  },
   "hairy-woodpecker": {
     "name": "Hairy Woodpecker",
     "artist": "JerryFriedman",
@@ -153,12 +258,26 @@
     "source": "https://commons.wikimedia.org/wiki/File:Picoides_villosus_monticola_male1.jpg",
     "file": "Picoides_villosus_monticola_male1.jpg"
   },
+  "huttons-vireo": {
+    "name": "Hutton's Vireo",
+    "artist": "Becky Matsubara from El Sobrante, California",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Hutton%27s_Vireo_(43379432594).jpg",
+    "file": "Hutton's_Vireo_(43379432594).jpg"
+  },
   "kentucky-warbler": {
     "name": "Kentucky Warbler",
     "artist": "Adam Jackson",
     "license": "CC0",
     "source": "https://commons.wikimedia.org/wiki/File:Kentucky_Warbler_(Geothlypis_formosa)_in_the_United_States.jpg",
     "file": "Kentucky_Warbler_(Geothlypis_formosa)_in_the_United_States.jpg"
+  },
+  "lark-bunting": {
+    "name": "Lark Bunting",
+    "artist": "Nick Varvel",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Calamospiza_melanocorys_by_Nick_Varvel.jpg",
+    "file": "Calamospiza_melanocorys_by_Nick_Varvel.jpg"
   },
   "lesser-goldfinch": {
     "name": "Lesser Goldfinch",
@@ -237,6 +356,20 @@
     "source": "https://commons.wikimedia.org/wiki/File:Orchard_Oriole_by_Dan_Pancamo_1.jpg",
     "file": "Orchard_Oriole_by_Dan_Pancamo_1.jpg"
   },
+  "pacific-wren": {
+    "name": "Pacific Wren",
+    "artist": "Eleanor Briccetti",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pacific_Wren_-_Vancouver_Is._(6842161146).jpg",
+    "file": "Pacific_Wren_-_Vancouver_Is._(6842161146).jpg"
+  },
+  "philadelphia-vireo": {
+    "name": "Philadelphia Vireo",
+    "artist": "brian_mcclure0422",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Vireo_philadelphicus.jpg",
+    "file": "Vireo_philadelphicus.jpg"
+  },
   "pyrrhuloxia": {
     "name": "Pyrrhuloxia",
     "artist": "Andy Morffew from Itchen Abbas, Hampshire, UK",
@@ -257,6 +390,20 @@
     "license": "CC BY-SA 3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Melanerpes-erythrocephalus-003.jpg",
     "file": "Melanerpes-erythrocephalus-003.jpg"
+  },
+  "red-shouldered-hawk": {
+    "name": "Red-shouldered Hawk",
+    "artist": "Andy Morffew from Itchen Abbas, Hampshire, UK",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Red-shouldered_Hawk_(Buteo_lineatus)_-_Blue_Cypress_Lake,_Florida.jpg",
+    "file": "Red-shouldered_Hawk_(Buteo_lineatus)_-_Blue_Cypress_Lake,_Florida.jpg"
+  },
+  "red-throated-loon": {
+    "name": "Red-throated Loon",
+    "artist": "Charles J. Sharp",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Red-throated_diver_(Gavia_stellata)_breeding_Rif.jpg",
+    "file": "Red-throated_diver_(Gavia_stellata)_breeding_Rif.jpg"
   },
   "redwing": {
     "name": "Redwing",
@@ -279,6 +426,20 @@
     "source": "https://commons.wikimedia.org/wiki/File:Columba_livia_(Rock_Dove,_wild),_Duncansby_Head,_Caithness,_Scotland_1.jpg",
     "file": "Columba_livia_(Rock_Dove,_wild),_Duncansby_Head,_Caithness,_Scotland_1.jpg"
   },
+  "rock-wren": {
+    "name": "Rock Wren",
+    "artist": "Polinova",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:RockWren.jpg",
+    "file": "RockWren.jpg"
+  },
+  "rough-legged-hawk": {
+    "name": "Rough-legged Hawk",
+    "artist": "Marton Berntsen",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Fjellv%C3%A5k_(Buteo_lagopus)_(Rough-legged_Buzzard)_(Fj%C3%A4llvr%C3%A5k).jpg",
+    "file": "Fjellvåk_(Buteo_lagopus)_(Rough-legged_Buzzard)_(Fjällvråk).jpg"
+  },
   "savannah-sparrow": {
     "name": "Savannah Sparrow",
     "artist": "Cephas",
@@ -292,6 +453,13 @@
     "license": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Semipalmated_Plover_(Charadrius_semipalmatus)_Heislerville_Wildlife_Management_Area,_New_Jersey,_USA.jpg",
     "file": "Semipalmated_Plover_(Charadrius_semipalmatus)_Heislerville_Wildlife_Management_Area,_New_Jersey,_USA.jpg"
+  },
+  "short-eared-owl": {
+    "name": "Short-eared Owl",
+    "artist": "Sumeet Moghe",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Short_Eared_Owl_on_the_Ground.jpg",
+    "file": "Short_Eared_Owl_on_the_Ground.jpg"
   },
   "spotted-owl": {
     "name": "Spotted Owl",
@@ -314,12 +482,33 @@
     "source": "https://commons.wikimedia.org/wiki/File:Leiothlypis_peregrina_Malus_sp_JRVdH_01.jpg",
     "file": "Leiothlypis_peregrina_Malus_sp_JRVdH_01.jpg"
   },
+  "townsends-warbler": {
+    "name": "Townsend's Warbler",
+    "artist": "Chuck Homler d/b/a Focus On Wildlife",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Townsend%27s_warbler_(Setophaga_townsendi)_foraging_in_an_American_Tarwort_(Flourensia_cernua)_in_Picacho_Hills,_Las_Cruces,_New_Mexico,_USA.jpg",
+    "file": "Townsend's_warbler_(Setophaga_townsendi)_foraging_in_an_American_Tarwort_(Flourensia_cernua)_in_Picacho_Hills,_Las_Cruces,_New_Mexico,_USA.jpg"
+  },
+  "tree-swallow": {
+    "name": "Tree Swallow",
+    "artist": "Rhododendrites",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tree_swallow_in_JBWR_(25579).jpg",
+    "file": "Tree_swallow_in_JBWR_(25579).jpg"
+  },
   "varied-thrush": {
     "name": "Varied Thrush",
     "artist": "Rhododendrites",
     "license": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Varied_thrush_(73976).jpg",
     "file": "Varied_thrush_(73976).jpg"
+  },
+  "vesper-sparrow": {
+    "name": "Vesper Sparrow",
+    "artist": "Tim from Ithaca",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pooecetes_gramineus_-USA-8_(cropped).jpg",
+    "file": "Pooecetes_gramineus_-USA-8_(cropped).jpg"
   },
   "warbling-vireo": {
     "name": "Warbling Vireo",
@@ -348,5 +537,12 @@
     "license": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Winter_wren_in_Prospect_Park_(32249).jpg",
     "file": "Winter_wren_in_Prospect_Park_(32249).jpg"
+  },
+  "woodhouses-scrub-jay": {
+    "name": "Woodhouse's Scrub Jay",
+    "artist": "Peter Wallack",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Western_Scrub_Jay,_Santa_Fe.jpg",
+    "file": "Western_Scrub_Jay,_Santa_Fe.jpg"
   }
 }

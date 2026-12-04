@@ -70,4 +70,13 @@ export const PHOTO_FILES: Record<string, number> = {
   'european-goldfinch': require('../../assets/birds/european-goldfinch.jpg'),
   'common-nightingale': require('../../assets/birds/common-nightingale.jpg'),
   'eurasian-skylark': require('../../assets/birds/eurasian-skylark.jpg'),
+  'red-headed-woodpecker': require('../../assets/birds/red-headed-woodpecker.jpg'),
+  'winter-wren': require('../../assets/birds/winter-wren.jpg'),
+  'black-throated-green-warbler': require('../../assets/birds/black-throated-green-warbler.jpg'),
+  'great-crested-flycatcher': require('../../assets/birds/great-crested-flycatcher.jpg'),
+  'dickcissel': require('../../assets/birds/dickcissel.jpg'),
+  'field-sparrow': require('../../assets/birds/field-sparrow.jpg'),
+  'fox-sparrow': require('../../assets/birds/fox-sparrow.jpg'),
+  'wild-turkey': require('../../assets/birds/wild-turkey.jpg'),
+  'common-loon': require('../../assets/birds/common-loon.jpg'),
 };

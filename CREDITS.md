@@ -75,3 +75,12 @@ Bird photos come from Wikimedia Commons; their credits are in `app/src/data/phot
 | European Goldfinch | Sander Pieterse | CC BY-SA 4.0 | [XC101464](https://xeno-canto.org/101464) |
 | Common Nightingale | Marie-Lan Taÿ Pamart | CC BY-SA 4.0 | [XC473316](https://xeno-canto.org/473316) |
 | Eurasian Skylark | Jochem verweij | CC BY-SA 4.0 | [XC903764](https://xeno-canto.org/903764) |
+| Red-headed Woodpecker | Jonathon Jongsma | CC BY-SA 4.0 | [XC254604](https://xeno-canto.org/254604) |
+| Winter Wren | Jonathon Jongsma | CC BY-SA 3.0 | [XC139381](https://xeno-canto.org/139381) |
+| Black-throated Green Warbler | Jonathon Jongsma | CC BY-SA 3.0 | [XC138633](https://xeno-canto.org/138633) |
+| Great Crested Flycatcher | Jonathon Jongsma | CC BY-SA 3.0 | [XC137719](https://xeno-canto.org/137719) |
+| Dickcissel | Jonathon Jongsma | CC BY-SA 3.0 | [XC142656](https://xeno-canto.org/142656) |
+| Field Sparrow | Jonathon Jongsma | CC BY-SA 3.0 | [XC142631](https://xeno-canto.org/142631) |
+| Fox Sparrow | Jonathon Jongsma | CC BY-SA 3.0 | [XC132871](https://xeno-canto.org/132871) |
+| Wild Turkey | Jonathon Jongsma | CC BY-SA 3.0 | [XC136045](https://xeno-canto.org/136045) |
+| Common Loon | Jonathon Jongsma | CC BY-SA 3.0 | [XC139387](https://xeno-canto.org/139387) |

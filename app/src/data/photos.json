@@ -482,5 +482,59 @@
     "source": "https://commons.wikimedia.org/wiki/File:Skylark_2,_Lake_District,_England_-_June_2009.jpg",
     "file": "Skylark_2,_Lake_District,_England_-_June_2009.jpg",
     "focusX": 0.55
+  },
+  "red-headed-woodpecker": {
+    "artist": "Mdf",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Melanerpes-erythrocephalus-003.jpg",
+    "file": "Melanerpes-erythrocephalus-003.jpg"
+  },
+  "winter-wren": {
+    "artist": "Rhododendrites",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Winter_wren_in_Prospect_Park_(32249).jpg",
+    "file": "Winter_wren_in_Prospect_Park_(32249).jpg"
+  },
+  "black-throated-green-warbler": {
+    "artist": "Rhododendrites",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Black-throated_green_warbler_in_PP_(14050).jpg",
+    "file": "Black-throated_green_warbler_in_PP_(14050).jpg"
+  },
+  "great-crested-flycatcher": {
+    "artist": "Polinova",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:GreatCrestedFlycatcher.jpg",
+    "file": "GreatCrestedFlycatcher.jpg"
+  },
+  "dickcissel": {
+    "artist": "ALAN SCHMIERER from southeast AZ, USA",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:927_-_DICKCISSEL_(5-28-2018)_rick_evans_prairie_w_m_a,_hemstead_co,_ar_-01_(3)_(42677954221).jpg",
+    "file": "927_-_DICKCISSEL_(5-28-2018)_rick_evans_prairie_w_m_a,_hemstead_co,_ar_-01_(3)_(42677954221).jpg"
+  },
+  "field-sparrow": {
+    "artist": "Rhododendrites",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Field_sparrow_in_CP_(41484)_(cropped).jpg",
+    "file": "Field_sparrow_in_CP_(41484)_(cropped).jpg"
+  },
+  "fox-sparrow": {
+    "artist": "Cephas",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Passerella_iliaca_UL_05.jpg",
+    "file": "Passerella_iliaca_UL_05.jpg"
+  },
+  "wild-turkey": {
+    "artist": "Paul Danese",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:20260428_tom_wild_turkey_matthaei_botanical_gardens_PD08952.jpg",
+    "file": "20260428_tom_wild_turkey_matthaei_botanical_gardens_PD08952.jpg"
+  },
+  "common-loon": {
+    "artist": "John Picken from Chicago, USA",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Gavia_immer_-Minocqua,_Wisconsin,_USA_-swimming-8.jpg",
+    "file": "Gavia_immer_-Minocqua,_Wisconsin,_USA_-swimming-8.jpg"
   }
 }

@@ -1035,5 +1035,140 @@
     "license": "CC BY-SA",
     "xcNumber": "XC903764",
     "sourceUrl": "https://xeno-canto.org/903764"
+  },
+  {
+    "id": "red-headed-woodpecker",
+    "commonName": "Red-headed Woodpecker",
+    "scientificName": "Melanerpes erythrocephalus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It wedges live grasshoppers into cracks in wood so tightly they can't escape, saving them for later.",
+    "alarmFile": "red-headed-woodpecker.caf",
+    "playbackFile": "red-headed-woodpecker.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC254604",
+    "sourceUrl": "https://xeno-canto.org/254604"
+  },
+  {
+    "id": "winter-wren",
+    "commonName": "Winter Wren",
+    "scientificName": "Troglodytes hiemalis",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Its song is a long, tumbling run of tinkling notes, and for a bird this small it's one of the loudest singers in the forest.",
+    "alarmFile": "winter-wren.caf",
+    "playbackFile": "winter-wren.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC139381",
+    "sourceUrl": "https://xeno-canto.org/139381"
+  },
+  {
+    "id": "black-throated-green-warbler",
+    "commonName": "Black-throated Green Warbler",
+    "scientificName": "Setophaga virens",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Its lazy, buzzy song is often written as \"trees, trees, murmuring trees.\"",
+    "alarmFile": "black-throated-green-warbler.caf",
+    "playbackFile": "black-throated-green-warbler.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC138633",
+    "sourceUrl": "https://xeno-canto.org/138633"
+  },
+  {
+    "id": "great-crested-flycatcher",
+    "commonName": "Great Crested Flycatcher",
+    "scientificName": "Myiarchus crinitus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It often weaves a shed snakeskin into its nest.",
+    "alarmFile": "great-crested-flycatcher.caf",
+    "playbackFile": "great-crested-flycatcher.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC137719",
+    "sourceUrl": "https://xeno-canto.org/137719"
+  },
+  {
+    "id": "dickcissel",
+    "commonName": "Dickcissel",
+    "scientificName": "Spiza americana",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It moves around from year to year, settling wherever the grass is right, so it can be common one summer and gone the next.",
+    "alarmFile": "dickcissel.caf",
+    "playbackFile": "dickcissel.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC142656",
+    "sourceUrl": "https://xeno-canto.org/142656"
+  },
+  {
+    "id": "field-sparrow",
+    "commonName": "Field Sparrow",
+    "scientificName": "Spizella pusilla",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It nests low in young shrubs, and once a field grows into woods, it moves on.",
+    "alarmFile": "field-sparrow.caf",
+    "playbackFile": "field-sparrow.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC142631",
+    "sourceUrl": "https://xeno-canto.org/142631"
+  },
+  {
+    "id": "fox-sparrow",
+    "commonName": "Fox Sparrow",
+    "scientificName": "Passerella iliaca",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It scratches for food with both feet at once, hopping back and forth to kick up dead leaves.",
+    "alarmFile": "fox-sparrow.caf",
+    "playbackFile": "fox-sparrow.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC132871",
+    "sourceUrl": "https://xeno-canto.org/132871"
+  },
+  {
+    "id": "wild-turkey",
+    "commonName": "Wild Turkey",
+    "scientificName": "Meleagris gallopavo",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It was nearly wiped out by 1900. Moving birds to new places brought it back to every state but Alaska.",
+    "alarmFile": "wild-turkey.caf",
+    "playbackFile": "wild-turkey.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC136045",
+    "sourceUrl": "https://xeno-canto.org/136045"
+  },
+  {
+    "id": "common-loon",
+    "commonName": "Common Loon",
+    "scientificName": "Gavia immer",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Its legs sit so far back that it can barely walk on land, but it can dive 200 feet deep.",
+    "alarmFile": "common-loon.caf",
+    "playbackFile": "common-loon.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC139387",
+    "sourceUrl": "https://xeno-canto.org/139387"
   }
 ]

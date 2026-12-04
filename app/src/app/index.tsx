@@ -357,6 +357,8 @@ function ThumbCard({ source, focus, name, onPress }: { source?: number; focus?: 
 const SIZE_CM: Record<string, number> = {
   'Smaller than a sparrow': 12, 'About the size of a sparrow': 15, 'Between a sparrow and a robin': 20,
   'About the size of a robin': 25, 'Between a robin and a crow': 33, 'About the size of a crow': 45,
+  // Loons, cranes and turkeys are far bigger; drawn just bigger than the crow so the row still fits.
+  'Bigger than a crow': 58,
 };
 const REFERENCES = [{ name: 'Sparrow', cm: 15 }, { name: 'Robin', cm: 25 }, { name: 'Crow', cm: 45 }];
 

@@ -69,4 +69,13 @@ export const AUDIO_FILES: Record<string, number> = {
   'european-goldfinch': require('../../assets/audio/european-goldfinch.m4a'),
   'common-nightingale': require('../../assets/audio/common-nightingale.m4a'),
   'eurasian-skylark': require('../../assets/audio/eurasian-skylark.m4a'),
+  'red-headed-woodpecker': require('../../assets/audio/red-headed-woodpecker.m4a'),
+  'winter-wren': require('../../assets/audio/winter-wren.m4a'),
+  'black-throated-green-warbler': require('../../assets/audio/black-throated-green-warbler.m4a'),
+  'great-crested-flycatcher': require('../../assets/audio/great-crested-flycatcher.m4a'),
+  'dickcissel': require('../../assets/audio/dickcissel.m4a'),
+  'field-sparrow': require('../../assets/audio/field-sparrow.m4a'),
+  'fox-sparrow': require('../../assets/audio/fox-sparrow.m4a'),
+  'wild-turkey': require('../../assets/audio/wild-turkey.m4a'),
+  'common-loon': require('../../assets/audio/common-loon.m4a'),
 };

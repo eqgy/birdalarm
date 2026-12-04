@@ -688,5 +688,95 @@
     "xcNumber": "XC903764",
     "sourceUrl": "https://xeno-canto.org/903764",
     "commonsUrl": ""
+  },
+  "red-headed-woodpecker": {
+    "alarmFile": "red-headed-woodpecker.caf",
+    "playbackFile": "red-headed-woodpecker.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 4.0",
+    "xcNumber": "XC254604",
+    "sourceUrl": "https://xeno-canto.org/254604",
+    "commonsUrl": ""
+  },
+  "winter-wren": {
+    "alarmFile": "winter-wren.caf",
+    "playbackFile": "winter-wren.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 3.0",
+    "xcNumber": "XC139381",
+    "sourceUrl": "https://xeno-canto.org/139381",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Troglodytes_hiemalis_-_Winter_Wren_XC139381.ogg"
+  },
+  "black-throated-green-warbler": {
+    "alarmFile": "black-throated-green-warbler.caf",
+    "playbackFile": "black-throated-green-warbler.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 3.0",
+    "xcNumber": "XC138633",
+    "sourceUrl": "https://xeno-canto.org/138633",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Setophaga_virens_-_Black-throated_Green_Warbler_XC138633.ogg"
+  },
+  "great-crested-flycatcher": {
+    "alarmFile": "great-crested-flycatcher.caf",
+    "playbackFile": "great-crested-flycatcher.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 3.0",
+    "xcNumber": "XC137719",
+    "sourceUrl": "https://xeno-canto.org/137719",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Myiarchus_crinitus_-_Great_Crested_Flycatcher_XC137719.ogg"
+  },
+  "dickcissel": {
+    "alarmFile": "dickcissel.caf",
+    "playbackFile": "dickcissel.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 3.0",
+    "xcNumber": "XC142656",
+    "sourceUrl": "https://xeno-canto.org/142656",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Spiza_americana_-_Dickcissel_XC142656.ogg"
+  },
+  "field-sparrow": {
+    "alarmFile": "field-sparrow.caf",
+    "playbackFile": "field-sparrow.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 3.0",
+    "xcNumber": "XC142631",
+    "sourceUrl": "https://xeno-canto.org/142631",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Spizella_pusilla_-_Field_Sparrow_XC142631.ogg"
+  },
+  "fox-sparrow": {
+    "alarmFile": "fox-sparrow.caf",
+    "playbackFile": "fox-sparrow.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 3.0",
+    "xcNumber": "XC132871",
+    "sourceUrl": "https://xeno-canto.org/132871",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Passerella_iliaca_-_Fox_Sparrow_XC132871.ogg"
+  },
+  "wild-turkey": {
+    "alarmFile": "wild-turkey.caf",
+    "playbackFile": "wild-turkey.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 3.0",
+    "xcNumber": "XC136045",
+    "sourceUrl": "https://xeno-canto.org/136045",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Meleagris_gallopavo_-_Wild_Turkey_XC136045.ogg"
+  },
+  "common-loon": {
+    "alarmFile": "common-loon.caf",
+    "playbackFile": "common-loon.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 3.0",
+    "xcNumber": "XC139387",
+    "sourceUrl": "https://xeno-canto.org/139387",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Gavia_immer_-_Great_Northern_Loon_XC139387.ogg"
   }
 }
