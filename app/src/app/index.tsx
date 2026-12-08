@@ -6,7 +6,7 @@
  * - Its photo as a newspaper clipping that uncrumples once a day.
  *   A date stamp sits on its corner and the play button on the other.
  * - Three folders wait in a pile at the bottom: song, location and visual.
- *   Scroll to open them in turn, or tap a tab to jump.
+ *   Scroll to open them in turn, or tap a tab to jump. Passed tabs pile up under the bar.
  * - Light by day and a warm dark after sunset. Holds still with Reduce Motion.
  */
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
@@ -21,7 +21,7 @@ import { lastFired } from '@shared/queue';
 import { LabelTape } from '@/components/journal/bits';
 import { NameCollage } from '@/components/journal/collage';
 import {
-  FolderBody, FolderHeader, HEADER_H, LocationPage, pileTop, SongPage, VisualPage, type Song,
+  FolderBody, FolderHeader, HEADER_H, LocationPage, PILE_STEP, PinnedFolder, pileTop, SongPage, VisualPage, type Song,
 } from '@/components/journal/folders';
 import { BAR_ROW, ClippingArea, TopBar } from '@/components/journal/hero';
 import { FONT, paperFor } from '@/components/journal/paper';
@@ -185,9 +185,11 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
       : viewH - barH - HEADER_H;
   // The opening part of the page is tall enough that all three tabs start in the pile.
   const heroMin = pileTop(0, count, viewH, lift) - barH + 2;
+  // Where each tab comes to rest under the bar.
+  const pinTop = (i: number) => barH - 2 + i * PILE_STEP;
   const jump = (i: number) => {
     const y = headerY[i];
-    if (y !== undefined) scroller.current?.scrollTo({ y: Math.max(0, y - barH + 2), animated: true });
+    if (y !== undefined) scroller.current?.scrollTo({ y: Math.max(0, y - pinTop(i)), animated: true });
   };
 
   const lookalikes = (bird.lookalikes ?? []).map((l) => {
@@ -348,6 +350,23 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
           </FolderBody>,
         ])}
       </Animated.ScrollView>
+
+      {folders.map((f, i) => (
+        <PinnedFolder
+          key={f.label}
+          index={i}
+          label={f.label}
+          bg={f.bg}
+          paper={paper}
+          width={width}
+          margin={MARGIN}
+          fold={FOLD}
+          top={pinTop(i)}
+          naturalY={headerY[i]}
+          scrollY={scrollY}
+          onPress={() => jump(i)}
+        />
+      ))}
 
       <TopBar
         paper={paper}
