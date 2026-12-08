@@ -176,11 +176,11 @@ export function DateStamp({ ring, day, month, color, speck, fill = 'none', style
   return (
     <View style={style} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel} pointerEvents="none">
       <Svg width={92} height={92} viewBox="0 0 92 92">
-        <Path d={scallops(46, 43.5, 30)} fill={fill} stroke={color} strokeWidth={1.3} />
+        <Path d={scallops(46, 43.5, 30)} fill={fill} stroke={fill === 'none' ? color : 'none'} strokeWidth={1.3} />
         {/* Pressed by hand, so the inner rings break up. */}
-        <Circle cx={46} cy={46} r={41} fill="none" stroke={color} strokeWidth={1.4} strokeDasharray="52 3 31 2 70 4 44 2" />
-        <Circle cx={46} cy={46} r={29} fill="none" stroke={color} strokeWidth={1} strokeDasharray="40 2 25 1.5 60 3" />
-        <RingText text={ring} cx={46} cy={46} r={35.5} size={8.5} color={color} family={FONT.mono} />
+        <Circle cx={46} cy={46} r={41.5} fill="none" stroke={color} strokeWidth={1.1} strokeDasharray="52 3 31 2 70 4 44 2" />
+        <Circle cx={46} cy={46} r={27.5} fill="none" stroke={color} strokeWidth={1} strokeDasharray="40 2 25 1.5 60 3" />
+        <RingText text={ring} cx={46} cy={46} r={32.5} size={8} color={color} family={FONT.mono} />
         <SvgText x={46} y={48} fontSize={24} fontFamily={FONT.serif} fill={color} textAnchor="middle">{day}</SvgText>
         <SvgText x={46} y={61} fontSize={9} fontFamily={FONT.mono} letterSpacing={1.5} fill={color} textAnchor="middle">{month}</SvgText>
         {SPECKS.map((p, i) => <Circle key={i} cx={p.x} cy={p.y} r={p.r} fill={speck} opacity={0.6} />)}

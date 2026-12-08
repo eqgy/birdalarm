@@ -110,7 +110,7 @@ export function ClippingArea({
         fill={paper.dark ? paper.accent : 'none'}
         speck={paper.dark ? paper.accent : paper.paper}
         accessibilityLabel={dateLong}
-        style={{ position: 'absolute', left: right - 34, top: -10, opacity: paper.dark ? 1 : 0.9, transform: [{ rotate: '12deg' }] }}
+        style={{ position: 'absolute', left: right - 34, top: -10, opacity: paper.dark ? 1 : 0.9, transform: [{ rotate: '8deg' }] }}
       />
       {song.available && (
         <>
