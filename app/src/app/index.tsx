@@ -21,6 +21,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { lastFired } from '@shared/queue';
 
+import { VibePage, VibeSwitcher } from '@/components/prototype-vibes';
 import { Body, FadeIn, Label, TAB_BAR_HEIGHT, useTheme, Press } from '@/components/ui';
 import { birdById, birdByName, birdOfDay, familyMates, focusOf, localDateKey, lookalikePhoto, photoFor, recordingFor, type Focus, type LibraryBird } from '@/data/birds';
 import { useStore } from '@/state/store';
@@ -453,7 +454,7 @@ function SongPlayer({ bird, shade, still }: { bird: LibraryBird; shade: string; 
 
 export default function TodayScreen() {
   const { ready, queue, library, settings } = useStore();
-  const params = useLocalSearchParams<{ bird?: string }>();
+  const params = useLocalSearchParams<{ bird?: string; vibe?: string }>();
   const navigation = useNavigation();
   // Leaving the tab forgets the opened bird, so Today shows today's bird when you come back.
   useFocusEffect(
@@ -469,8 +470,19 @@ export default function TodayScreen() {
   const picked = birdById(params.bird);
   const bird = picked ?? todays;
   const label = picked && picked.id !== todays.id ? 'from the library' : woke ? 'woke you up' : "today's bird";
-  // A fresh scene per bird, so the page starts at the top.
-  return <BirdScene key={bird.id} bird={bird} label={label} showBack={label === 'from the library'} />;
+  // PROTOTYPE: ?vibe=A|B|C swaps in a look from components/prototype-vibes (dev builds only).
+  const vibe = __DEV__ ? (params.vibe ?? '') : '';
+  return (
+    <>
+      {vibe ? (
+        <VibePage key={vibe + bird.id} vibe={vibe} bird={bird} />
+      ) : (
+        // A fresh scene per bird, so the page starts at the top.
+        <BirdScene key={bird.id} bird={bird} label={label} showBack={label === 'from the library'} />
+      )}
+      {__DEV__ && <VibeSwitcher vibe={vibe} />}
+    </>
+  );
 }
 
 function BirdScene({ bird, label, showBack }: { bird: LibraryBird; label: string; showBack: boolean }) {
