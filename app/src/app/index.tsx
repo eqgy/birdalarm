@@ -2,8 +2,8 @@
  * Today: the bird of the morning as a page from a journal.
  *
  * - A label-maker bar across the top: your next alarm, Birds and Settings. Under it,
- *   "Good morning!" cut out of magazine scraps, new every day; it slides away as you scroll.
- * - The bird's name, and its photo as a newspaper clipping that uncrumples once a day.
+ *   the bird's name cut out of magazine scraps; it slides away as you scroll.
+ * - Its photo as a newspaper clipping that uncrumples once a day.
  *   A date stamp sits on its corner and the play button on the other.
  * - Three folders wait in a pile at the bottom: song, location and visual.
  *   Scroll to open them in turn, or tap a tab to jump.
@@ -18,8 +18,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { lastFired } from '@shared/queue';
 
-import { LabelTape, Squiggle } from '@/components/journal/bits';
-import { GoodMorning } from '@/components/journal/collage';
+import { LabelTape } from '@/components/journal/bits';
+import { NameCollage } from '@/components/journal/collage';
 import {
   FolderBody, FolderHeader, HEADER_H, LocationPage, pileTop, SongPage, VisualPage, type Song,
 } from '@/components/journal/folders';
@@ -30,7 +30,7 @@ import { birdById, birdByName, birdOfDay, familyMates, localDateKey, lookalikePh
 import { useStore } from '@/state/store';
 
 const NATIVE = Platform.OS !== 'web';
-const MARGIN = 20;
+const MARGIN = 28;
 const FOLD = 8;
 
 function useReduceMotion() {
@@ -135,6 +135,8 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
   const [scrollY] = useState(() => new Animated.Value(0));
   const scroller = useRef<ScrollViewInstance>(null);
   const [viewH, setViewH] = useState(height);
+  // Height of the name block, which depends on how the name wraps.
+  const [titleH, setTitleH] = useState(90);
   const [headerY, setHeaderY] = useState<(number | undefined)[]>([undefined, undefined, undefined]);
 
   const open = (id: string) => router.push({ pathname: '/', params: { bird: id } });
@@ -142,7 +144,6 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
   const cw = width - 2 * MARGIN;
   const scale = Math.min(1, cw / 350);
   const barH = insets.top + BAR_ROW;
-  const greetH = Math.round(58 * scale) + 14;
   // Keep the pile clear of the home indicator.
   const lift = Math.max(0, insets.bottom - 14);
 
@@ -252,26 +253,20 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
         <View style={{ minHeight: heroMin }}>
           {/* Part of the bar while you're at the top; scrolls up under it and fades. */}
           <Animated.View
+            onLayout={(e) => setTitleH(e.nativeEvent.layout.height)}
             style={{
-              height: greetH,
               paddingHorizontal: MARGIN,
-              paddingBottom: 14,
-              justifyContent: 'center',
-              opacity: scrollY.interpolate({ inputRange: [0, greetH * 0.85], outputRange: [1, 0], extrapolate: 'clamp' }),
-              transform: [{ scale: scrollY.interpolate({ inputRange: [0, greetH], outputRange: [1, 0.96], extrapolate: 'clamp' }) }],
+              paddingBottom: 18,
+              opacity: scrollY.interpolate({ inputRange: [0, titleH * 0.85], outputRange: [1, 0], extrapolate: 'clamp' }),
+              transform: [{ scale: scrollY.interpolate({ inputRange: [0, titleH], outputRange: [1, 0.96], extrapolate: 'clamp' }) }],
               transformOrigin: '0% 50%',
             }}>
-            <GoodMorning date={date} accent={paper.dayAccent} soft={paper.daySoft} scale={scale} dark={dark} />
+            <NameCollage name={bird.commonName} seed={bird.id} accent={paper.accent} soft={paper.soft} scale={bird.commonName.length > 18 ? scale * 0.8 : scale} dark={dark} />
+            <Text style={[styles.latin, { color: paper.ink2 }]}>{bird.scientificName}</Text>
           </Animated.View>
 
-          <View style={{ paddingHorizontal: MARGIN, paddingTop: 14, paddingBottom: 24 }}>
-            <Text accessibilityRole="header" style={[styles.name, { color: paper.ink }]}>{bird.commonName}</Text>
-            <View style={{ marginTop: 2 }}>
-              <Squiggle color={paper.accent} />
-            </View>
-            <Text style={[styles.latin, { color: paper.ink2 }]}>{bird.scientificName}</Text>
-
-            <View style={{ marginTop: 14 }}>
+          <View style={{ paddingHorizontal: MARGIN, paddingTop: 20, paddingBottom: 32 }}>
+            <View>
               <ClippingArea
                 width={cw}
                 paper={paper}
@@ -292,7 +287,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
               />
             </View>
 
-            <Text style={[styles.hand, { marginTop: 14, color: paper.accent }]}>did you know?</Text>
+            <Text style={[styles.hand, { marginTop: 22, color: paper.accent }]}>did you know?</Text>
             <Text style={[styles.fact, { color: paper.ink }]}>{bird.fact}</Text>
 
             <View style={styles.actions}>
@@ -363,16 +358,16 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
         onBirds={() => router.navigate('/library')}
         onSettings={() => router.navigate('/settings')}
       />
-      {/* The bar's shadow: under "Good morning!" at first, then under the tapes once it has gone. */}
+      {/* The bar's shadow: under the name at first, then under the tapes once it has gone. */}
       <Animated.View
         pointerEvents="none"
         style={{
           position: 'absolute',
           left: 0,
           right: 0,
-          top: barH + greetH,
+          top: barH + titleH,
           height: 14,
-          transform: [{ translateY: scrollY.interpolate({ inputRange: [0, greetH], outputRange: [0, -greetH], extrapolate: 'clamp' }) }],
+          transform: [{ translateY: scrollY.interpolate({ inputRange: [0, titleH], outputRange: [0, -titleH], extrapolate: 'clamp' }) }],
         }}>
         <LinearGradient colors={[dark ? 'rgba(0,0,0,0.38)' : 'rgba(59,42,26,0.13)', 'rgba(59,42,26,0)']} style={StyleSheet.absoluteFill} />
       </Animated.View>
@@ -381,9 +376,8 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
 }
 
 const styles = StyleSheet.create({
-  name: { fontFamily: FONT.serif, fontSize: 38, lineHeight: 42, letterSpacing: -0.5 },
-  latin: { marginTop: 6, fontFamily: FONT.serifItalic, fontSize: 15, lineHeight: 20 },
+  latin: { marginTop: 8, fontFamily: FONT.serifItalic, fontSize: 15, lineHeight: 20 },
   hand: { fontFamily: FONT.hand, fontSize: 21, lineHeight: 22 },
   fact: { marginTop: 2, fontFamily: FONT.handLight, fontSize: 21, lineHeight: 24 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 18 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 24 },
 });

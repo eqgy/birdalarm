@@ -83,7 +83,7 @@ function clippingShapes(seed: string, W: number): [Pt[], Pt[], Pt[]] {
 const STAGES = [
   { ty: 10, rot: -24, scale: 0.92, wrap: 0.86, crease: 1, shade: 1, tape: 0 },
   { ty: 4, rot: -9, scale: 0.97, wrap: 0, crease: 0.8, shade: 0.3, tape: 0 },
-  { ty: 0, rot: -2, scale: 1, wrap: 0, crease: 0.36, shade: 0, tape: 1 },
+  { ty: 0, rot: -2, scale: 1, wrap: 0, crease: 0.14, shade: 0, tape: 1 },
 ] as const;
 type StageKey = keyof (typeof STAGES)[number];
 
@@ -138,7 +138,7 @@ function Halftone() {
     <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" pointerEvents="none">
       <Defs>
         <Pattern id={id} width={3} height={3} patternUnits="userSpaceOnUse">
-          <Circle cx={1.5} cy={1.5} r={0.75} fill="rgba(30,22,14,0.3)" />
+          <Circle cx={1.5} cy={1.5} r={0.75} fill="rgba(30,22,14,0.08)" />
         </Pattern>
       </Defs>
       <Rect width="100%" height="100%" fill={`url(#${id})`} />
@@ -246,7 +246,7 @@ export function Clipping({
           <View style={styles.photo}>
             {photo && <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={focusOf(focus)} />}
             {/* Newsprint takes the colour out of a photo and warms it. */}
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(176,136,80,0.14)' }]} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(176,136,80,0.07)' }]} />
             <Halftone />
           </View>
           <Text style={styles.caption}>

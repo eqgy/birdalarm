@@ -1,7 +1,6 @@
 /**
- * "Good morning!" cut out of magazine scraps. The date is the seed, so everyone gets the same
- * collage on a given day and a new one tomorrow. This follows the design mockup call for call,
- * so a date gives the same letters here as on the canvas.
+ * The bird's name cut out of magazine scraps. The bird is the seed, so each one keeps its own
+ * letters and colours. Long names wrap between words, and after a hyphen.
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo } from 'react';
@@ -47,7 +46,7 @@ interface Scrap {
   sy: number;
 }
 
-function makeCollage(seed: string, accent: string, soft: string, scale: number): Scrap[] {
+function makeCollage(name: string, seed: string, accent: string, soft: string, scale: number): { word: string; scraps: Scrap[] }[] {
   const rand = seeded(hashStr(seed));
   // Textures draw from their own stream, so adding them didn't reshuffle anyone's letters.
   const tr = seeded(hashStr(seed + '/print'));
@@ -90,7 +89,8 @@ function makeCollage(seed: string, accent: string, soft: string, scale: number):
   const out: Scrap[] = [];
   let lastType: (typeof SCRAP_TYPES)[number] | null = null;
   let lastPaper: P | null = null;
-  ['Good', 'morning!'].forEach((word, wi) => {
+  const words = name.split(/\s+|(?<=-)/).map((word) => {
+    const scraps: Scrap[] = [];
     let i = 0;
     while (i < word.length) {
       const r = rand();
@@ -107,19 +107,21 @@ function makeCollage(seed: string, accent: string, soft: string, scale: number):
       const fg = paper.plain && rand() < 0.3 ? accent : paper.fg;
       const padY = (1 + rand() * 2) * scale;
       const padX = (4 + rand() * 3) * scale;
-      const ml = (first ? (wi ? 10 : 0) : rand() * 3 - 1) * scale;
+      const ml = (first ? 0 : rand() * 3 - 1) * scale;
       const rot = (rand() * 2 - 1) * 6;
       const dy = (rand() * 2 - 1) * 4 * scale;
       const z = 1 + Math.floor(rand() * 3);
-      out.push({ text, family: type.family, size, bg: paper.bg, fg, padY, padX, ml, rot, dy, z, tape: false, tapeRot: 0, ...print(paper) });
+      scraps.push({ text, family: type.family, size, bg: paper.bg, fg, padY, padX, ml, rot, dy, z, tape: false, tapeRot: 0, ...print(paper) });
     }
+    out.push(...scraps);
+    return { word, scraps };
   });
   if (rand() < 0.7) {
     const t = out[Math.floor(rand() * out.length)]!;
     t.tape = true;
     t.tapeRot = (rand() * 2 - 1) * 12;
   }
-  return out;
+  return words;
 }
 
 /** Newsprint's line screen, or a colour page's dot screen. */
@@ -202,19 +204,24 @@ function ScrapView({ s, shadow, dim }: { s: Scrap; shadow: string; dim: string }
   );
 }
 
-/** The greeting. `scale` shrinks it on narrow phones so the longest days still fit. */
-export function GoodMorning({ date, accent, soft, scale, dark }: { date: string; accent: string; soft: string; scale: number; dark: boolean }) {
-  const scraps = useMemo(() => makeCollage(date, accent, soft, scale), [date, accent, soft, scale]);
+/** The page's title. `scale` shrinks it on narrow phones. */
+export function NameCollage({ name, seed, accent, soft, scale, dark }: { name: string; seed: string; accent: string; soft: string; scale: number; dark: boolean }) {
+  const words = useMemo(() => makeCollage(name, seed, accent, soft, scale), [name, seed, accent, soft, scale]);
   return (
-    <View accessible accessibilityRole="header" accessibilityLabel="Good morning!" style={[styles.row, { height: 58 * scale }]}>
-      {scraps.map((s, i) => (
-        <ScrapView key={i} s={s} shadow={dark ? 'rgba(0,0,0,0.5)' : 'rgba(40,28,16,0.28)'} dim={dark ? 'rgba(0,0,0,0.12)' : 'transparent'} />
+    <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.name}>
+      {words.map(({ word, scraps }, w) => (
+        <View key={w} style={[styles.row, { marginRight: word.endsWith('-') ? 3 : 18 * scale }]}>
+          {scraps.map((s, i) => (
+            <ScrapView key={i} s={s} shadow={dark ? 'rgba(0,0,0,0.5)' : 'rgba(40,28,16,0.28)'} dim={dark ? 'rgba(0,0,0,0.12)' : 'transparent'} />
+          ))}
+        </View>
       ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  name: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 10, paddingVertical: 8 },
   row: { flexDirection: 'row', alignItems: 'center' },
   plate: { position: 'absolute' },
   tape: { position: 'absolute', left: '50%', top: -7, width: 30, height: 12, marginLeft: -15, backgroundColor: 'rgba(244,236,214,0.78)' },

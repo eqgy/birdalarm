@@ -83,7 +83,7 @@ export function FolderHeader({
           <View style={[StyleSheet.absoluteFill, tab, { overflow: 'hidden' }]}>
             <Dots color={paper.dot} />
           </View>
-          <Text style={{ color: paper.ink, fontFamily: FONT.hand, fontSize: 24, lineHeight: 28, transform: [{ rotate: LABEL_TILT[index]! }] }}>{label}</Text>
+          <Text style={{ paddingHorizontal: 8, color: paper.ink, fontFamily: FONT.hand, fontSize: 24, lineHeight: 28, transform: [{ rotate: LABEL_TILT[index]! }] }}>{label}</Text>
         </Press>
       </View>
     </Animated.View>
@@ -99,7 +99,7 @@ export function FolderBody({ index, bg, paper, fold, pad, minHeight, label, chil
       style={{
         marginHorizontal: fold,
         minHeight,
-        paddingTop: 4,
+        paddingTop: 18,
         paddingHorizontal: pad,
         paddingBottom: 150,
         backgroundColor: bg,
@@ -135,7 +135,7 @@ export function PlayGlyph({ playing, color, size }: { playing: boolean; color: s
     );
   }
   return (
-    <Svg width={size} height={size} viewBox="0 0 18 18" style={{ marginLeft: size * 0.12 }}>
+    <Svg width={size} height={size} viewBox="1.4 0 18 18">
       <Path d={ICONS.play} fill={color} />
     </Svg>
   );
@@ -376,9 +376,9 @@ export function VisualPage({ paper, name, marks, plumage, photo, focus, lookalik
           <Hand paper={paper}>look for</Hand>
           {marks.map((m) => (
             <View key={m}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14 }}>
                 <Svg width={20} height={20} viewBox="0 0 20 20">
-                  <Path d="M3 11 L 8 16 L 17 4" fill="none" stroke={paper.accent} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+                  <Path d="M3 10 H 16 M 11 5 L 16 10 L 11 15" fill="none" stroke={paper.accent} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
                 </Svg>
                 <Text style={{ flex: 1, color: paper.ink, fontFamily: FONT.sans, fontSize: 16, lineHeight: 22 }}>{m}</Text>
               </View>
