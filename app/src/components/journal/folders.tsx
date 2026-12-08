@@ -4,7 +4,8 @@
  * Tabs you have scrolled past collect under the top bar the same way.
  * Until you scroll to a folder, its tab waits in a pile at the bottom of the screen, song at the
  * back (highest), visual at the front. Scrolling brings each one up into place; tapping a tab
- * jumps to it. Each folder sits a little crooked, the way they land on a desk.
+ * jumps to it. The folders sit straight: a tall folder tilted even a degree drifts sideways
+ * and no longer lines up with the tabs piled over it.
  *
  * The headers and bodies are siblings in the scroll view, so a folder's body covers the bottom
  * of its own tab's lip, and a folder still in the pile covers the one before it.
@@ -24,9 +25,8 @@ export const HEADER_H = 64;
 export const PILE_STEP = 22;
 /** How far below the top of a header its folder's edge starts; the tab stands above it. */
 const LIP_TOP = 36;
-/** How far a header is pulled up over the folder before it: a little past its edge, since both sit crooked. */
-export const TUCK = LIP_TOP + 10;
-const TILT = ['-1.1deg', '0.9deg', '-0.6deg'];
+/** How far a header is pulled up over the folder before it: as far as its own edge. */
+export const TUCK = LIP_TOP;
 const TAB_W = [104, 116, 100];
 const TAB_RADIUS: [number, number][] = [[16, 12], [12, 18], [14, 10]];
 const LIP_RADIUS: [number, number][] = [[18, 22], [22, 16], [16, 20]];
@@ -71,7 +71,7 @@ export function FolderHeader({
       : scrollY.interpolate({ inputRange: [start - 10000, start], outputRange: [-10000, 0], extrapolateLeft: 'extend', extrapolateRight: 'clamp' });
   return (
     <Animated.View
-      style={{ height: HEADER_H, marginTop: index ? -TUCK : 0, transform: [{ translateY: stick }, { rotate: TILT[index]! }], transformOrigin: '50% 100%' }}>
+      style={{ height: HEADER_H, marginTop: index ? -TUCK : 0, transform: [{ translateY: stick }] }}>
       <FolderTop index={index} label={label} bg={bg} paper={paper} width={width} margin={margin} fold={fold} lipBottom={-(18 + lift)} onPress={onPress} />
     </Animated.View>
   );
@@ -125,7 +125,7 @@ export function PinnedFolder({ index, label, bg, paper, width, margin, fold, top
   return (
     <Animated.View
       pointerEvents="box-none"
-      style={{ position: 'absolute', left: 0, right: 0, top, height: HEADER_H, transform: [{ translateY }, { rotate: TILT[index]! }], transformOrigin: '50% 100%' }}>
+      style={{ position: 'absolute', left: 0, right: 0, top, height: HEADER_H, transform: [{ translateY }] }}>
       {/* Plain paper behind the back folder, so the page doesn't show through beside its tab. */}
       {index === 0 && <View style={{ position: 'absolute', left: -8, right: -8, top: -4, height: 52, backgroundColor: paper.paper }} />}
       <FolderTop index={index} label={label} bg={bg} paper={paper} width={width} margin={margin} fold={fold} lipBottom={0} onPress={onPress} accessibilityLabel={`Back to ${label}`} />
@@ -147,8 +147,6 @@ export function FolderBody({ index, last, bg, paper, fold, pad, label, onHeight,
         // The next folder's tab overlaps the end of this one, so there is no bare page between them.
         paddingBottom: last ? 150 : TUCK + 28,
         backgroundColor: bg,
-        transform: [{ rotate: TILT[index]! }],
-        transformOrigin: '50% 0%',
       }}>
       <Dots color={paper.dot} />
       {children}
