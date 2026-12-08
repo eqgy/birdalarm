@@ -20,7 +20,7 @@ import { Press } from '@/components/ui';
 import { type Focus, focusOf } from '@/data/birds';
 
 import { DashedRule, Dots, Hand, MaskingTape, Postmark, RubberStamp, TICKET_CREAM, TicketShape } from './bits';
-import { FONT, ICONS, type Paper } from './paper';
+import { FONT, ICONS, rgba, type Paper } from './paper';
 
 export const HEADER_H = 64;
 export const PILE_STEP = 22;
@@ -136,11 +136,11 @@ export function PinnedFolder({ index, label, bg, paper, width, margin, fold, top
       {index === 0 && <View style={{ position: 'absolute', left: -8, right: -8, top: -18, height: 66, backgroundColor: paper.paper }} />}
       {/* Neighbouring lips tilt opposite ways, so each reaches well under the next or the page peeks through at one end. */}
       <FolderTop index={index} label={label} bg={bg} paper={paper} width={width} margin={margin} fold={fold} lipBottom={-14} onPress={onPress} accessibilityLabel={`Back to ${label}`} />
-      {/* Once it has come to rest, a soft edge shows that the page is sliding underneath. */}
+      {/* Once it has come to rest, the page fades into the folder's colour as it slides underneath. */}
       <Animated.View
         pointerEvents="none"
-        style={{ position: 'absolute', left: fold, right: fold, top: HEADER_H + 14, height: 16, opacity: scrollY.interpolate({ inputRange: [rest, rest + 24], outputRange: [0, 1], extrapolate: 'clamp' }) }}>
-        <LinearGradient colors={[paper.dark ? 'rgba(0,0,0,0.42)' : 'rgba(59,42,26,0.16)', 'rgba(59,42,26,0)']} style={StyleSheet.absoluteFill} />
+        style={{ position: 'absolute', left: fold, right: fold, top: HEADER_H + 13, height: 44, opacity: scrollY.interpolate({ inputRange: [rest, rest + 24], outputRange: [0, 1], extrapolate: 'clamp' }) }}>
+        <LinearGradient colors={[bg, rgba(bg, 0)]} style={StyleSheet.absoluteFill} />
       </Animated.View>
     </Animated.View>
   );
