@@ -93,7 +93,10 @@
         }
       ],
       "./plugins/with-alarm-sounds.js",
-      "@bacons/apple-targets"
+      "@bacons/apple-targets",
+      "expo-image",
+      "expo-web-browser",
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,
