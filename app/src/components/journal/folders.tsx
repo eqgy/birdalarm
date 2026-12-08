@@ -11,6 +11,7 @@
  * of its own tab's lip, and a folder still in the pile covers the one before it.
  */
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode } from 'react';
 import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -135,6 +136,12 @@ export function PinnedFolder({ index, label, bg, paper, width, margin, fold, top
       {index === 0 && <View style={{ position: 'absolute', left: -8, right: -8, top: -18, height: 66, backgroundColor: paper.paper }} />}
       {/* Neighbouring lips tilt opposite ways, so each reaches well under the next or the page peeks through at one end. */}
       <FolderTop index={index} label={label} bg={bg} paper={paper} width={width} margin={margin} fold={fold} lipBottom={-14} onPress={onPress} accessibilityLabel={`Back to ${label}`} />
+      {/* Once it has come to rest, a soft edge shows that the page is sliding underneath. */}
+      <Animated.View
+        pointerEvents="none"
+        style={{ position: 'absolute', left: fold, right: fold, top: HEADER_H + 14, height: 16, opacity: scrollY.interpolate({ inputRange: [rest, rest + 24], outputRange: [0, 1], extrapolate: 'clamp' }) }}>
+        <LinearGradient colors={[paper.dark ? 'rgba(0,0,0,0.42)' : 'rgba(59,42,26,0.16)', 'rgba(59,42,26,0)']} style={StyleSheet.absoluteFill} />
+      </Animated.View>
     </Animated.View>
   );
 }
