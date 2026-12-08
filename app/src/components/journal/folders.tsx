@@ -25,8 +25,9 @@ export const HEADER_H = 64;
 export const PILE_STEP = 22;
 /** How far below the top of a header its folder's edge starts; the tab stands above it. */
 const LIP_TOP = 36;
-/** How far a header is pulled up over the folder before it: just short of its edge, which sits crooked. */
-export const TUCK = LIP_TOP - 8;
+/** How far a header is pulled up over the folder before it: well past its edge, so no page shows
+ * under the crooked side. */
+export const TUCK = LIP_TOP + 14;
 const TILT = ['-1.1deg', '0.9deg', '-0.6deg'];
 const TAB_W = [104, 116, 100];
 const TAB_RADIUS: [number, number][] = [[16, 12], [12, 18], [14, 10]];
