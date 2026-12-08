@@ -1170,5 +1170,95 @@
     "license": "CC BY-SA",
     "xcNumber": "XC139387",
     "sourceUrl": "https://xeno-canto.org/139387"
+  },
+  {
+    "id": "red-breasted-nuthatch",
+    "commonName": "Red-breasted Nuthatch",
+    "scientificName": "Sitta canadensis",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It smears sticky pine resin around its nest hole, probably to keep out predators and rivals.",
+    "alarmFile": "red-breasted-nuthatch.caf",
+    "playbackFile": "red-breasted-nuthatch.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC78341",
+    "sourceUrl": "https://xeno-canto.org/78341"
+  },
+  {
+    "id": "ruby-crowned-kinglet",
+    "commonName": "Ruby-crowned Kinglet",
+    "scientificName": "Corthylio calendula",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "A female can lay up to 12 eggs, and the whole clutch can weigh about as much as she does.",
+    "alarmFile": "ruby-crowned-kinglet.caf",
+    "playbackFile": "ruby-crowned-kinglet.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC175095",
+    "sourceUrl": "https://xeno-canto.org/175095"
+  },
+  {
+    "id": "bewicks-wren",
+    "commonName": "Bewick's Wren",
+    "scientificName": "Thryomanes bewickii",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Young males learn their songs from neighbors in their first year, so birds in one area share a local dialect.",
+    "alarmFile": "bewicks-wren.caf",
+    "playbackFile": "bewicks-wren.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC109668",
+    "sourceUrl": "https://xeno-canto.org/109668"
+  },
+  {
+    "id": "wrentit",
+    "commonName": "Wrentit",
+    "scientificName": "Chamaea fasciata",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Pairs stay together for life, and may spend their whole lives on a patch of brush of a couple of acres.",
+    "alarmFile": "wrentit.caf",
+    "playbackFile": "wrentit.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC109853",
+    "sourceUrl": "https://xeno-canto.org/109853"
+  },
+  {
+    "id": "horned-lark",
+    "commonName": "Horned Lark",
+    "scientificName": "Eremophila alpestris",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It's North America's only native lark, and males sing while circling high over bare fields.",
+    "alarmFile": "horned-lark.caf",
+    "playbackFile": "horned-lark.m4a",
+    "recordist": "Mary Krieger",
+    "license": "CC BY",
+    "xcNumber": "",
+    "sourceUrl": "https://www.inaturalist.org/sounds/964066"
+  },
+  {
+    "id": "hooded-warbler",
+    "commonName": "Hooded Warbler",
+    "scientificName": "Setophaga citrina",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "In winter, males and females live apart: males in tall forest, females in scrub and young woods.",
+    "alarmFile": "hooded-warbler.caf",
+    "playbackFile": "hooded-warbler.m4a",
+    "recordist": "Philip Vanbergen",
+    "license": "CC BY-SA",
+    "xcNumber": "XC408866",
+    "sourceUrl": "https://xeno-canto.org/408866"
   }
 ]

@@ -78,4 +78,10 @@ export const AUDIO_FILES: Record<string, number> = {
   'fox-sparrow': require('../../assets/audio/fox-sparrow.m4a'),
   'wild-turkey': require('../../assets/audio/wild-turkey.m4a'),
   'common-loon': require('../../assets/audio/common-loon.m4a'),
+  'red-breasted-nuthatch': require('../../assets/audio/red-breasted-nuthatch.m4a'),
+  'ruby-crowned-kinglet': require('../../assets/audio/ruby-crowned-kinglet.m4a'),
+  'bewicks-wren': require('../../assets/audio/bewicks-wren.m4a'),
+  'wrentit': require('../../assets/audio/wrentit.m4a'),
+  'horned-lark': require('../../assets/audio/horned-lark.m4a'),
+  'hooded-warbler': require('../../assets/audio/hooded-warbler.m4a'),
 };

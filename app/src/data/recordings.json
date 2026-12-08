@@ -778,5 +778,66 @@
     "xcNumber": "XC139387",
     "sourceUrl": "https://xeno-canto.org/139387",
     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Gavia_immer_-_Great_Northern_Loon_XC139387.ogg"
+  },
+  "red-breasted-nuthatch": {
+    "alarmFile": "red-breasted-nuthatch.caf",
+    "playbackFile": "red-breasted-nuthatch.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 3.0",
+    "xcNumber": "XC78341",
+    "sourceUrl": "https://xeno-canto.org/78341",
+    "commonsUrl": ""
+  },
+  "ruby-crowned-kinglet": {
+    "alarmFile": "ruby-crowned-kinglet.caf",
+    "playbackFile": "ruby-crowned-kinglet.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 4.0",
+    "xcNumber": "XC175095",
+    "sourceUrl": "https://xeno-canto.org/175095",
+    "commonsUrl": ""
+  },
+  "bewicks-wren": {
+    "alarmFile": "bewicks-wren.caf",
+    "playbackFile": "bewicks-wren.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 3.0",
+    "xcNumber": "XC109668",
+    "sourceUrl": "https://xeno-canto.org/109668",
+    "commonsUrl": ""
+  },
+  "wrentit": {
+    "alarmFile": "wrentit.caf",
+    "playbackFile": "wrentit.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 3.0",
+    "xcNumber": "XC109853",
+    "sourceUrl": "https://xeno-canto.org/109853",
+    "commonsUrl": ""
+  },
+  "horned-lark": {
+    "alarmFile": "horned-lark.caf",
+    "playbackFile": "horned-lark.m4a",
+    "recordist": "Mary Krieger",
+    "license": "CC BY",
+    "licenseFull": "CC BY 4.0",
+    "xcNumber": "",
+    "sourceLabel": "iNaturalist 964066",
+    "sourceUrl": "https://www.inaturalist.org/sounds/964066",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Eremophila_alpestris_964066.wav"
+  },
+  "hooded-warbler": {
+    "alarmFile": "hooded-warbler.caf",
+    "playbackFile": "hooded-warbler.m4a",
+    "recordist": "Philip Vanbergen",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 4.0",
+    "xcNumber": "XC408866",
+    "sourceUrl": "https://xeno-canto.org/408866",
+    "commonsUrl": ""
   }
 }

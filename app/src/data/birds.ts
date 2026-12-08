@@ -144,7 +144,10 @@ export interface Recording {
   license: string;
   /** With version, e.g. "CC BY-SA 4.0". */
   licenseFull: string;
+  /** Empty for recordings that aren't from xeno-canto. */
   xcNumber: string;
+  /** How to name a non-xeno-canto source in credits, e.g. "iNaturalist 964066". */
+  sourceLabel?: string;
   sourceUrl: string;
   commonsUrl: string;
 }

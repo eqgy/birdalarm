@@ -536,5 +536,41 @@
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Gavia_immer_-Minocqua,_Wisconsin,_USA_-swimming-8.jpg",
     "file": "Gavia_immer_-Minocqua,_Wisconsin,_USA_-swimming-8.jpg"
+  },
+  "red-breasted-nuthatch": {
+    "artist": "Becky Matsubara from El Sobrante, California",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Red-breasted_Nuthatch_(48859254972).jpg",
+    "file": "Red-breasted_Nuthatch_(48859254972).jpg"
+  },
+  "ruby-crowned-kinglet": {
+    "artist": "Cephas",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Regulus_calendula_MP_3.jpg",
+    "file": "Regulus_calendula_MP_3.jpg"
+  },
+  "bewicks-wren": {
+    "artist": "Minette Layne",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bewicks_Wren.jpg",
+    "file": "Bewicks_Wren.jpg"
+  },
+  "wrentit": {
+    "artist": "Becky Matsubara from Contra Costa County, California",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Wrentit_-_Sobrante_Ridge_Regional_Preserve,_California.jpg",
+    "file": "Wrentit_-_Sobrante_Ridge_Regional_Preserve,_California.jpg"
+  },
+  "horned-lark": {
+    "artist": "Stephan Sprinz",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Horned_lark_(eremophila_alpestris)_01.jpg",
+    "file": "Horned_lark_(eremophila_alpestris)_01.jpg"
+  },
+  "hooded-warbler": {
+    "artist": "Ninahale",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Hooded_Warbler.jpg",
+    "file": "Hooded_Warbler.jpg"
   }
 }

@@ -439,7 +439,7 @@ function SongPlayer({ bird, shade, still }: { bird: LibraryBird; shade: string; 
               <View style={[styles.trackFill, { backgroundColor: C.text, width: `${progress * 100}%` }]} />
             </View>
             <Text style={[styles.note, { color: C.faint, fontFamily: SANS, marginTop: 6 }]}>
-              {rec.recordist} · {rec.xcNumber} · {rec.licenseFull}
+              {rec.recordist} · {rec.xcNumber || rec.sourceLabel} · {rec.licenseFull}
             </Text>
           </>
         ) : (

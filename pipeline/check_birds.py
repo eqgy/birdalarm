@@ -14,7 +14,7 @@ from pathlib import Path
 ALLOWED_LICENSES = {"CC0", "CC BY", "CC BY-SA"}
 REQUIRED = [
     "id", "commonName", "scientificName", "regions", "fact",
-    "alarmFile", "playbackFile", "recordist", "license", "xcNumber", "sourceUrl",
+    "alarmFile", "playbackFile", "recordist", "license", "sourceUrl",
 ]
 XC_RE = re.compile(r"^XC\d+$")
 ID_RE = re.compile(r"^[a-z0-9-]+$")
@@ -37,6 +37,9 @@ def check(birds: list[dict], audio_dir: Path | None = None) -> list[str]:
             problems.append(f"{where}: license {lic!r} not allowed (use CC0, CC BY or CC BY-SA)")
 
         xc = b.get("xcNumber")
+        # xeno-canto recordings need their XC number; others (e.g. iNaturalist) just a source link.
+        if not xc and "xeno-canto" in (b.get("sourceUrl") or ""):
+            problems.append(f"{where}: missing xcNumber")
         if xc and not XC_RE.match(xc):
             problems.append(f"{where}: xcNumber {xc!r} should look like XC123456")
         url = b.get("sourceUrl")

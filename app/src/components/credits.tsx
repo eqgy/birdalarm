@@ -39,7 +39,7 @@ export function Credits() {
       <Group
         title="Bird songs"
         note={`${RECORDING_CREDITS.length} recordings from xeno-canto, shared under Creative Commons`}
-        lines={RECORDING_CREDITS.map((r) => ({ key: r.bird, who: r.bird, rest: `${r.recordist}, ${r.licenseFull}, ${r.xcNumber}` }))}
+        lines={RECORDING_CREDITS.map((r) => ({ key: r.bird, who: r.bird, rest: `${r.recordist}, ${r.licenseFull}, ${r.xcNumber || r.sourceLabel}` }))}
       />
       <Group
         title="Bird photos"

@@ -79,4 +79,10 @@ export const PHOTO_FILES: Record<string, number> = {
   'fox-sparrow': require('../../assets/birds/fox-sparrow.jpg'),
   'wild-turkey': require('../../assets/birds/wild-turkey.jpg'),
   'common-loon': require('../../assets/birds/common-loon.jpg'),
+  'red-breasted-nuthatch': require('../../assets/birds/red-breasted-nuthatch.jpg'),
+  'ruby-crowned-kinglet': require('../../assets/birds/ruby-crowned-kinglet.jpg'),
+  'bewicks-wren': require('../../assets/birds/bewicks-wren.jpg'),
+  'wrentit': require('../../assets/birds/wrentit.jpg'),
+  'horned-lark': require('../../assets/birds/horned-lark.jpg'),
+  'hooded-warbler': require('../../assets/birds/hooded-warbler.jpg'),
 };
