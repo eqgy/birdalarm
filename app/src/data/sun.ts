@@ -13,8 +13,8 @@ function standardOffsetHours(year: number): number {
   return -Math.max(jan, jul) / 60;
 }
 
-/** Sunset for a local calendar date, as epoch milliseconds. Falls back to 18:00 near the poles. */
-export function sunsetMs(year: number, month: number, day: number, region?: string): number {
+/** Sunrise and sunset for a local calendar date, as epoch milliseconds. Falls back to 6:00 and 18:00 near the poles. */
+function sunTimes(year: number, month: number, day: number, region?: string): { rise: number; set: number } {
   const lat = (LATITUDE[region ?? ''] ?? 40) * (Math.PI / 180);
   const lon = standardOffsetHours(year) * 15; // degrees east
   const start = Date.UTC(year, 0, 1);
@@ -27,8 +27,26 @@ export function sunsetMs(year: number, month: number, day: number, region?: stri
     229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) -
       0.040849 * Math.sin(2 * g));
   const cosHa = Math.cos((90.833 * Math.PI) / 180) / (Math.cos(lat) * Math.cos(decl)) - Math.tan(lat) * Math.tan(decl);
-  if (cosHa < -1 || cosHa > 1) return new Date(year, month - 1, day, 18).getTime();
+  if (cosHa < -1 || cosHa > 1) {
+    return { rise: new Date(year, month - 1, day, 6).getTime(), set: new Date(year, month - 1, day, 18).getTime() };
+  }
   const ha = (Math.acos(cosHa) * 180) / Math.PI;
-  const minutesUtc = 720 - 4 * (lon - ha) - eqTime;
-  return Date.UTC(year, month - 1, day) + minutesUtc * 60_000;
+  const at = (minutesUtc: number) => Date.UTC(year, month - 1, day) + minutesUtc * 60_000;
+  return { rise: at(720 - 4 * (lon + ha) - eqTime), set: at(720 - 4 * (lon - ha) - eqTime) };
+}
+
+/** Sunset for a local calendar date, as epoch milliseconds. Falls back to 18:00 near the poles. */
+export function sunsetMs(year: number, month: number, day: number, region?: string): number {
+  return sunTimes(year, month, day, region).set;
+}
+
+/** Sunrise for a local calendar date, as epoch milliseconds. Falls back to 6:00 near the poles. */
+export function sunriseMs(year: number, month: number, day: number, region?: string): number {
+  return sunTimes(year, month, day, region).rise;
+}
+
+/** Whether the sun is down right now, roughly, where the phone is. */
+export function isAfterDark(now: Date = new Date(), region?: string): boolean {
+  const { rise, set } = sunTimes(now.getFullYear(), now.getMonth() + 1, now.getDate(), region);
+  return now.getTime() < rise || now.getTime() >= set;
 }

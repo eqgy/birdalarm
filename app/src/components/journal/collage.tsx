@@ -1,0 +1,221 @@
+/**
+ * "Good morning!" cut out of magazine scraps. The date is the seed, so everyone gets the same
+ * collage on a given day and a new one tomorrow. This follows the design mockup call for call,
+ * so a date gives the same letters here as on the canvas.
+ */
+import { LinearGradient } from 'expo-linear-gradient';
+import { useMemo } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle, Defs, Pattern, Rect } from 'react-native-svg';
+
+import { useSvgId } from './bits';
+import { hashStr, seeded } from './paper';
+
+const SCRAP_TYPES = [
+  { family: 'Fraunces_900Black', size: 30 },
+  { family: 'Fraunces_400Regular_Italic', size: 33 },
+  { family: 'BebasNeue_400Regular', size: 37, upper: true },
+  { family: 'SpecialElite_400Regular', size: 29 },
+  { family: 'DMSans_700Bold', size: 30 },
+  { family: 'Nunito_900Black', size: 31 },
+  { family: 'IBMPlexMono_600SemiBold', size: 27 },
+  { family: 'Outfit_800ExtraBold', size: 31 },
+];
+
+type Finish = 'lines' | 'halftone' | 'gloss' | 'fade' | 'plain';
+type Ink = 'plain' | 'bleed' | 'cmyk' | 'worn';
+
+interface Scrap {
+  text: string;
+  family: string;
+  size: number;
+  bg: string;
+  fg: string;
+  padY: number;
+  padX: number;
+  ml: number;
+  rot: number;
+  dy: number;
+  z: number;
+  tape: boolean;
+  tapeRot: number;
+  finish: Finish;
+  darkPaper: boolean;
+  ink: Ink;
+  /** Offsets of the cyan and magenta plates when the print is misregistered. */
+  sx: number;
+  sy: number;
+}
+
+function makeCollage(seed: string, accent: string, soft: string, scale: number): Scrap[] {
+  const rand = seeded(hashStr(seed));
+  // Textures draw from their own stream, so adding them didn't reshuffle anyone's letters.
+  const tr = seeded(hashStr(seed + '/print'));
+  const pickOf = <T,>(list: readonly T[]) => list[Math.floor(tr() * list.length)]!;
+  const ink = '#1F1B16';
+  const papers = [
+    { bg: '#ECE4D2', fg: ink, w: 3, plain: true, finish: 'lines halftone plain plain' },
+    { bg: '#FFFDF9', fg: ink, w: 3, plain: true, finish: 'gloss plain plain' },
+    { bg: '#24201B', fg: '#F6F1E9', w: 1.4, dark: true, finish: 'gloss halftone plain' },
+    { bg: accent, fg: '#FFFFFF', w: 1.6, dark: true, finish: 'halftone gloss plain' },
+    { bg: soft, fg: accent, w: 2, finish: 'halftone plain plain' },
+    { bg: '#D8C3A0', fg: '#2B2118', w: 2, kraft: true, finish: 'plain plain lines' },
+    { bg: '#F2E6BE', fg: ink, w: 1, plain: true, finish: 'fade plain plain' },
+  ];
+  type P = (typeof papers)[number];
+  const total = papers.reduce((n, p) => n + p.w, 0);
+  const pickPaper = (avoid: P | null) => {
+    for (;;) {
+      let r = rand() * total;
+      const p = papers.find((q) => (r -= q.w) < 0) ?? papers[0]!;
+      if (p !== avoid) return p;
+    }
+  };
+  const pickType = (avoid: (typeof SCRAP_TYPES)[number] | null) => {
+    for (;;) {
+      const t = SCRAP_TYPES[Math.floor(rand() * SCRAP_TYPES.length)]!;
+      if (t !== avoid) return t;
+    }
+  };
+  // How the ink went down. Same draws as the mockup, though rough edges and worn ink need
+  // SVG filters React Native doesn't have, so those scraps come out clean.
+  const print = (paper: P) => {
+    const finish = pickOf(paper.finish.split(' ')) as Finish;
+    const kind = pickOf(['plain', 'plain', 'plain', 'bleed', 'bleed', 'cmyk', 'worn'] as const);
+    const sx = (tr() < 0.5 ? -1 : 1) * (0.5 + tr() * 0.3);
+    const sy = (tr() * 2 - 1) * 0.5;
+    tr(); // the mockup's edge pick
+    return { finish, ink: kind, sx, sy, darkPaper: !!paper.dark };
+  };
+  const out: Scrap[] = [];
+  let lastType: (typeof SCRAP_TYPES)[number] | null = null;
+  let lastPaper: P | null = null;
+  ['Good', 'morning!'].forEach((word, wi) => {
+    let i = 0;
+    while (i < word.length) {
+      const r = rand();
+      const len = Math.min(r < 0.55 ? 1 : r < 0.85 ? 2 : 3, word.length - i);
+      const first = i === 0;
+      let text = word.slice(i, i + len);
+      i += len;
+      const type = pickType(lastType);
+      const paper = pickPaper(lastPaper);
+      lastType = type;
+      lastPaper = paper;
+      if (type.upper || rand() < 0.22) text = text.toUpperCase();
+      const size = type.size * (0.86 + rand() * 0.14) * scale;
+      const fg = paper.plain && rand() < 0.3 ? accent : paper.fg;
+      const padY = (1 + rand() * 2) * scale;
+      const padX = (4 + rand() * 3) * scale;
+      const ml = (first ? (wi ? 10 : 0) : rand() * 3 - 1) * scale;
+      const rot = (rand() * 2 - 1) * 6;
+      const dy = (rand() * 2 - 1) * 4 * scale;
+      const z = 1 + Math.floor(rand() * 3);
+      out.push({ text, family: type.family, size, bg: paper.bg, fg, padY, padX, ml, rot, dy, z, tape: false, tapeRot: 0, ...print(paper) });
+    }
+  });
+  if (rand() < 0.7) {
+    const t = out[Math.floor(rand() * out.length)]!;
+    t.tape = true;
+    t.tapeRot = (rand() * 2 - 1) * 12;
+  }
+  return out;
+}
+
+/** Newsprint's line screen, or a colour page's dot screen. */
+function Screen({ kind, darkPaper }: { kind: 'lines' | 'halftone'; darkPaper: boolean }) {
+  const id = useSvgId('screen');
+  return (
+    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" pointerEvents="none">
+      <Defs>
+        {kind === 'lines' ? (
+          <Pattern id={id} width={3} height={3} patternUnits="userSpaceOnUse">
+            <Rect width={3} height={1} fill="rgba(40,28,16,0.045)" />
+          </Pattern>
+        ) : (
+          <Pattern id={id} width={3} height={3} patternUnits="userSpaceOnUse">
+            <Circle cx={1.5} cy={1.5} r={0.8} fill={darkPaper ? 'rgba(255,248,235,0.11)' : 'rgba(40,28,16,0.09)'} />
+          </Pattern>
+        )}
+      </Defs>
+      <Rect width="100%" height="100%" fill={`url(#${id})`} />
+    </Svg>
+  );
+}
+
+function ScrapView({ s, shadow, dim }: { s: Scrap; shadow: string; dim: string }) {
+  const lineHeight = Math.round(s.size * 1.08);
+  const text = { fontFamily: s.family, fontSize: s.size, lineHeight, includeFontPadding: false } as const;
+  return (
+    <View
+      style={{
+        zIndex: s.z,
+        marginLeft: s.ml,
+        paddingVertical: s.padY,
+        paddingHorizontal: s.padX,
+        backgroundColor: s.bg,
+        boxShadow: `0 1px 3px ${shadow}`,
+        transform: [{ translateY: s.dy }, { rotate: `${s.rot.toFixed(1)}deg` }],
+      }}>
+      {(s.finish === 'lines' || s.finish === 'halftone') && <Screen kind={s.finish} darkPaper={s.darkPaper} />}
+      {s.finish === 'gloss' && (
+        <LinearGradient
+          pointerEvents="none"
+          colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.22)', 'rgba(255,255,255,0)']}
+          locations={[0.3, 0.45, 0.6]}
+          start={{ x: 0, y: 0.2 }}
+          end={{ x: 1, y: 0.8 }}
+          style={StyleSheet.absoluteFill}
+        />
+      )}
+      {s.finish === 'fade' && (
+        <LinearGradient
+          pointerEvents="none"
+          colors={['rgba(255,250,235,0.26)', 'rgba(255,250,235,0)']}
+          locations={[0, 0.75]}
+          start={{ x: 0.7, y: 0 }}
+          end={{ x: 0.3, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+      )}
+      <View>
+        {s.ink === 'cmyk' && (
+          <>
+            <Text style={[text, styles.plate, { color: 'rgba(0,160,215,0.34)', left: s.sx, top: s.sy }]}>{s.text}</Text>
+            <Text style={[text, styles.plate, { color: 'rgba(225,20,120,0.26)', left: -s.sx * 0.8, top: -s.sy }]}>{s.text}</Text>
+          </>
+        )}
+        <Text
+          style={[
+            text,
+            { color: s.fg },
+            s.ink === 'bleed' && { textShadowColor: s.fg, textShadowRadius: 0.7, textShadowOffset: { width: 0, height: 0 } },
+          ]}>
+          {s.text}
+        </Text>
+      </View>
+      {s.tape && (
+        <View style={[styles.tape, { transform: [{ rotate: `${s.tapeRot.toFixed(1)}deg` }] }]} />
+      )}
+      {dim !== 'transparent' && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: dim }]} />}
+    </View>
+  );
+}
+
+/** The greeting. `scale` shrinks it on narrow phones so the longest days still fit. */
+export function GoodMorning({ date, accent, soft, scale, dark }: { date: string; accent: string; soft: string; scale: number; dark: boolean }) {
+  const scraps = useMemo(() => makeCollage(date, accent, soft, scale), [date, accent, soft, scale]);
+  return (
+    <View accessible accessibilityRole="header" accessibilityLabel="Good morning!" style={[styles.row, { height: 58 * scale }]}>
+      {scraps.map((s, i) => (
+        <ScrapView key={i} s={s} shadow={dark ? 'rgba(0,0,0,0.5)' : 'rgba(40,28,16,0.28)'} dim={dark ? 'rgba(0,0,0,0.12)' : 'transparent'} />
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center' },
+  plate: { position: 'absolute' },
+  tape: { position: 'absolute', left: '50%', top: -7, width: 30, height: 12, marginLeft: -15, backgroundColor: 'rgba(244,236,214,0.78)' },
+});
