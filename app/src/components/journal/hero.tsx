@@ -108,6 +108,7 @@ export function ClippingArea({
         // After dark it is a sticker in the bird's colour with dark ink, readable over the photo and the page.
         color={paper.dark ? paper.onAccent : paper.accent}
         fill={paper.dark ? paper.accent : 'none'}
+        speck={paper.dark ? paper.accent : paper.paper}
         accessibilityLabel={dateLong}
         style={{ position: 'absolute', left: right - 34, top: -10, opacity: paper.dark ? 1 : 0.9, transform: [{ rotate: '12deg' }] }}
       />

@@ -8,7 +8,7 @@ import Svg, { Circle, Defs, LinearGradient, Path, Pattern, Polygon, Rect, Stop, 
 
 import { Press } from '@/components/ui';
 
-import { FONT, type Paper } from './paper';
+import { seeded, FONT, type Paper } from './paper';
 
 /** An id that is safe inside url(#...). */
 export function useSvgId(prefix: string) {
@@ -153,17 +153,37 @@ function RingText({ text, cx, cy, r, size, color, family, spacing = 0 }: {
 }
 
 /** The round "Dawn Chorus" date stamp that sits on the clipping's corner. */
-export function DateStamp({ ring, day, month, color, fill = 'none', style, accessibilityLabel }: {
-  ring: string; day: string; month: string; color: string; fill?: string; style?: StyleProp<ViewStyle>; accessibilityLabel: string;
+/** A scalloped circle, like the toothed edge of a stamp. */
+function scallops(c: number, r: number, n: number) {
+  const at = (k: number) => `${(c + r * Math.cos((k / n) * 2 * Math.PI)).toFixed(2)} ${(c + r * Math.sin((k / n) * 2 * Math.PI)).toFixed(2)}`;
+  const bump = ((Math.PI * r) / n) * 1.15;
+  return `M${at(0)} ` + Array.from({ length: n }, (_, k) => `A${bump} ${bump} 0 0 1 ${at(k + 1)}`).join(' ') + ' Z';
+}
+
+/** Little gaps where the ink didn't take. */
+const SPECKS = (() => {
+  const rand = seeded(7);
+  return Array.from({ length: 90 }, () => {
+    const a = rand() * 2 * Math.PI;
+    const d = Math.sqrt(rand()) * 44;
+    return { x: 46 + d * Math.cos(a), y: 46 + d * Math.sin(a), r: 0.4 + rand() * rand() * 1.5 };
+  });
+})();
+
+export function DateStamp({ ring, day, month, color, speck, fill = 'none', style, accessibilityLabel }: {
+  ring: string; day: string; month: string; color: string; speck: string; fill?: string; style?: StyleProp<ViewStyle>; accessibilityLabel: string;
 }) {
   return (
     <View style={style} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel} pointerEvents="none">
       <Svg width={92} height={92} viewBox="0 0 92 92">
-        <Circle cx={46} cy={46} r={44} fill={fill} stroke={color} strokeWidth={1.6} />
-        <Circle cx={46} cy={46} r={29} fill="none" stroke={color} strokeWidth={1} />
+        <Path d={scallops(46, 43.5, 30)} fill={fill} stroke={color} strokeWidth={1.3} />
+        {/* Pressed by hand, so the inner rings break up. */}
+        <Circle cx={46} cy={46} r={41} fill="none" stroke={color} strokeWidth={1.4} strokeDasharray="52 3 31 2 70 4 44 2" />
+        <Circle cx={46} cy={46} r={29} fill="none" stroke={color} strokeWidth={1} strokeDasharray="40 2 25 1.5 60 3" />
         <RingText text={ring} cx={46} cy={46} r={35.5} size={8.5} color={color} family={FONT.mono} />
         <SvgText x={46} y={48} fontSize={24} fontFamily={FONT.serif} fill={color} textAnchor="middle">{day}</SvgText>
         <SvgText x={46} y={61} fontSize={9} fontFamily={FONT.mono} letterSpacing={1.5} fill={color} textAnchor="middle">{month}</SvgText>
+        {SPECKS.map((p, i) => <Circle key={i} cx={p.x} cy={p.y} r={p.r} fill={speck} opacity={0.6} />)}
       </Svg>
     </View>
   );
