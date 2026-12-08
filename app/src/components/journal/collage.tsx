@@ -94,11 +94,10 @@ function makeCollage(name: string, seed: string, accent: string, soft: string, s
     const scraps: Scrap[] = [];
     let i = 0;
     while (i < word.length) {
-      const r = rand();
-      const len = Math.min(r < 0.55 ? 1 : r < 0.85 ? 2 : 3, word.length - i);
+      // One letter to a scrap, so no two in a row look alike.
       const first = i === 0;
-      let text = word.slice(i, i + len);
-      i += len;
+      let text = word[i]!;
+      i += 1;
       const type = pickType(lastType);
       const paper = pickPaper(lastPaper);
       lastType = type;
