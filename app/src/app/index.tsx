@@ -278,7 +278,8 @@ const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'S
 
 /** "All year", or the main stretch of months, e.g. "May to Sep" or "Oct to Apr". */
 function seasonSummary(months: string): string {
-  if (!months.includes('0') && !months.includes('1')) return 'All year';
+  // Around every month (even if fewer in some), e.g. the robin: say so, not just the busiest stretch.
+  if (!months.includes('0')) return 'All year';
   const on = (i: number) => months[(i + 12) % 12] === '2';
   const start = [...Array(12).keys()].find((i) => on(i) && !on(i - 1));
   if (start === undefined) return 'All year';
@@ -580,7 +581,11 @@ function BirdScene({ bird, label, showBack }: { bird: LibraryBird; label: string
                             onPress={other ? () => open(other.id) : undefined}
                           />
                         </View>
-                        <Body style={{ color: C.text, opacity: 0.85, marginTop: 12 }}>{l.tell}</Body>
+                        {/* Name the lookalike, so it's clear the tip describes it, not this bird. */}
+                        <View style={{ marginTop: 14 }}>
+                          <Label>{`The ${l.name}`}</Label>
+                        </View>
+                        <Body style={{ color: C.text, opacity: 0.85, marginTop: 4 }}>{l.tell}</Body>
                       </View>
                     );
                   })}
