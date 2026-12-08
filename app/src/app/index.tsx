@@ -190,7 +190,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
     y = y === undefined || h === undefined ? undefined : headerY[i]! + HEADER_H + h;
   }
   // Where each tab comes to rest under the bar.
-  const pinTop = (i: number) => topH - 2 + i * PILE_STEP;
+  const pinTop = (i: number) => topH + 12 + i * PILE_STEP;
   const jump = (i: number) => {
     const y = headerY[i];
     if (y !== undefined) scroller.current?.scrollTo({ y: Math.max(0, y - pinTop(i)), animated: true });
@@ -368,7 +368,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
       />
       <View
         onLayout={(e) => setTitleH(e.nativeEvent.layout.height)}
-        style={{ position: 'absolute', left: 0, right: 0, top: barH, paddingHorizontal: 14, paddingBottom: 6, backgroundColor: paper.paper }}>
+        style={{ position: 'absolute', left: 0, right: 0, top: barH, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 8, backgroundColor: paper.paper }}>
         <NameCollage name={bird.commonName} seed={bird.id} accent={paper.dayAccent} soft={paper.daySoft} width={width - 28} dark={dark} />
       </View>
       {/* The bar's shadow, once the page has started to slide under it. */}

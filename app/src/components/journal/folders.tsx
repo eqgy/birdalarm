@@ -128,7 +128,7 @@ export function PinnedFolder({ index, label, bg, paper, width, margin, fold, top
       pointerEvents="box-none"
       style={{ position: 'absolute', left: 0, right: 0, top, height: HEADER_H, transform: [{ translateY }, { rotate: TILT[index]! }], transformOrigin: '50% 100%' }}>
       {/* Plain paper behind the back folder, so the page doesn't show through beside its tab. */}
-      {index === 0 && <View style={{ position: 'absolute', left: -8, right: -8, top: -4, height: 52, backgroundColor: paper.paper }} />}
+      {index === 0 && <View style={{ position: 'absolute', left: -8, right: -8, top: -18, height: 66, backgroundColor: paper.paper }} />}
       <FolderTop index={index} label={label} bg={bg} paper={paper} width={width} margin={margin} fold={fold} lipBottom={0} onPress={onPress} accessibilityLabel={`Back to ${label}`} />
     </Animated.View>
   );
