@@ -170,18 +170,18 @@ export function DateStamp({ ring, day, month, color, fill = 'none', style, acces
 }
 
 /** A postmark with wavy cancellation lines, partly over the postage stamp. */
-export function Postmark({ ring, day, month, color, fill = 'none', style }: {
-  ring: string; day: string; month: string; color: string; fill?: string; style?: StyleProp<ViewStyle>;
+export function Postmark({ ring, day, month, color, ink = color, fill = 'none', style }: {
+  ring: string; day: string; month: string; color: string; ink?: string; fill?: string; style?: StyleProp<ViewStyle>;
 }) {
   const wave = (y: number) => `M68 ${y} q 8 -5 16 0 t 16 0 t 16 0 t 16 0`;
   return (
     <View style={style} pointerEvents="none">
       <Svg width={132} height={70} viewBox="0 0 132 70">
-        <Circle cx={33} cy={35} r={31} fill={fill} stroke={color} strokeWidth={1.8} />
-        <Circle cx={33} cy={35} r={18} fill="none" stroke={color} strokeWidth={1.2} />
-        <RingText text={ring} cx={33} cy={35} r={23.2} size={6.4} color={color} family={FONT.mono} />
-        <SvgText x={33} y={34} fontSize={7} fontFamily={FONT.mono} letterSpacing={1} fill={color} textAnchor="middle">{month}</SvgText>
-        <SvgText x={33} y={45} fontSize={12} fontFamily={FONT.serif} fill={color} textAnchor="middle">{day}</SvgText>
+        <Circle cx={33} cy={35} r={31} fill={fill} stroke={ink} strokeWidth={1.8} />
+        <Circle cx={33} cy={35} r={18} fill="none" stroke={ink} strokeWidth={1.2} />
+        <RingText text={ring} cx={33} cy={35} r={23.2} size={6.4} color={ink} family={FONT.mono} />
+        <SvgText x={33} y={34} fontSize={7} fontFamily={FONT.mono} letterSpacing={1} fill={ink} textAnchor="middle">{month}</SvgText>
+        <SvgText x={33} y={45} fontSize={12} fontFamily={FONT.serif} fill={ink} textAnchor="middle">{day}</SvgText>
         <Path d={`${wave(24)} ${wave(35)} ${wave(46)}`} fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
       </Svg>
     </View>

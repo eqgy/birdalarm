@@ -347,7 +347,7 @@ export function LocationPage({ paper, folderBg, name, habitat, months, monthsLab
               {name.toUpperCase()}
             </Text>
           </View>
-          <Postmark ring={postmark} day={stampDay} month={stampMonth} color={paper.dark ? paper.dayAccent : paper.accent} fill={paper.dark ? TICKET_CREAM : 'none'}
+          <Postmark ring={postmark} day={stampDay} month={stampMonth} color={paper.accent} fill={paper.dark ? paper.accent : 'none'} ink={paper.dark ? paper.onAccent : paper.accent}
             style={{ position: 'absolute', left: -36, top: 54, opacity: 0.85, transform: [{ rotate: '-8deg' }] }} />
         </View>
       </View>
