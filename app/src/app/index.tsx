@@ -279,7 +279,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
                 still={still}
               />
             </View>
-            <Text style={[styles.latin, { width: Math.round(cw * 0.75), color: paper.ink2 }]}>{bird.scientificName}</Text>
+            <Text style={[styles.latin, { color: paper.ink2 }]}>{bird.scientificName}</Text>
 
             <Text style={[styles.hand, { marginTop: 22, color: paper.accent }]}>did you know?</Text>
             <Text style={[styles.fact, { color: paper.ink }]}>{bird.fact}</Text>
@@ -382,7 +382,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
 }
 
 const styles = StyleSheet.create({
-  latin: { marginTop: 12, textAlign: 'center', fontFamily: FONT.serifItalic, fontSize: 15, lineHeight: 20 },
+  latin: { marginTop: 26, fontFamily: FONT.serifItalic, fontSize: 15, lineHeight: 20 },
   hand: { fontFamily: FONT.hand, fontSize: 21, lineHeight: 22 },
   fact: { marginTop: 2, fontFamily: FONT.handLight, fontSize: 21, lineHeight: 24 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 24 },
