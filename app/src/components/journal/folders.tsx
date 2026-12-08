@@ -346,7 +346,7 @@ export function LocationPage({ paper, folderBg, name, habitat, months, monthsLab
               {name.toUpperCase()}
             </Text>
           </View>
-          <Postmark ring={postmark} day={stampDay} month={stampMonth} color={paper.accent}
+          <Postmark ring={postmark} day={stampDay} month={stampMonth} color={paper.dark ? paper.dayAccent : paper.accent} fill={paper.dark ? TICKET_CREAM : 'none'}
             style={{ position: 'absolute', left: -36, top: 54, opacity: 0.85, transform: [{ rotate: '-8deg' }] }} />
         </View>
       </View>
@@ -449,7 +449,7 @@ export function VisualPage({ paper, name, marks, plumage, photo, focus, lookalik
           }}>
           <MaskingTape color={paper.tape} width={76} tilt="-3deg" style={{ top: -11, left: '50%', marginLeft: -38 }} />
           {i === 0 && (
-            <RubberStamp lines={['LOOK', 'ALIKE']} color={paper.accent} style={{ position: 'absolute', right: -6, top: -24, transform: [{ rotate: '14deg' }] }} />
+            <RubberStamp lines={['LOOK', 'ALIKE']} color={paper.accent} style={{ position: 'absolute', right: -6, top: -24, backgroundColor: paper.dark ? paper.card : 'transparent', transform: [{ rotate: '14deg' }] }} />
           )}
           <Hand paper={paper}>{"don't mix it up with"}</Hand>
           <Text style={{ marginTop: 4, color: paper.ink, fontFamily: FONT.serif, fontSize: 20, lineHeight: 26 }}>{l.name}</Text>

@@ -263,7 +263,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
               transform: [{ scale: scrollY.interpolate({ inputRange: [0, titleH], outputRange: [1, 0.96], extrapolate: 'clamp' }) }],
               transformOrigin: '0% 50%',
             }}>
-            <NameCollage name={bird.commonName} seed={bird.id} accent={paper.accent} soft={paper.soft} scale={bird.commonName.length > 18 ? scale * 0.8 : scale} dark={dark} />
+            <NameCollage name={bird.commonName} seed={bird.id} accent={paper.dayAccent} soft={paper.daySoft} scale={bird.commonName.length > 18 ? scale * 0.8 : scale} dark={dark} />
             <Text style={[styles.latin, { color: paper.ink2 }]}>{bird.scientificName}</Text>
           </Animated.View>
 

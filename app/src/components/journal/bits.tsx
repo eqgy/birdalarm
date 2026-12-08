@@ -153,13 +153,13 @@ function RingText({ text, cx, cy, r, size, color, family, spacing = 0 }: {
 }
 
 /** The round "Dawn Chorus" date stamp that sits on the clipping's corner. */
-export function DateStamp({ ring, day, month, color, style, accessibilityLabel }: {
-  ring: string; day: string; month: string; color: string; style?: StyleProp<ViewStyle>; accessibilityLabel: string;
+export function DateStamp({ ring, day, month, color, fill = 'none', style, accessibilityLabel }: {
+  ring: string; day: string; month: string; color: string; fill?: string; style?: StyleProp<ViewStyle>; accessibilityLabel: string;
 }) {
   return (
     <View style={style} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel} pointerEvents="none">
       <Svg width={92} height={92} viewBox="0 0 92 92">
-        <Circle cx={46} cy={46} r={44} fill="none" stroke={color} strokeWidth={1.6} />
+        <Circle cx={46} cy={46} r={44} fill={fill} stroke={color} strokeWidth={1.6} />
         <Circle cx={46} cy={46} r={29} fill="none" stroke={color} strokeWidth={1} />
         <RingText text={ring} cx={46} cy={46} r={35.5} size={8.5} color={color} family={FONT.mono} />
         <SvgText x={46} y={48} fontSize={24} fontFamily={FONT.serif} fill={color} textAnchor="middle">{day}</SvgText>
@@ -170,14 +170,14 @@ export function DateStamp({ ring, day, month, color, style, accessibilityLabel }
 }
 
 /** A postmark with wavy cancellation lines, partly over the postage stamp. */
-export function Postmark({ ring, day, month, color, style }: {
-  ring: string; day: string; month: string; color: string; style?: StyleProp<ViewStyle>;
+export function Postmark({ ring, day, month, color, fill = 'none', style }: {
+  ring: string; day: string; month: string; color: string; fill?: string; style?: StyleProp<ViewStyle>;
 }) {
   const wave = (y: number) => `M68 ${y} q 8 -5 16 0 t 16 0 t 16 0 t 16 0`;
   return (
     <View style={style} pointerEvents="none">
       <Svg width={132} height={70} viewBox="0 0 132 70">
-        <Circle cx={33} cy={35} r={31} fill="none" stroke={color} strokeWidth={1.8} />
+        <Circle cx={33} cy={35} r={31} fill={fill} stroke={color} strokeWidth={1.8} />
         <Circle cx={33} cy={35} r={18} fill="none" stroke={color} strokeWidth={1.2} />
         <RingText text={ring} cx={33} cy={35} r={23.2} size={6.4} color={color} family={FONT.mono} />
         <SvgText x={33} y={34} fontSize={7} fontFamily={FONT.mono} letterSpacing={1} fill={color} textAnchor="middle">{month}</SvgText>
