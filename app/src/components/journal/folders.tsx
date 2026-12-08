@@ -79,7 +79,10 @@ export function FolderHeader({
   );
 }
 
-/** A folder's top edge and its labelled tab. */
+/**
+ * A folder's top edge and its labelled tab. No shadow: a shadow cast up onto the folder above
+ * reads as a gap between them.
+ */
 function FolderTop({ index, label, bg, paper, width, margin, fold, lipBottom, onPress, accessibilityLabel }: {
   index: number; label: string; bg: string; paper: Paper; width: number; margin: number; fold: number;
   lipBottom: number; onPress: () => void; accessibilityLabel?: string;
@@ -90,12 +93,12 @@ function FolderTop({ index, label, bg, paper, width, margin, fold, lipBottom, on
   const tab = { borderTopLeftRadius: tl, borderTopRightRadius: tr };
   return (
     <>
-      <View style={[styles.lip, lip, { left: fold, right: fold, bottom: lipBottom, backgroundColor: bg, boxShadow: `0 -4px 12px -4px ${paper.shadow}` }]}>
+      <View style={[styles.lip, lip, { left: fold, right: fold, bottom: lipBottom, backgroundColor: bg }]}>
         <View style={[StyleSheet.absoluteFill, lip, { overflow: 'hidden' }]}>
           <Dots color={paper.dot} />
         </View>
       </View>
-      <View style={[styles.tab, tab, { left: tabLefts(width, margin)[index], width: TAB_W[index], backgroundColor: bg, boxShadow: `0 -4px 10px -5px ${paper.shadow}` }]}>
+      <View style={[styles.tab, tab, { left: tabLefts(width, margin)[index], width: TAB_W[index], backgroundColor: bg }]}>
         <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? `${label} folder`} hitSlop={6} style={[StyleSheet.absoluteFill, tab, styles.tabInner]}>
           <View style={[StyleSheet.absoluteFill, tab, { overflow: 'hidden' }]}>
             <Dots color={paper.dot} />
