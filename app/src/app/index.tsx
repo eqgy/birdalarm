@@ -21,7 +21,7 @@ import { lastFired } from '@shared/queue';
 import { LabelTape } from '@/components/journal/bits';
 import { NameCollage } from '@/components/journal/collage';
 import {
-  FolderBody, FolderHeader, HEADER_H, LocationPage, PILE_STEP, PinnedFolder, pileTop, SongPage, VisualPage, type Song,
+  FolderBody, FolderHeader, HEADER_H, LocationPage, PILE_STEP, PinnedFolder, pileTop, TUCK, SongPage, VisualPage, type Song,
 } from '@/components/journal/folders';
 import { BAR_ROW, ClippingArea, TopBar } from '@/components/journal/hero';
 import { FONT, paperFor } from '@/components/journal/paper';
@@ -137,7 +137,9 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
   const [viewH, setViewH] = useState(height);
   // Height of the name block, which depends on how the name wraps.
   const [titleH, setTitleH] = useState(90);
-  const [headerY, setHeaderY] = useState<(number | undefined)[]>([undefined, undefined, undefined]);
+  // Heights of the opening part and of each folder's body, for working out where the tabs are.
+  const [heroH, setHeroH] = useState<number>();
+  const [bodyH, setBodyH] = useState<(number | undefined)[]>([undefined, undefined, undefined]);
 
   const open = (id: string) => router.push({ pathname: '/', params: { bird: id } });
   const photo = photoFor(bird.id);
@@ -177,14 +179,16 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
     { label: 'visual', bg: paper.soft },
   ];
   const count = folders.length;
-  // Tall enough that with this folder's tab under the bar, the next tab is still in the pile;
-  // the last one tall enough that its tab can reach the bar.
-  const minHeight = (i: number) =>
-    i < count - 1
-      ? viewH - barH - 2 * HEADER_H - (count - 2 - i) * 22 - lift + 24
-      : viewH - barH - HEADER_H;
   // The opening part of the page is tall enough that all three tabs start in the pile.
   const heroMin = pileTop(0, count, viewH, lift) - barH + 2;
+  // Worked out from heights, because the web only reports a layout when something changes size, not when it moves.
+  const headerY: (number | undefined)[] = [];
+  let y = heroH === undefined ? undefined : barH + heroH;
+  for (let i = 0; i < count; i++) {
+    headerY.push(y === undefined || i === 0 ? y : y - TUCK);
+    const h = bodyH[i];
+    y = y === undefined || h === undefined ? undefined : headerY[i]! + HEADER_H + h;
+  }
   // Where each tab comes to rest under the bar.
   const pinTop = (i: number) => barH - 2 + i * PILE_STEP;
   const jump = (i: number) => {
@@ -252,7 +256,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
         onLayout={(e) => setViewH(e.nativeEvent.layout.height)}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: NATIVE })}
         contentContainerStyle={{ paddingTop: barH }}>
-        <View style={{ minHeight: heroMin }}>
+        <View style={{ minHeight: heroMin }} onLayout={(e) => setHeroH(e.nativeEvent.layout.height)}>
           {/* Part of the bar while you're at the top; scrolls up under it and fades. */}
           <Animated.View
             onLayout={(e) => setTitleH(e.nativeEvent.layout.height)}
@@ -339,13 +343,9 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
             viewH={viewH}
             naturalY={headerY[i]}
             scrollY={scrollY}
-            onLayout={(e) => {
-              const y = e.nativeEvent.layout.y;
-              setHeaderY((prev) => (prev[i] === y ? prev : prev.map((v, j) => (j === i ? y : v))));
-            }}
             onPress={() => jump(i)}
           />,
-          <FolderBody key={`b${i}`} index={i} bg={f.bg} paper={paper} fold={FOLD} pad={MARGIN - FOLD} minHeight={minHeight(i)} label={`${f.label} folder`}>
+          <FolderBody key={`b${i}`} index={i} bg={f.bg} paper={paper} fold={FOLD} pad={MARGIN - FOLD} last={i === count - 1} onHeight={(h) => setBodyH((prev) => (prev[i] === h ? prev : prev.map((v, j) => (j === i ? h : v))))} label={`${f.label} folder`}>
             {pages[i]}
           </FolderBody>,
         ])}

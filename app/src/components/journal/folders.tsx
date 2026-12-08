@@ -11,7 +11,7 @@
  */
 import { Image } from 'expo-image';
 import { type ReactNode } from 'react';
-import { Animated, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { Press } from '@/components/ui';
@@ -22,6 +22,10 @@ import { FONT, ICONS, type Paper } from './paper';
 
 export const HEADER_H = 64;
 export const PILE_STEP = 22;
+/** How far below the top of a header its folder's edge starts; the tab stands above it. */
+const LIP_TOP = 36;
+/** How far a header is pulled up over the folder before it: a little past its edge, since both sit crooked. */
+export const TUCK = LIP_TOP + 10;
 const TILT = ['-1.1deg', '0.9deg', '-0.6deg'];
 const TAB_W = [104, 116, 100];
 const TAB_RADIUS: [number, number][] = [[16, 12], [12, 18], [14, 10]];
@@ -40,7 +44,7 @@ export const pileTop = (i: number, count: number, viewH: number, lift: number) =
   viewH - HEADER_H - (count - 1 - i) * PILE_STEP - lift;
 
 export function FolderHeader({
-  index, count, label, bg, paper, width, margin, fold, lift, viewH, naturalY, scrollY, onLayout, onPress,
+  index, count, label, bg, paper, width, margin, fold, lift, viewH, naturalY, scrollY, onPress,
 }: {
   index: number;
   count: number;
@@ -56,7 +60,6 @@ export function FolderHeader({
   /** Where the header is in the page; undefined until it has been laid out. */
   naturalY?: number;
   scrollY: Animated.Value;
-  onLayout: (e: LayoutChangeEvent) => void;
   onPress: () => void;
 }) {
   // Sticky to the bottom: while the header would be below its place in the pile, hold it there.
@@ -68,8 +71,7 @@ export function FolderHeader({
       : scrollY.interpolate({ inputRange: [start - 10000, start], outputRange: [-10000, 0], extrapolateLeft: 'extend', extrapolateRight: 'clamp' });
   return (
     <Animated.View
-      onLayout={onLayout}
-      style={{ height: HEADER_H, transform: [{ translateY: stick }, { rotate: TILT[index]! }], transformOrigin: '50% 100%' }}>
+      style={{ height: HEADER_H, marginTop: index ? -TUCK : 0, transform: [{ translateY: stick }, { rotate: TILT[index]! }], transformOrigin: '50% 100%' }}>
       <FolderTop index={index} label={label} bg={bg} paper={paper} width={width} margin={margin} fold={fold} lipBottom={-(18 + lift)} onPress={onPress} />
     </Animated.View>
   );
@@ -131,18 +133,19 @@ export function PinnedFolder({ index, label, bg, paper, width, margin, fold, top
   );
 }
 
-export function FolderBody({ index, bg, paper, fold, pad, minHeight, label, children }: {
-  index: number; bg: string; paper: Paper; fold: number; pad: number; minHeight: number; label: string; children: ReactNode;
+export function FolderBody({ index, last, bg, paper, fold, pad, label, onHeight, children }: {
+  index: number; last: boolean; bg: string; paper: Paper; fold: number; pad: number; label: string; onHeight: (h: number) => void; children: ReactNode;
 }) {
   return (
     <View
       accessibilityLabel={label}
+      onLayout={(e) => onHeight(e.nativeEvent.layout.height)}
       style={{
         marginHorizontal: fold,
-        minHeight,
         paddingTop: 18,
         paddingHorizontal: pad,
-        paddingBottom: 150,
+        // The next folder's tab overlaps the end of this one, so there is no bare page between them.
+        paddingBottom: last ? 150 : TUCK + 28,
         backgroundColor: bg,
         transform: [{ rotate: TILT[index]! }],
         transformOrigin: '50% 0%',
@@ -490,7 +493,7 @@ export function VisualPage({ paper, name, marks, plumage, photo, focus, lookalik
 }
 
 const styles = StyleSheet.create({
-  lip: { position: 'absolute', top: 36 },
+  lip: { position: 'absolute', top: LIP_TOP },
   tab: { position: 'absolute', top: 0, height: 42 },
   tabInner: { alignItems: 'center', justifyContent: 'center' },
   mono: { fontFamily: FONT.mono },
