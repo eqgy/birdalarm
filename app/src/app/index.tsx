@@ -9,7 +9,6 @@
  * - Light by day and a warm dark after sunset. Holds still with Reduce Motion.
  */
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Platform, Share, type ScrollViewInstance, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -371,12 +370,6 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
         style={{ position: 'absolute', left: 0, right: 0, top: barH, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 8, backgroundColor: paper.paper }}>
         <NameCollage name={bird.commonName} seed={bird.id} accent={paper.dayAccent} soft={paper.daySoft} width={width - 28} dark={dark} />
       </View>
-      {/* The bar's shadow, once the page has started to slide under it. */}
-      <Animated.View
-        pointerEvents="none"
-        style={{ position: 'absolute', left: 0, right: 0, top: topH, height: 14, opacity: scrollY.interpolate({ inputRange: [0, 24], outputRange: [0, 1], extrapolate: 'clamp' }) }}>
-        <LinearGradient colors={[dark ? 'rgba(0,0,0,0.38)' : 'rgba(59,42,26,0.13)', 'rgba(59,42,26,0)']} style={StyleSheet.absoluteFill} />
-      </Animated.View>
     </View>
   );
 }
