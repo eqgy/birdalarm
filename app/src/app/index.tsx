@@ -190,7 +190,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
     y = y === undefined || h === undefined ? undefined : headerY[i]! + HEADER_H + h;
   }
   // Where each tab comes to rest under the bar.
-  const pinTop = (i: number) => topH + 12 + i * PILE_STEP;
+  const pinTop = (i: number) => topH - 2 + i * PILE_STEP;
   const jump = (i: number) => {
     const y = headerY[i];
     if (y !== undefined) scroller.current?.scrollTo({ y: Math.max(0, y - pinTop(i)), animated: true });
