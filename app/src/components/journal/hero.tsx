@@ -113,23 +113,15 @@ export function ClippingArea({
       />
       {song.available && (
         <>
-          <Text
-            importantForAccessibility="no"
-            accessibilityElementsHidden
-            style={{
-              position: 'absolute',
-              left: right + 10,
-              top: 104,
-              width: noteW,
-              textAlign: 'center',
-              color: paper.accent,
-              fontFamily: FONT.hand,
-              fontSize: 21,
-              lineHeight: 21,
-              transform: [{ rotate: '5deg' }],
-            }}>
-            hear its song
-          </Text>
+          {/* Sits on the top of the arrow, whether it takes one line or two. */}
+          <View style={{ position: 'absolute', left: right + 10, top: 60, height: 92, width: noteW, justifyContent: 'flex-end' }}>
+            <Text
+              importantForAccessibility="no"
+              accessibilityElementsHidden
+              style={{ textAlign: 'center', color: paper.accent, fontFamily: FONT.hand, fontSize: 21, lineHeight: 21, transform: [{ rotate: '5deg' }] }}>
+              hear its song
+            </Text>
+          </View>
           <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" pointerEvents="none">
             <Path d={line} fill="none" stroke={paper.accent} strokeWidth={2.2} strokeLinecap="round" />
             <Path d={arrowHead} fill="none" stroke={paper.accent} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />

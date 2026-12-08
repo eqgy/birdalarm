@@ -292,7 +292,8 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
                 tilt="-1deg"
                 height={30}
                 size={13}
-                label={fav ? '♥ FAVOURITE' : '♡ FAVOURITE'}
+                // ︎ keeps the hearts as plain ink; without it iPhones draw a red emoji.
+                label={fav ? '♥︎ FAVOURITE' : '♡︎ FAVOURITE'}
                 accessibilityLabel={fav ? 'Favourite. Tap to remove' : 'Add to favourites'}
                 onPress={toggleFav}
               />
