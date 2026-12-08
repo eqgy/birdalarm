@@ -83,7 +83,7 @@ export function FolderHeader({
           <View style={[StyleSheet.absoluteFill, tab, { overflow: 'hidden' }]}>
             <Dots color={paper.dot} />
           </View>
-          <Text style={{ paddingHorizontal: 8, color: paper.ink, fontFamily: FONT.hand, fontSize: 24, lineHeight: 28, transform: [{ rotate: LABEL_TILT[index]! }] }}>{label}</Text>
+          <Text numberOfLines={1} style={{ alignSelf: 'stretch', textAlign: 'center', color: paper.ink, fontFamily: FONT.hand, fontSize: 24, lineHeight: 28, transform: [{ rotate: LABEL_TILT[index]! }] }}>{label}</Text>
         </Press>
       </View>
     </Animated.View>
