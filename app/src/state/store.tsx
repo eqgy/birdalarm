@@ -27,8 +27,6 @@ export interface Settings {
   regionConfirmed: boolean;
   /** Birds you've marked as favourites. */
   favourites: string[];
-  /** Which background texture is on the page (see journal/texture.tsx). */
-  texture: string;
 }
 
 const DEFAULT_SETTINGS: Settings = {
@@ -39,7 +37,6 @@ const DEFAULT_SETTINGS: Settings = {
   blocked: [],
   regionConfirmed: false,
   favourites: [],
-  texture: 'grain',
 };
 
 interface Store {

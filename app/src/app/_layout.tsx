@@ -4,7 +4,6 @@ import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 
-import { TextureSwitcher } from '@/components/journal/texture';
 import { useDayPaper } from '@/components/journal/use-day-paper';
 import { RegionCheck } from '@/components/region-check';
 import { StoreProvider } from '@/state/store';
@@ -31,7 +30,6 @@ function Shell() {
           </TabList>
         </Tabs>
       )}
-      {(loaded || error) && <TextureSwitcher />}
       {(loaded || error) && <RegionCheck />}
     </View>
   );
