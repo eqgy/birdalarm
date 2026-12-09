@@ -23,8 +23,15 @@ struct StopAlarmIntent: LiveActivityIntent {
   }
 
   func perform() async throws -> some IntentResult {
+    // Tells the snooze intent this one was switched off on purpose (see DawnSnooze.swift).
+    UserDefaults.standard.set(true, forKey: "dawn.up." + alarmID)
     if let id = UUID(uuidString: alarmID) {
-      try AlarmManager.shared.stop(id: id)
+      // A snooze that's still counting down is cancelled rather than stopped.
+      do {
+        try AlarmManager.shared.stop(id: id)
+      } catch {
+        try AlarmManager.shared.cancel(id: id)
+      }
     }
     return .result()
   }

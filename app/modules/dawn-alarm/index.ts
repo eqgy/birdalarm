@@ -18,6 +18,8 @@ export interface AlarmRequest {
   birdId?: string;
   /** Minutes Snooze waits; 0 or missing = no Snooze button. */
   snoozeMinutes?: number;
+  /** Stop and the side button snooze instead, and an "I'm up" button turns the alarm off. */
+  stopSnoozes?: boolean;
   /** Exact bundled sound filename, or omit for the system alarm sound. */
   sound?: string;
 }
@@ -28,6 +30,8 @@ interface DawnAlarmNative {
   replaceAll(alarms: AlarmRequest[]): Promise<number>;
   listAlarms(): Promise<{ uuid: string; fireAt?: number }[]>;
   cancelAll(): Promise<void>;
+  /** The latest morning that was snoozed (its alarm id), and how many times. */
+  snoozes(): Promise<{ alarmId: string; count: number }>;
 }
 
 export const DawnAlarm = requireOptionalNativeModule<DawnAlarmNative>('DawnAlarm');

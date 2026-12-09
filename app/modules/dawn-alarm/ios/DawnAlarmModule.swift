@@ -8,15 +8,14 @@
 // Alarm ids from JS are strings like "main:2026-11-18". AlarmKit wants UUIDs, so each string
 // is hashed into a stable UUID.
 //
-// Snooze: when snoozeMinutes > 0 the alert gets a Snooze button that starts an AlarmKit
-// countdown, then rings again. The countdown is drawn by the Live Activity in
+// Snooze: when snoozeMinutes > 0 the alarm can be snoozed, counting down and then ringing again.
+// What each button does is in DawnSnooze.swift. The countdown is drawn by the Live Activity in
 // targets/alarm-widget (AlarmKit requires one for countdowns).
 
 import ActivityKit
 import AlarmKit
 import CryptoKit
 import ExpoModulesCore
-import SwiftUI
 
 /// Must match the struct of the same name in targets/alarm-widget/AlarmLiveActivity.swift,
 /// so the widget can read it.
@@ -39,6 +38,8 @@ struct AlarmRequest: Record {
   @Field var birdId: String = ""
   /// Minutes Snooze waits before ringing again. 0 = no Snooze button.
   @Field var snoozeMinutes: Double = 0
+  /// Whether Stop and the side button snooze, leaving "I'm up" to turn the alarm off.
+  @Field var stopSnoozes: Bool = false
 }
 
 final class AlarmKitDeniedException: Exception {
@@ -61,7 +62,9 @@ public class DawnAlarmModule: Module {
       return Self.stateName(state)
     }
 
-    /// Cancel every alarm this app has scheduled, then schedule `alarms`.
+    /// Cancel every alarm still waiting for its time, then schedule `alarms`. One that's ringing
+    /// or snoozing is left alone: pressing a button on it can open the app in the background,
+    /// which lands here.
     /// Returns how many were scheduled.
     AsyncFunction("replaceAll") { (alarms: [AlarmRequest]) async throws -> Int in
       var state = AlarmManager.shared.authorizationState
@@ -70,7 +73,7 @@ public class DawnAlarmModule: Module {
       }
       guard state == .authorized else { throw AlarmKitDeniedException() }
 
-      for existing in try AlarmManager.shared.alarms {
+      for existing in try AlarmManager.shared.alarms where existing.state == .scheduled {
         try? AlarmManager.shared.cancel(id: existing.id)
       }
 
@@ -83,6 +86,11 @@ public class DawnAlarmModule: Module {
         scheduled += 1
       }
       return scheduled
+    }
+
+    /// The latest morning that was snoozed, and how many times.
+    AsyncFunction("snoozes") { () -> [String: Any] in
+      ["alarmId": SnoozeCount.morning, "count": SnoozeCount.count]
     }
 
     /// Ids (UUID strings) and fire dates of everything currently scheduled, for debugging.
@@ -104,54 +112,15 @@ public class DawnAlarmModule: Module {
   }
 
   private static func schedule(_ request: AlarmRequest, at date: Date) async throws {
-    let stopButton = AlarmButton(
-      text: LocalizedStringResource(stringLiteral: "Stop"),
-      textColor: .white,
-      systemImageName: "stop.circle")
-    let title = LocalizedStringResource(stringLiteral: request.title)
-    let snoozeSeconds = max(0, request.snoozeMinutes) * 60
-
-    let presentation: AlarmPresentation
-    var countdown: Alarm.CountdownDuration? = nil
-    if snoozeSeconds > 0 {
-      let snoozeButton = AlarmButton(
-        text: LocalizedStringResource(stringLiteral: "Snooze"),
-        textColor: .white,
-        systemImageName: "zzz")
-      let alert = AlarmPresentation.Alert(
-        title: title,
-        stopButton: stopButton,
-        secondaryButton: snoozeButton,
-        secondaryButtonBehavior: .countdown)
-      let snoozing = AlarmPresentation.Countdown(
-        title: LocalizedStringResource(stringLiteral: "Snoozing"),
-        pauseButton: nil)
-      presentation = AlarmPresentation(alert: alert, countdown: snoozing, paused: nil)
-      // No countdown before the first ring; Snooze counts down this long, then rings again.
-      countdown = Alarm.CountdownDuration(preAlert: nil, postAlert: snoozeSeconds)
-    } else {
-      presentation = AlarmPresentation(alert: AlarmPresentation.Alert(title: title, stopButton: stopButton))
-    }
-
-    let attributes = AlarmAttributes<DawnAlarmMetadata>(
-      presentation: presentation,
-      metadata: DawnAlarmMetadata(birdName: request.birdName, birdId: request.birdId),
-      tintColor: Color(red: 0.79, green: 0.47, blue: 0.37))
-
-    let sound: AlertConfiguration.AlertSound
-    if let name = request.sound, !name.isEmpty {
-      sound = .named(name)
-    } else {
-      sound = .default
-    }
-
-    let configuration = AlarmManager.AlarmConfiguration<DawnAlarmMetadata>(
-      countdownDuration: countdown,
-      schedule: .fixed(date),
-      attributes: attributes,
-      sound: sound)
-
-    _ = try await AlarmManager.shared.schedule(id: uuid(for: request.id), configuration: configuration)
+    let plan = AlarmPlan(
+      morning: request.id,
+      title: request.title,
+      sound: request.sound,
+      birdName: request.birdName,
+      birdId: request.birdId,
+      snoozeSeconds: max(0, request.snoozeMinutes) * 60,
+      stopSnoozes: request.stopSnoozes)
+    try await DawnScheduler.schedule(id: uuid(for: request.id), plan: plan, at: date)
   }
 
   /// A stable UUID for a string id, so the same alarm always maps to the same AlarmKit id.

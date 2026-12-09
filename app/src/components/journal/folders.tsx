@@ -13,7 +13,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode } from 'react';
-import { Animated, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { Press } from '@/components/ui';
@@ -23,6 +23,7 @@ import { DashedRule, DOT_GAP, Dots, Hand, MaskingTape, Postmark, RubberStamp, TI
 import { FONT, ICONS, rgba, type Paper } from './paper';
 import { PaperTexture } from './texture';
 import { FOLD, MARGIN } from './top-bar';
+import { Text } from './text';
 
 export const HEADER_H = 64;
 export const PILE_STEP = 22;
@@ -99,7 +100,7 @@ function FolderTop({ index, label, bg, paper, width, margin, fold, lipBottom, on
       <View style={[StyleSheet.absoluteFill, tab, { overflow: 'hidden' }]}>
         <Dots color={paper.dot} />
       </View>
-      <Text numberOfLines={1} style={{ alignSelf: 'stretch', textAlign: 'center', color: paper.ink, fontFamily: FONT.hand, fontSize: 24, lineHeight: 28, transform: [{ rotate: LABEL_TILT[index]! }] }}>{label}</Text>
+      <Text maxFontSizeMultiplier={1.15} numberOfLines={1} style={{ alignSelf: 'stretch', textAlign: 'center', color: paper.ink, fontFamily: FONT.hand, fontSize: 24, lineHeight: 28, transform: [{ rotate: LABEL_TILT[index]! }] }}>{label}</Text>
     </>
   );
   return (
@@ -223,17 +224,19 @@ export function FolderBody({ last, bg, paper, fold, pad, label, onHeight, childr
 }
 
 /**
- * A folder that simply sits on a page, for the screens without a pile. `index` (0 to 2)
- * says where its tab goes and which way it leans; each one after the first overlaps the one above.
+ * A folder that simply sits on a page, for the screens without a pile. `index` says where its
+ * tab goes and which way it leans; each one after the first overlaps the one above.
  */
 export function Folder({ index, last = false, label, bg, paper, children }: {
   index: number; last?: boolean; label: string; bg: string; paper: Paper; children: ReactNode;
 }) {
   const { width } = useWindowDimensions();
+  // There are three tab places; a fourth folder starts over at the left.
+  const place = index % 3;
   return (
     <>
-      <View style={{ height: HEADER_H, marginTop: index ? -TUCK : 0, transform: [{ rotate: TILT[index]! }], transformOrigin: '50% 100%' }}>
-        <FolderTop index={index} label={label} bg={bg} paper={paper} width={width} margin={MARGIN} fold={FOLD} lipBottom={-18} />
+      <View style={{ height: HEADER_H, marginTop: index ? -TUCK : 0, transform: [{ rotate: TILT[place]! }], transformOrigin: '50% 100%' }}>
+        <FolderTop index={place} label={label} bg={bg} paper={paper} width={width} margin={MARGIN} fold={FOLD} lipBottom={-18} />
       </View>
       <FolderBody last={last} bg={bg} paper={paper} fold={FOLD} pad={MARGIN - FOLD} label={`${label} folder`}>
         {children}
@@ -289,11 +292,11 @@ function Ticket({ song, paper, width, stub, name }: {
             <PlayGlyph playing={song.playing} color="#FFFFFF" size={16} />
           </Press>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={[styles.mono, { color: grey, fontSize: 9, lineHeight: 11, letterSpacing: 1.6 }]}>ADMIT ONE</Text>
+            <Text maxFontSizeMultiplier={1.15} style={[styles.mono, { color: grey, fontSize: 9, lineHeight: 11, letterSpacing: 1.6 }]}>ADMIT ONE</Text>
             <View style={styles.track}>
               <View style={{ height: 3, borderRadius: 2, width: `${Math.max(2, song.progress * 100)}%`, backgroundColor: paper.dayAccent }} />
             </View>
-            <Text numberOfLines={2} style={{ marginTop: 7, color: grey, fontFamily: FONT.sans, fontSize: 11.5, lineHeight: 14 }}>
+            <Text maxFontSizeMultiplier={1.15} numberOfLines={3} style={{ marginTop: 7, color: grey, fontFamily: FONT.sans, fontSize: 11.5, lineHeight: 14 }}>
               {song.credit ?? 'No recording for this bird yet'}
             </Text>
           </View>
@@ -304,10 +307,10 @@ function Ticket({ song, paper, width, stub, name }: {
               <Path d={ICONS.alarm} fill="none" stroke={paper.dayAccent} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
             </Svg>
           ) : (
-            <Text style={[styles.mono, { color: grey, fontSize: 8, lineHeight: 10, letterSpacing: 1.2 }]}>{stub.top}</Text>
+            <Text maxFontSizeMultiplier={1.15} style={[styles.mono, { color: grey, fontSize: 8, lineHeight: 10, letterSpacing: 1.2 }]}>{stub.top}</Text>
           )}
-          <Text style={{ marginTop: 2, color: '#1F1B16', fontFamily: FONT.serif, fontSize: 20, lineHeight: 22 }}>{stub.big}</Text>
-          <Text style={[styles.mono, { color: grey, fontSize: 8, lineHeight: 10, letterSpacing: 1.2 }]}>{stub.small}</Text>
+          <Text maxFontSizeMultiplier={1.15} style={{ marginTop: 2, color: '#1F1B16', fontFamily: FONT.serif, fontSize: 20, lineHeight: 22 }}>{stub.big}</Text>
+          <Text maxFontSizeMultiplier={1.15} style={[styles.mono, { color: grey, fontSize: 8, lineHeight: 10, letterSpacing: 1.2 }]}>{stub.small}</Text>
         </View>
       </View>
     </View>
@@ -358,7 +361,7 @@ function MonthDots({ months, paper, label }: { months: string; paper: Paper; lab
                 backgroundColor: lvl === '2' ? paper.accent : lvl === '1' ? paper.soft : 'transparent',
               }}
             />
-            <Text style={{ color: i === now ? paper.ink : paper.ink2, fontFamily: FONT.sans, fontSize: 11, lineHeight: 14 }}>{l}</Text>
+            <Text maxFontSizeMultiplier={1.15} style={{ color: i === now ? paper.ink : paper.ink2, fontFamily: FONT.sans, fontSize: 11, lineHeight: 14 }}>{l}</Text>
           </View>
         );
       })}
@@ -395,7 +398,7 @@ function SizeScale({ size, source, focus, paper }: { size: string; source?: numb
           ) : (
             <View style={{ width: px(it.cm), height: px(it.cm), borderRadius: px(it.cm), borderWidth: 1.5, borderStyle: 'dashed', borderColor: paper.ink2 }} />
           )}
-          <Text style={{ color: it.self ? paper.ink : paper.ink2, fontFamily: FONT.mono, fontSize: 9, letterSpacing: 1 }}>{it.name.toUpperCase()}</Text>
+          <Text maxFontSizeMultiplier={1.15} style={{ color: it.self ? paper.ink : paper.ink2, fontFamily: FONT.mono, fontSize: 9, letterSpacing: 1 }}>{it.name.toUpperCase()}</Text>
         </View>
       ))}
     </View>
@@ -431,7 +434,7 @@ export function LocationPage({ paper, folderBg, name, habitat, months, monthsLab
             <View style={{ height: 66, backgroundColor: '#D9D1C0', overflow: 'hidden' }}>
               {photo && <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={focusOf(focus)} />}
             </View>
-            <Text numberOfLines={2} style={[styles.mono, { marginTop: 4, color: '#27221C', fontSize: 6.5, lineHeight: 8, letterSpacing: 0.6, textAlign: 'center' }]}>
+            <Text maxFontSizeMultiplier={1.15} numberOfLines={2} style={[styles.mono, { marginTop: 4, color: '#27221C', fontSize: 6.5, lineHeight: 8, letterSpacing: 0.6, textAlign: 'center' }]}>
               {name.toUpperCase()}
             </Text>
           </View>

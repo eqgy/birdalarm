@@ -2,16 +2,17 @@
  * The top of the Today page: the newspaper clipping with its date stamp, a handwritten note
  * and the play button.
  */
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { Press } from '@/components/ui';
 import { type Focus } from '@/data/birds';
 
-import { DateStamp, TICKET_CREAM } from './bits';
+import { DateStamp, Icon, TICKET_CREAM } from './bits';
 import { Clipping, SHEET_H } from './clipping';
 import { PlayGlyph, type Song } from './folders';
-import { FONT, type Paper } from './paper';
+import { FONT, ICONS, type Paper } from './paper';
+import { Text } from './text';
 
 /** Space the clipping area takes on the page. */
 const AREA_H = 12 + 280 + 18;
@@ -21,7 +22,7 @@ const AREA_H = 12 + 280 + 18;
  * and "hear its song" written in the gap beside it with an arrow down to the button.
  */
 export function ClippingArea({
-  width, paper, date, birdId, name, photo, focus, caption, credit, alt, ring, stampDay, stampMonth, dateLong, song, still,
+  width, paper, date, birdId, name, photo, focus, caption, credit, alt, ring, stampDay, stampMonth, dateLong, song, still, onZoom,
 }: {
   width: number;
   paper: Paper;
@@ -39,6 +40,8 @@ export function ClippingArea({
   dateLong: string;
   song: Song;
   still: boolean;
+  /** Opens the photo full screen. */
+  onZoom: () => void;
 }) {
   const clipW = Math.round(width * 0.75);
   const right = clipW;
@@ -66,6 +69,15 @@ export function ClippingArea({
       <View style={{ position: 'absolute', left: 0, top: 12, width: clipW, height: SHEET_H }}>
         <Clipping date={date} birdId={birdId} width={clipW} photo={photo} focus={focus} caption={caption} credit={credit} paper={paper} still={still} alt={alt} />
       </View>
+      {photo !== undefined && (
+        <Press
+          onPress={onZoom}
+          accessibilityRole="button"
+          accessibilityLabel="Zoom in on the photo"
+          style={[styles.zoom, { borderColor: paper.accent, backgroundColor: paper.card, boxShadow: `0 3px 8px ${paper.shadow}` }]}>
+          <Icon d={ICONS.zoom} color={paper.accent} size={22} />
+        </Press>
+      )}
       <DateStamp
         ring={ring}
         day={stampDay}
@@ -83,7 +95,7 @@ export function ClippingArea({
         <>
           {/* Sits on the top of the arrow, whether it takes one line or two. */}
           <View style={{ position: 'absolute', left: right + 10, top: 60, height: 92, width: noteW, justifyContent: 'flex-end' }}>
-            <Text
+            <Text maxFontSizeMultiplier={1.15}
               importantForAccessibility="no"
               accessibilityElementsHidden
               style={{ textAlign: 'center', color: paper.accent, fontFamily: FONT.hand, fontSize: 21, lineHeight: 21, transform: [{ rotate: '5deg' }] }}>
@@ -119,5 +131,7 @@ export function ClippingArea({
 }
 
 const styles = StyleSheet.create({
+  // 44 points across, Apple's smallest comfortable button.
+  zoom: { position: 'absolute', left: -12, top: 0, width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   play: { position: 'absolute', width: 60, height: 60, borderRadius: 30, borderWidth: 4, alignItems: 'center', justifyContent: 'center' },
 });

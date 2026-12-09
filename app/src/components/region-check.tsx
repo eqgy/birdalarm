@@ -2,13 +2,14 @@
  * First launch: shows the region the phone suggests and asks you to confirm it, since your region
  * decides which birds wake you and who you share a bird with.
  */
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Dots, LabelTape, MaskingTape } from '@/components/journal/bits';
 import { FONT } from '@/components/journal/paper';
 import { useDayPaper } from '@/components/journal/use-day-paper';
 import { REGION_NAMES } from '@/data/birds';
 import { useStore } from '@/state/store';
+import { Text } from '@/components/journal/text';
 
 export function RegionCheck() {
   const { ready, settings, detectedRegion, update } = useStore();

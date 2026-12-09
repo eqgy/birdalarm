@@ -10,13 +10,14 @@
  */
 import { Image } from 'expo-image';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Easing, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, G, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { type Focus, focusOf } from '@/data/birds';
 
 import { MaskingTape, useSvgId } from './bits';
 import { FONT, hashStr, seeded, type Paper } from './paper';
+import { Text } from './text';
 
 const CREASES = [
   require('../../../assets/paper/crease-0.png'),
@@ -249,7 +250,7 @@ export function Clipping({
             <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(176,136,80,0.07)' }]} />
             <Halftone />
           </View>
-          <Text style={styles.caption}>
+          <Text maxFontSizeMultiplier={1.15} style={styles.caption}>
             {caption} {credit ? <Text style={{ fontFamily: FONT.news }}>Photo: {credit}</Text> : null}
           </Text>
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: mix(wf, 'wrap') }]}>

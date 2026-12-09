@@ -3,12 +3,13 @@
  * round rubber stamps, a postmark, a ticket outline and masking tape.
  */
 import { useId, useState, type ReactNode } from 'react';
-import { StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Pattern, Polygon, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
 import { Press } from '@/components/ui';
 
 import { seeded, FONT, type Paper } from './paper';
+import { Text, useFontFor } from './text';
 
 /** An id that is safe inside url(#...). */
 export function useSvgId(prefix: string) {
@@ -102,7 +103,7 @@ export function LabelTape({
       )}
       {icon && <Icon d={icon} color={ink} size={label ? 16 : 18} width={label ? 2.4 : 2.2} />}
       {label && (
-        <Text
+        <Text maxFontSizeMultiplier={1.15}
           style={{
             color: ink,
             fontFamily: FONT.label,
@@ -158,6 +159,7 @@ export function Choice({ paper, label, selected, onPress, tilt }: {
 function RingText({ text, cx, cy, r, size, color, family, spacing = 0 }: {
   text: string; cx: number; cy: number; r: number; size: number; color: string; family: string; spacing?: number;
 }) {
+  const font = useFontFor();
   const chars = [...text];
   const step = 360 / chars.length;
   return (
@@ -172,7 +174,7 @@ function RingText({ text, cx, cy, r, size, color, family, spacing = 0 }: {
             x={x}
             y={y}
             fontSize={size}
-            fontFamily={family}
+            fontFamily={font(family)}
             letterSpacing={spacing}
             fill={color}
             textAnchor="middle"
@@ -206,6 +208,7 @@ const SPECKS = (() => {
 export function DateStamp({ ring, day, month, color, speck, fill = 'none', outline = fill === 'none', style, accessibilityLabel }: {
   ring: string; day: string; month: string; color: string; speck: string; fill?: string; outline?: boolean; style?: StyleProp<ViewStyle>; accessibilityLabel: string;
 }) {
+  const font = useFontFor();
   return (
     <View style={style} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel} pointerEvents="none">
       <Svg width={98} height={98} viewBox="-3 -3 98 98">
@@ -214,8 +217,8 @@ export function DateStamp({ ring, day, month, color, speck, fill = 'none', outli
         <Circle cx={46} cy={46} r={42.5} fill="none" stroke={color} strokeWidth={1.1} strokeDasharray="52 3 31 2 70 4 44 2" />
         <Circle cx={46} cy={46} r={25} fill="none" stroke={color} strokeWidth={1} strokeDasharray="40 2 25 1.5 60 3" />
         <RingText text={ring} cx={46} cy={46} r={31.2} size={7.4} color={color} family={FONT.mono} />
-        <SvgText x={46} y={48} fontSize={24} fontFamily={FONT.serif} fill={color} textAnchor="middle">{day}</SvgText>
-        <SvgText x={46} y={61} fontSize={9} fontFamily={FONT.mono} letterSpacing={1.5} fill={color} textAnchor="middle">{month}</SvgText>
+        <SvgText x={46} y={48} fontSize={24} fontFamily={font(FONT.serif)} fill={color} textAnchor="middle">{day}</SvgText>
+        <SvgText x={46} y={61} fontSize={9} fontFamily={font(FONT.mono)} letterSpacing={1.5} fill={color} textAnchor="middle">{month}</SvgText>
         {SPECKS.map((p, i) => <Circle key={i} cx={p.x} cy={p.y} r={p.r} fill={speck} opacity={0.6} />)}
       </Svg>
     </View>
@@ -226,6 +229,7 @@ export function DateStamp({ ring, day, month, color, speck, fill = 'none', outli
 export function Postmark({ ring, day, month, color, ink = color, fill = 'none', style }: {
   ring: string; day: string; month: string; color: string; ink?: string; fill?: string; style?: StyleProp<ViewStyle>;
 }) {
+  const font = useFontFor();
   const wave = (y: number) => `M68 ${y} q 8 -5 16 0 t 16 0 t 16 0 t 16 0`;
   return (
     <View style={style} pointerEvents="none">
@@ -233,8 +237,8 @@ export function Postmark({ ring, day, month, color, ink = color, fill = 'none', 
         <Circle cx={33} cy={35} r={31} fill={fill} stroke={ink} strokeWidth={1.8} />
         <Circle cx={33} cy={35} r={18} fill="none" stroke={ink} strokeWidth={1.2} />
         <RingText text={ring} cx={33} cy={35} r={23.2} size={6.4} color={ink} family={FONT.mono} />
-        <SvgText x={33} y={34} fontSize={7} fontFamily={FONT.mono} letterSpacing={1} fill={ink} textAnchor="middle">{month}</SvgText>
-        <SvgText x={33} y={45} fontSize={12} fontFamily={FONT.serif} fill={ink} textAnchor="middle">{day}</SvgText>
+        <SvgText x={33} y={34} fontSize={7} fontFamily={font(FONT.mono)} letterSpacing={1} fill={ink} textAnchor="middle">{month}</SvgText>
+        <SvgText x={33} y={45} fontSize={12} fontFamily={font(FONT.serif)} fill={ink} textAnchor="middle">{day}</SvgText>
         <Path d={`${wave(24)} ${wave(35)} ${wave(46)}`} fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
       </Svg>
     </View>
@@ -252,7 +256,7 @@ export function RubberStamp({ lines, color, style }: { lines: string[]; color: s
       ]}>
       <View style={{ position: 'absolute', left: 5, top: 5, right: 5, bottom: 5, borderRadius: 31, borderWidth: 1.5, borderColor: color }} />
       {lines.map((l) => (
-        <Text key={l} style={{ color, fontFamily: FONT.monoBold, fontSize: 10, lineHeight: 12, letterSpacing: 1.2, textAlign: 'center' }}>
+        <Text maxFontSizeMultiplier={1.15} key={l} style={{ color, fontFamily: FONT.monoBold, fontSize: 10, lineHeight: 12, letterSpacing: 1.2, textAlign: 'center' }}>
           {l}
         </Text>
       ))}

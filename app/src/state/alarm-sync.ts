@@ -19,16 +19,16 @@ export type AlarmSyncStatus =
   | { kind: 'denied' }
   | { kind: 'error'; message: string };
 
-const signature = (alarms: ScheduledAlarm[], snooze: number) =>
-  `${snooze}#` + alarms.map((a) => `${a.id}@${a.fireAt}@${a.birdId}`).join('|');
+const signature = (alarms: ScheduledAlarm[], snooze: number, stopSnoozes: boolean) =>
+  `${snooze}${stopSnoozes ? 's' : ''}#` + alarms.map((a) => `${a.id}@${a.fireAt}@${a.birdId}`).join('|');
 
-export function useAlarmSync(upcoming: ScheduledAlarm[], ready: boolean, snoozeMinutes: number) {
+export function useAlarmSync(upcoming: ScheduledAlarm[], ready: boolean, snoozeMinutes: number, stopSnoozes: boolean) {
   const [status, setStatus] = useState<AlarmSyncStatus>(DawnAlarm ? { kind: 'syncing' } : { kind: 'unavailable' });
   const [auth, setAuth] = useState<AlarmAuthorization | 'unavailable'>(DawnAlarm ? 'notDetermined' : 'unavailable');
   const [attempt, setAttempt] = useState(0);
   const last = useRef<string>('');
 
-  const sig = signature(upcoming, snoozeMinutes);
+  const sig = signature(upcoming, snoozeMinutes, stopSnoozes);
 
   useEffect(() => {
     if (!DawnAlarm || !ready) return;
@@ -44,6 +44,7 @@ export function useAlarmSync(upcoming: ScheduledAlarm[], ready: boolean, snoozeM
         birdName: birdById(a.birdId)?.commonName ?? 'Your bird',
         birdId: a.birdId,
         snoozeMinutes,
+        stopSnoozes,
         // The bird's own song; birds without a recording use the system alarm sound.
         sound: recordingFor(a.birdId)?.alarmFile,
       })),

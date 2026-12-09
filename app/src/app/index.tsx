@@ -11,7 +11,7 @@
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Platform, type ScrollViewInstance, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Animated, Platform, type ScrollViewInstance, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { lastFired } from '@shared/queue';
@@ -25,10 +25,12 @@ import {
 import { ClippingArea } from '@/components/journal/hero';
 import { FONT, paperFor } from '@/components/journal/paper';
 import { PaperTexture } from '@/components/journal/texture';
+import { PhotoZoom } from '@/components/journal/photo-zoom';
 import { BAR_ROW, FOLD, MARGIN, TopBar } from '@/components/journal/top-bar';
 import { useDark } from '@/components/journal/use-dark';
 import { birdById, birdByName, birdOfDay, familyMates, localDateKey, lookalikePhoto, photoFor, recordingFor, shortArtist, type LibraryBird } from '@/data/birds';
 import { useStore } from '@/state/store';
+import { Text } from '@/components/journal/text';
 
 const NATIVE = Platform.OS !== 'web';
 
@@ -162,6 +164,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
     update({ favourites: fav ? settings.favourites.filter((id) => id !== bird.id) : [...settings.favourites, bird.id] });
   // Share shows a picture of the bird to send.
   const [sharing, setSharing] = useState(false);
+  const [zooming, setZooming] = useState(false);
 
   const woke = wokeAt !== undefined ? splitTime(fmtTime(wokeAt)) : undefined;
   const stub = woke
@@ -273,6 +276,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
                 dateLong={dateLong}
                 song={song}
                 still={still}
+                onZoom={() => setZooming(true)}
               />
             </View>
             <Text style={[styles.latin, { color: paper.ink2 }]}>{bird.scientificName}</Text>
@@ -360,6 +364,15 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
         <PaperTexture paper={paper} offset={barH} />
         <NameCollage name={bird.commonName} seed={bird.id} accent={paper.dayAccent} soft={paper.daySoft} width={width - 28} dark={dark} />
       </View>
+
+      {zooming && photo && (
+        <PhotoZoom
+          source={photo.source}
+          name={bird.commonName}
+          credit={`${shortArtist(photo.credit.artist)}, ${photo.credit.license}`}
+          onClose={() => setZooming(false)}
+        />
+      )}
 
       {sharing && (
         <SharePreview

@@ -3,12 +3,13 @@
  * tapping a group opens it.
  */
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { DashedRule } from '@/components/journal/bits';
 import { FONT, type Paper } from '@/components/journal/paper';
 import { Press } from '@/components/ui';
 import { LOOKALIKE_CREDITS, PHOTO_CREDITS, RECORDING_CREDITS } from '@/data/birds';
+import { Text } from '@/components/journal/text';
 
 function Group({ title, note, lines, paper }: { title: string; note: string; lines: { key: string; who: string; rest: string }[]; paper: Paper }) {
   const [open, setOpen] = useState(false);
@@ -59,7 +60,7 @@ export function Credits({ paper }: { paper: Paper }) {
         title="Fonts"
         note="Free, open-source fonts"
         lines={[
-          { key: 'ofl', who: 'SIL Open Font License', rest: 'Bebas Neue, Caveat, DM Sans, Fraunces, IBM Plex Mono, IBM Plex Sans, Nunito, Old Standard TT, Outfit' },
+          { key: 'ofl', who: 'SIL Open Font License', rest: 'Bebas Neue, Caveat, DM Sans, Fraunces, IBM Plex Mono, IBM Plex Sans, Lexend, Nunito, Old Standard TT, Outfit' },
           { key: 'apache', who: 'Apache License 2.0', rest: 'Special Elite' },
         ]}
       />

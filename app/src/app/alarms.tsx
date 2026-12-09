@@ -1,12 +1,12 @@
 /** Alarms: each one is a card taped into the journal, with a ticket for the next time it'll ring. */
 import Constants, { ExecutionEnvironment } from 'expo-constants';
-import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { coverageEnds } from '@shared/queue';
 import type { AlarmRule } from '@shared/types';
 
-import { Choice, Dots, LabelTape, MaskingTape, TICKET_CREAM, TicketShape } from '@/components/journal/bits';
+import { Choice, Dots, Hand, LabelTape, MaskingTape, TICKET_CREAM, TicketShape } from '@/components/journal/bits';
 import { Folder } from '@/components/journal/folders';
 import { Page } from '@/components/journal/page';
 import { FONT, ICONS, type Paper } from '@/components/journal/paper';
@@ -14,6 +14,7 @@ import { MARGIN } from '@/components/journal/top-bar';
 import { useDayPaper } from '@/components/journal/use-day-paper';
 import { Press, Toggle } from '@/components/ui';
 import { useStore } from '@/state/store';
+import { Text } from '@/components/journal/text';
 
 const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -46,13 +47,13 @@ function daysLabel(days: number[]) {
 function Stepper({ value, onStep, label, paper }: { value: string; onStep: (d: number) => void; label: string; paper: Paper }) {
   const button = (d: number) => (
     <Press onPress={() => onStep(d)} hitSlop={8} accessibilityLabel={`${label} ${d > 0 ? 'up' : 'down'}`} style={[styles.stepBtn, { borderColor: paper.dash }]}>
-      <Text style={[styles.stepGlyph, { color: paper.accent }]}>{d > 0 ? '+' : '−'}</Text>
+      <Text maxFontSizeMultiplier={1.15} style={[styles.stepGlyph, { color: paper.accent }]}>{d > 0 ? '+' : '−'}</Text>
     </Press>
   );
   return (
     <View style={styles.stepper}>
       {button(1)}
-      <Text style={[styles.digits, { color: paper.ink }]}>{value}</Text>
+      <Text maxFontSizeMultiplier={1.15} style={[styles.digits, { color: paper.ink }]}>{value}</Text>
       {button(-1)}
     </View>
   );
@@ -76,7 +77,7 @@ function AlarmCard({ rule, index, paper }: { rule: AlarmRule; index: number; pap
 
       <View style={[styles.time, faded]}>
         <Stepper paper={paper} label="Hour" value={String(rule.hour).padStart(2, '0')} onStep={(d) => set({ hour: (rule.hour + d + 24) % 24 })} />
-        <Text style={[styles.colon, { color: paper.ink2 }]}>:</Text>
+        <Text maxFontSizeMultiplier={1.15} style={[styles.colon, { color: paper.ink2 }]}>:</Text>
         <Stepper paper={paper} label="Minute" value={String(rule.minute).padStart(2, '0')} onStep={(d) => set({ minute: (rule.minute + d * 5 + 60) % 60 })} />
       </View>
 
@@ -90,7 +91,7 @@ function AlarmCard({ rule, index, paper }: { rule: AlarmRule; index: number; pap
               accessibilityLabel={DAY_NAMES[d]}
               accessibilityState={{ selected: on }}
               style={[styles.day, { backgroundColor: on ? paper.accent : 'transparent', borderColor: on ? paper.accent : paper.dash, borderStyle: on ? 'solid' : 'dashed' }]}>
-              <Text style={{ fontFamily: FONT.monoBold, fontSize: 13, color: on ? paper.onAccent : paper.ink2 }}>{letter}</Text>
+              <Text maxFontSizeMultiplier={1.15} style={{ fontFamily: FONT.monoBold, fontSize: 13, color: on ? paper.onAccent : paper.ink2 }}>{letter}</Text>
             </Press>
           );
         })}
@@ -112,16 +113,16 @@ function NextTicket({ fireAt, paper, width }: { fireAt: number; paper: Paper; wi
       <TicketShape width={width} height={92} stub={96} shadow={paper.shadowStrong} cream={paper.dark ? '#E2DDD3' : TICKET_CREAM} />
       <View style={styles.ticketRow}>
         <View style={styles.ticketMain}>
-          <Text style={[styles.mono, { color: grey }]}>NEXT ALARM</Text>
-          <Text numberOfLines={1} adjustsFontSizeToFit style={styles.ticketDay}>{whenDay(fireAt)}</Text>
-          <Text style={[styles.ticketNote, { color: paper.dayAccent }]}>which bird? wait and hear</Text>
+          <Text maxFontSizeMultiplier={1.15} style={[styles.mono, { color: grey }]}>NEXT ALARM</Text>
+          <Text maxFontSizeMultiplier={1.15} numberOfLines={1} adjustsFontSizeToFit style={styles.ticketDay}>{whenDay(fireAt)}</Text>
+          <Text maxFontSizeMultiplier={1.15} style={[styles.ticketNote, { color: paper.dayAccent }]}>which bird? wait and hear</Text>
         </View>
         <View style={styles.stub}>
           <Svg width={17} height={17} viewBox="0 0 24 24">
             <Path d={ICONS.alarm} fill="none" stroke={paper.dayAccent} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
           </Svg>
-          <Text style={styles.stubTime}>{clock}</Text>
-          {half ? <Text style={[styles.mono, { color: grey }]}>{half}</Text> : null}
+          <Text maxFontSizeMultiplier={1.15} style={styles.stubTime}>{clock}</Text>
+          {half ? <Text maxFontSizeMultiplier={1.15} style={[styles.mono, { color: grey }]}>{half}</Text> : null}
         </View>
       </View>
     </View>
@@ -187,6 +188,19 @@ export default function AlarmsScreen() {
             ? `Snooze gives you ${settings.snoozeMinutes} more minutes, then the same bird sings again.`
             : 'No snooze. Stop is the only button.'}
         </Text>
+        {settings.snoozeMinutes > 0 && (
+          <View style={styles.stopRow}>
+            <View style={{ flex: 1 }}>
+              <Hand paper={paper}>stop snoozes too</Hand>
+              <Text style={[styles.stopNote, { color: paper.ink }]}>
+                {settings.stopSnoozes
+                  ? 'Stop and the side button snooze. Tap “I’m up” to turn the alarm off.'
+                  : 'Stop and the side button turn the alarm off.'}
+              </Text>
+            </View>
+            <Toggle paper={paper} label="Stop snoozes too" value={settings.stopSnoozes} onChange={(stopSnoozes) => update({ stopSnoozes })} />
+          </View>
+        )}
       </Folder>
     </Page>
   );
@@ -218,5 +232,7 @@ const styles = StyleSheet.create({
   stubTime: { marginTop: 2, color: '#1F1B16', fontFamily: FONT.serif, fontSize: 24, lineHeight: 28 },
   note: { marginTop: 18, fontFamily: FONT.sans, fontSize: 14, lineHeight: 20, textAlign: 'center' },
   snoozeRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12, columnGap: 4 },
+  stopRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 24 },
+  stopNote: { marginTop: 4, fontFamily: FONT.sans, fontSize: 15, lineHeight: 22 },
   snoozeNote: { marginTop: 18, fontFamily: FONT.handLight, fontSize: 22, lineHeight: 25 },
 });

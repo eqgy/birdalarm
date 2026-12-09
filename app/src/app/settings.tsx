@@ -1,8 +1,9 @@
-/** Settings, filed in three folders: your region, which birds, and credits. */
-import { StyleSheet, Text, View } from 'react-native';
+/** Settings, filed in folders: reading, your region, which birds, and credits. */
+import { StyleSheet, View } from 'react-native';
 
 import { Credits } from '@/components/credits';
 import { Choice, Hand } from '@/components/journal/bits';
+import { NameCollage } from '@/components/journal/collage';
 import { Folder } from '@/components/journal/folders';
 import { Page } from '@/components/journal/page';
 import { FONT } from '@/components/journal/paper';
@@ -10,6 +11,13 @@ import { useDayPaper } from '@/components/journal/use-day-paper';
 import { Toggle } from '@/components/ui';
 import { REGION_NAMES } from '@/data/birds';
 import { useStore } from '@/state/store';
+import { Text } from '@/components/journal/text';
+
+const READING = [
+  { id: 'journal', label: 'JOURNAL', note: 'Cut-out letters in every colour, with handwriting.' },
+  { id: 'calm', label: 'ONE COLOUR', note: 'The cut-out letters are all black on cream.' },
+  { id: 'easy', label: 'EASY READ', note: 'One clear font everywhere, called Lexend, and no handwriting.' },
+] as const;
 
 export default function SettingsScreen() {
   const { settings, region, detectedRegion, update } = useStore();
@@ -19,7 +27,24 @@ export default function SettingsScreen() {
 
   return (
     <Page paper={paper} title="Settings" current="settings">
-      <Folder index={0} label="region" bg={paper.card} paper={paper}>
+      <Folder index={0} label="reading" bg={paper.card} paper={paper}>
+        <Hand paper={paper}>how should it read?</Hand>
+        <View style={styles.choices}>
+          {READING.map((opt, i) => (
+            <Choice key={opt.id} paper={paper} tilt={i % 2 ? '1deg' : '-1deg'} label={opt.label} selected={settings.reading === opt.id} onPress={() => update({ reading: opt.id })} />
+          ))}
+        </View>
+        <View style={styles.sample}>
+          <NameCollage name="Blue Jay" seed="blue-jay" accent={paper.dayAccent} soft={paper.daySoft} width={210} dark={paper.dark} />
+        </View>
+        <Text style={note}>{READING.find((o) => o.id === settings.reading)?.note}</Text>
+        <Text style={note}>
+          Text also grows with your iPhone&apos;s text size: Settings › Accessibility › Display &amp; Text Size. To zoom in
+          on a bird, tap the magnifying glass on its photo.
+        </Text>
+      </Folder>
+
+      <Folder index={1} label="region" bg={paper.kraft} paper={paper}>
         <Hand paper={paper}>where do you wake up?</Hand>
         <View style={styles.choices}>
           {[
@@ -35,7 +60,7 @@ export default function SettingsScreen() {
         </Text>
       </Folder>
 
-      <Folder index={1} label="birds" bg={paper.kraft} paper={paper}>
+      <Folder index={2} label="birds" bg={paper.soft} paper={paper}>
         <View style={styles.row}>
           <View style={{ flex: 1 }}>
             <Hand paper={paper}>worldwide birds</Hand>
@@ -54,7 +79,7 @@ export default function SettingsScreen() {
         </View>
       </Folder>
 
-      <Folder index={2} last label="credits" bg={paper.soft} paper={paper}>
+      <Folder index={3} last label="credits" bg={paper.card} paper={paper}>
         <Credits paper={paper} />
         <Text style={[styles.promise, { color: paper.accent }]}>
           no account, no tracking, no network. everything stays on this phone.
@@ -66,6 +91,7 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 14 },
+  sample: { marginTop: 18 },
   note: { marginTop: 16, fontFamily: FONT.sans, fontSize: 15, lineHeight: 22 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   promise: { marginTop: 28, fontFamily: FONT.hand, fontSize: 23, lineHeight: 26, textAlign: 'center' },

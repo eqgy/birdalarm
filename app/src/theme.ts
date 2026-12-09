@@ -1,6 +1,6 @@
 /**
  * The app's fonts: the morning journal's handwriting, label maker, newspaper caption and
- * cut-out letters. All are open-source and bundled, so nothing loads from the network.
+ * cut-out letters, plus Lexend for easy-read mode. All are open-source and bundled, so nothing loads from the network.
  * Colours live in components/journal/paper.ts.
  */
 import { BebasNeue_400Regular } from '@expo-google-fonts/bebas-neue/400Regular';
@@ -13,6 +13,10 @@ import { Fraunces_900Black } from '@expo-google-fonts/fraunces/900Black';
 import { IBMPlexMono_400Regular } from '@expo-google-fonts/ibm-plex-mono/400Regular';
 import { IBMPlexMono_600SemiBold } from '@expo-google-fonts/ibm-plex-mono/600SemiBold';
 import { IBMPlexSans_400Regular } from '@expo-google-fonts/ibm-plex-sans/400Regular';
+import { Lexend_400Regular } from '@expo-google-fonts/lexend/400Regular';
+import { Lexend_500Medium } from '@expo-google-fonts/lexend/500Medium';
+import { Lexend_600SemiBold } from '@expo-google-fonts/lexend/600SemiBold';
+import { Lexend_700Bold } from '@expo-google-fonts/lexend/700Bold';
 import { Nunito_900Black } from '@expo-google-fonts/nunito/900Black';
 import { OldStandardTT_400Regular } from '@expo-google-fonts/old-standard-tt/400Regular';
 import { OldStandardTT_400Regular_Italic } from '@expo-google-fonts/old-standard-tt/400Regular_Italic';
@@ -30,6 +34,10 @@ export const FONTS = {
   IBMPlexMono_400Regular,
   IBMPlexMono_600SemiBold,
   IBMPlexSans_400Regular,
+  Lexend_400Regular,
+  Lexend_500Medium,
+  Lexend_600SemiBold,
+  Lexend_700Bold,
   Nunito_900Black,
   OldStandardTT_400Regular,
   OldStandardTT_400Regular_Italic,

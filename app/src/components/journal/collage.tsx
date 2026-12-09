@@ -1,12 +1,14 @@
 /**
  * The bird's name cut out of magazine scraps. The bird is the seed, so each one keeps its own
- * letters and colours. Each line is sized to fill the width; long names break between words,
+ * letters and colours. The reading setting can make them all one colour, or one clear font. Each line is sized to fill the width; long names break between words,
  * or after a hyphen, into lines of about the same length.
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, Pattern, Rect } from 'react-native-svg';
+
+import { useStore } from '@/state/store';
 
 import { useSvgId } from './bits';
 import { hashStr, seeded } from './paper';
@@ -149,7 +151,8 @@ function Screen({ kind, darkPaper }: { kind: 'lines' | 'halftone'; darkPaper: bo
 
 function ScrapView({ s: cut, shadow, dim, k }: { s: Scrap; shadow: string; dim: string; k: number }) {
   const s = { ...cut, size: cut.size * k, padX: cut.padX * k, padY: cut.padY * k, ml: cut.ml * k, dy: cut.dy * k };
-  const lineHeight = Math.round(s.size * 1.12);
+  // Lexend sits taller than the others and needs more room.
+  const lineHeight = Math.round(s.size * (s.family.startsWith('Lexend') ? 1.28 : 1.12));
   const text = { fontFamily: s.family, fontSize: s.size, lineHeight, includeFontPadding: false } as const;
   return (
     <View
@@ -186,11 +189,12 @@ function ScrapView({ s: cut, shadow, dim, k }: { s: Scrap; shadow: string; dim: 
       <View>
         {s.ink === 'cmyk' && (
           <>
-            <Text style={[text, styles.plate, { color: 'rgba(0,160,215,0.34)', left: s.sx, top: s.sy }]}>{s.text}</Text>
-            <Text style={[text, styles.plate, { color: 'rgba(225,20,120,0.26)', left: -s.sx * 0.8, top: -s.sy }]}>{s.text}</Text>
+            <Text allowFontScaling={false} style={[text, styles.plate, { color: 'rgba(0,160,215,0.34)', left: s.sx, top: s.sy }]}>{s.text}</Text>
+            <Text allowFontScaling={false} style={[text, styles.plate, { color: 'rgba(225,20,120,0.26)', left: -s.sx * 0.8, top: -s.sy }]}>{s.text}</Text>
           </>
         )}
         <Text
+          allowFontScaling={false}
           style={[
             text,
             { color: s.fg },
@@ -208,6 +212,21 @@ function ScrapView({ s: cut, shadow, dim, k }: { s: Scrap; shadow: string; dim: 
 }
 
 type Word = { word: string; scraps: Scrap[] };
+
+// The plain paper and ink used when the colours or fonts are calmed down.
+const PLAIN = { bg: '#FFFDF9', fg: '#1F1B16', finish: 'plain', ink: 'plain', darkPaper: false, tape: false } as const;
+
+/** The same letters, all in black on cream. */
+const oneColour = (words: Word[]): Word[] => words.map((w) => ({ ...w, scraps: w.scraps.map((s) => ({ ...s, ...PLAIN })) }));
+
+/** Each word on one straight strip of paper, in a font that's easy to read. */
+const easyRead = (name: string): Word[] =>
+  name.split(/\s+|(?<=-)/).map((word, i) => ({
+    word,
+    scraps: [
+      { ...PLAIN, text: word, family: 'Lexend_700Bold', size: 28, padY: 3, padX: 7, ml: 0, rot: i % 2 ? 0.8 : -0.8, dy: 0, z: 1, tapeRot: 0, sx: 0, sy: 0 },
+    ],
+  }));
 
 /** Splits the words into lines of roughly equal length. */
 function toLines(words: Word[]): Word[][] {
@@ -250,11 +269,17 @@ function Line({ words, width, shadow, dim }: { words: Word[]; width: number; sha
 
 /** The page's title, filling `width`. */
 export function NameCollage({ name, seed, accent, soft, width, dark }: { name: string; seed: string; accent: string; soft: string; width: number; dark: boolean }) {
-  const lines = useMemo(() => toLines(makeCollage(name, seed, accent, soft, 1, dark)), [name, seed, accent, soft, dark]);
+  const { reading } = useStore().settings;
+  const lines = useMemo(() => {
+    if (reading === 'easy') return toLines(easyRead(name));
+    const words = makeCollage(name, seed, accent, soft, 1, dark);
+    return toLines(reading === 'calm' ? oneColour(words) : words);
+  }, [name, seed, accent, soft, dark, reading]);
   return (
     <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.name}>
       {lines.map((words, i) => (
-        <Line key={i} words={words} width={width} shadow={dark ? 'rgba(0,0,0,0.5)' : 'rgba(40,28,16,0.28)'} dim={dark ? 'rgba(0,0,0,0.12)' : 'transparent'} />
+        // Keyed by the setting too, so each line is measured again when it changes.
+        <Line key={`${reading}${i}`} words={words} width={width} shadow={dark ? 'rgba(0,0,0,0.5)' : 'rgba(40,28,16,0.28)'} dim={dark ? 'rgba(0,0,0,0.12)' : 'transparent'} />
       ))}
     </View>
   );

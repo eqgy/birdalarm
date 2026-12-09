@@ -4,18 +4,24 @@
  * onto anything. It goes with a line about your morning; you see both, then send them.
  */
 import { Image } from 'expo-image';
-import { useMemo, useRef, useState, type Ref } from 'react';
-import { Modal, Platform, Share, StyleSheet, Text, View, useWindowDimensions, type ViewInstance } from 'react-native';
+import { useEffect, useMemo, useRef, useState, type Ref } from 'react';
+import { Modal, Platform, Share, StyleSheet, View, useWindowDimensions, type ViewInstance } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { captureRef } from 'react-native-view-shot';
 
+import { lastFired } from '@shared/queue';
+
 import { Press } from '@/components/ui';
 import { type Focus, focusOf } from '@/data/birds';
+import { useStore } from '@/state/store';
+
+import { DawnAlarm } from '../../../modules/dawn-alarm';
 
 import { DateStamp, LabelTape, TICKET_CREAM } from './bits';
 import { clippingShapes, NEWSPRINT, SHEET_H, toPath, type Pt } from './clipping';
 import { NameCollage } from './collage';
 import { FONT, type Paper } from './paper';
+import { Text } from './text';
 
 /** The clipping: nearly all photo, with a thin paper edge and a line for the credit. */
 const SHEET_W = 320;
@@ -60,7 +66,7 @@ function Card({ ref, bird, paper }: { ref: Ref<ViewInstance>; bird: ShareBird; p
           {bird.photo && <Image source={bird.photo} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={focusOf(bird.focus)} />}
         </View>
         {bird.credit && (
-          <Text numberOfLines={1} adjustsFontSizeToFit style={styles.credit}>
+          <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit style={styles.credit}>
             Photo: {bird.credit}
           </Text>
         )}
@@ -94,9 +100,20 @@ function morningMessage(snoozes: number) {
 export function SharePreview({ bird, paper, onClose }: { bird: ShareBird; paper: Paper; onClose: () => void }) {
   const card = useRef<ViewInstance>(null);
   const [failed, setFailed] = useState(false);
-  // iPhone handles the snooze button itself and doesn't tell the app, so you say how many.
-  const [snoozes, setSnoozes] = useState(0);
+  // The installed app knows how many times you snoozed this morning's alarm. The − and + are
+  // for fixing it, and for Expo Go, which has no alarms.
+  const rang = lastFired(useStore().queue)?.id;
+  const [counted, setCounted] = useState(0);
+  const [change, setChange] = useState(0);
+  const snoozes = Math.max(0, counted + change);
   const message = morningMessage(snoozes);
+  useEffect(() => {
+    DawnAlarm?.snoozes?.()
+      .then((s) => {
+        if (s.alarmId === rang) setCounted(s.count);
+      })
+      .catch(() => {});
+  }, [rang]);
   const { width, height } = useWindowDimensions();
   const [cardH, setCardH] = useState(480);
   // Shrinks to fit small phones. The saved picture is full size either way.
@@ -124,14 +141,14 @@ export function SharePreview({ bird, paper, onClose }: { bird: ShareBird; paper:
         </View>
         <Text style={styles.message}>{message}</Text>
         <View style={styles.counter}>
-          <Press onPress={() => setSnoozes((n) => Math.max(0, n - 1))} accessibilityLabel="One fewer snooze" hitSlop={8} style={styles.step}>
-            <Text style={styles.stepGlyph}>−</Text>
+          <Press onPress={() => setChange((n) => (counted + n > 0 ? n - 1 : n))} accessibilityLabel="One fewer snooze" hitSlop={8} style={styles.step}>
+            <Text maxFontSizeMultiplier={1.15} style={styles.stepGlyph}>−</Text>
           </Press>
-          <Text style={styles.count}>
+          <Text maxFontSizeMultiplier={1.15} style={styles.count}>
             {snoozes} {snoozes === 1 ? 'SNOOZE' : 'SNOOZES'}
           </Text>
-          <Press onPress={() => setSnoozes((n) => Math.min(20, n + 1))} accessibilityLabel="One more snooze" hitSlop={8} style={styles.step}>
-            <Text style={styles.stepGlyph}>+</Text>
+          <Press onPress={() => setChange((n) => n + 1)} accessibilityLabel="One more snooze" hitSlop={8} style={styles.step}>
+            <Text maxFontSizeMultiplier={1.15} style={styles.stepGlyph}>+</Text>
           </Press>
         </View>
         <View style={styles.buttons}>

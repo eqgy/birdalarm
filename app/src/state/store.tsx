@@ -19,6 +19,8 @@ export interface Settings {
   rules: AlarmRule[];
   /** Minutes the Snooze button waits before ringing again. 0 = no Snooze button. */
   snoozeMinutes: number;
+  /** Whether Stop and the side button snooze, leaving "I'm up" to turn the alarm off. */
+  stopSnoozes: boolean;
   worldwide: boolean;
   /** 'auto' follows the phone's region setting; otherwise a region tag you picked. */
   region: string;
@@ -27,16 +29,20 @@ export interface Settings {
   regionConfirmed: boolean;
   /** Birds you've marked as favourites. */
   favourites: string[];
+  /** How things are lettered: as designed, with one-colour cut-out letters, or easy to read. */
+  reading: 'journal' | 'calm' | 'easy';
 }
 
 const DEFAULT_SETTINGS: Settings = {
   rules: [{ id: 'main', hour: 6, minute: 45, days: [1, 2, 3, 4, 5], skipDates: [], enabled: true }],
   snoozeMinutes: 9,
+  stopSnoozes: true,
   worldwide: false,
   region: 'auto',
   blocked: [],
   regionConfirmed: false,
   favourites: [],
+  reading: 'journal',
 };
 
 interface Store {
@@ -142,7 +148,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => sub.remove();
   }, [commit]);
 
-  const sync = useAlarmSync(queue.upcoming, ready, settings.snoozeMinutes);
+  const sync = useAlarmSync(queue.upcoming, ready, settings.snoozeMinutes, settings.stopSnoozes);
   useWidgetSync(queue, library, settings.blocked, region, ready);
 
   const store = useMemo<Store>(

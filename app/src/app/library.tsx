@@ -1,7 +1,7 @@
 /** Birds: every bird in your library as a postage stamp stuck in the journal. */
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { RubberStamp, TICKET_CREAM } from '@/components/journal/bits';
 import { Page } from '@/components/journal/page';
@@ -10,6 +10,7 @@ import { useDayPaper } from '@/components/journal/use-day-paper';
 import { Press } from '@/components/ui';
 import { REGION_NAMES, focusOf, photoFor } from '@/data/birds';
 import { useStore } from '@/state/store';
+import { Text } from '@/components/journal/text';
 
 const SIDE = 20;
 const GAP = 14;
@@ -80,7 +81,7 @@ export default function LibraryScreen() {
                     </View>
                   )}
                 </View>
-                <Text numberOfLines={2} style={[styles.name, { color: on ? paper.ink : paper.ink2 }]}>
+                <Text maxFontSizeMultiplier={1.3} numberOfLines={2} style={[styles.name, { color: on ? paper.ink : paper.ink2 }]}>
                   {fav && <Text style={{ color: paper.accent }}>{'♥︎ '}</Text>}
                   {bird.commonName}
                 </Text>
