@@ -11,12 +11,13 @@
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Platform, Share, type ScrollViewInstance, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Animated, Platform, type ScrollViewInstance, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { lastFired } from '@shared/queue';
 
 import { LabelTape } from '@/components/journal/bits';
+import { SharePreview } from '@/components/journal/share-card';
 import { NameCollage } from '@/components/journal/collage';
 import {
   FolderBody, FolderHeader, HEADER_H, LocationPage, PILE_STEP, PinnedFolder, pileTop, TUCK, SongPage, VisualPage, type Song,
@@ -159,11 +160,8 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
   const fav = settings.favourites.includes(bird.id);
   const toggleFav = () =>
     update({ favourites: fav ? settings.favourites.filter((id) => id !== bird.id) : [...settings.favourites, bird.id] });
-  const share = () => {
-    const quote = bird.listen ? songQuote(bird.listen) : undefined;
-    const first = label === 'woke you up' ? `Woke up to the ${bird.commonName} today.` : `Today's bird is the ${bird.commonName}.`;
-    Share.share({ message: [first, quote && `Listen for "${quote}".`, 'Dawn Chorus'].filter(Boolean).join(' ') }).catch(() => {});
-  };
+  // Share shows a picture of the bird to send.
+  const [sharing, setSharing] = useState(false);
 
   const woke = wokeAt !== undefined ? splitTime(fmtTime(wokeAt)) : undefined;
   const stub = woke
@@ -296,7 +294,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
                 onPress={toggleFav}
               />
               {label !== 'from the library' && (
-                <LabelTape color={paper.tapeB} ink={paper.tapeBInk} light tilt="1.5deg" height={30} size={13} label="SHARE" onPress={share} />
+                <LabelTape color={paper.tapeB} ink={paper.tapeBInk} light tilt="1.5deg" height={30} size={13} label="SHARE" onPress={() => setSharing(true)} />
               )}
               {label === 'from the library' && (
                 <LabelTape
@@ -362,6 +360,25 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
         <PaperTexture paper={paper} offset={barH} />
         <NameCollage name={bird.commonName} seed={bird.id} accent={paper.dayAccent} soft={paper.daySoft} width={width - 28} dark={dark} />
       </View>
+
+      {sharing && (
+        <SharePreview
+          paper={paper}
+          onClose={() => setSharing(false)}
+          bird={{
+            id: bird.id,
+            date,
+            name: bird.commonName,
+            photo: photo?.source,
+            focus: photo?.credit,
+            credit: photo ? `${shortArtist(photo.credit.artist)}, ${photo.credit.license}` : undefined,
+            ring: `DAWN CHORUS · ${label.toUpperCase()} · `,
+            stampDay,
+            stampMonth,
+            dateLong,
+          }}
+        />
+      )}
     </View>
   );
 }

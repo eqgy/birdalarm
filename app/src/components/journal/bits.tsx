@@ -196,13 +196,13 @@ const SPECKS = (() => {
   });
 })();
 
-export function DateStamp({ ring, day, month, color, speck, fill = 'none', style, accessibilityLabel }: {
-  ring: string; day: string; month: string; color: string; speck: string; fill?: string; style?: StyleProp<ViewStyle>; accessibilityLabel: string;
+export function DateStamp({ ring, day, month, color, speck, fill = 'none', outline = fill === 'none', style, accessibilityLabel }: {
+  ring: string; day: string; month: string; color: string; speck: string; fill?: string; outline?: boolean; style?: StyleProp<ViewStyle>; accessibilityLabel: string;
 }) {
   return (
     <View style={style} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel} pointerEvents="none">
       <Svg width={98} height={98} viewBox="-3 -3 98 98">
-        <Path d={scallops(46, 46, 32)} fill={fill} stroke={fill === 'none' ? color : 'none'} strokeWidth={1.3} />
+        <Path d={scallops(46, 46, 32)} fill={fill} stroke={outline ? color : 'none'} strokeWidth={1.3} />
         {/* Pressed by hand, so the inner rings break up. */}
         <Circle cx={46} cy={46} r={42.5} fill="none" stroke={color} strokeWidth={1.1} strokeDasharray="52 3 31 2 70 4 44 2" />
         <Circle cx={46} cy={46} r={25} fill="none" stroke={color} strokeWidth={1} strokeDasharray="40 2 25 1.5 60 3" />

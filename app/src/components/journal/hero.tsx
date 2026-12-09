@@ -8,7 +8,7 @@ import Svg, { Path } from 'react-native-svg';
 import { Press } from '@/components/ui';
 import { type Focus } from '@/data/birds';
 
-import { DateStamp } from './bits';
+import { DateStamp, TICKET_CREAM } from './bits';
 import { Clipping, SHEET_H } from './clipping';
 import { PlayGlyph, type Song } from './folders';
 import { FONT, type Paper } from './paper';
@@ -70,12 +70,14 @@ export function ClippingArea({
         ring={ring}
         day={stampDay}
         month={stampMonth}
-        // After dark it is a sticker in the bird's colour with dark ink, readable over the photo and the page.
+        // A solid sticker, so it can be read over the photo: cream with ink in the bird's colour,
+        // or the other way round in the dark.
         color={paper.dark ? paper.onAccent : paper.accent}
-        fill={paper.dark ? paper.accent : 'none'}
-        speck={paper.dark ? paper.accent : paper.paper}
+        fill={paper.dark ? paper.accent : TICKET_CREAM}
+        outline={!paper.dark}
+        speck={paper.dark ? paper.accent : TICKET_CREAM}
         accessibilityLabel={dateLong}
-        style={{ position: 'absolute', left: right - 34, top: -10, opacity: paper.dark ? 1 : 0.9, transform: [{ rotate: '8deg' }] }}
+        style={{ position: 'absolute', left: right - 34, top: -10, transform: [{ rotate: '8deg' }] }}
       />
       {song.available && (
         <>

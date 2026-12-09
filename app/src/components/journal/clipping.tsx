@@ -28,15 +28,15 @@ const CREASES = [
 /** Height of the clipping on the page. The outline is worked out for 280 and stretched, as in the mockup. */
 export const SHEET_H = 300;
 const OUTLINE_H = 280;
-const NEWSPRINT = '#EEE8DA';
+export const NEWSPRINT = '#EEE8DA';
 
-type Pt = [number, number];
+export type Pt = [number, number];
 
 /**
  * Three outlines with the same number of points, so one can morph into the next:
  * a lumpy ball, a half-opened sheet, and the flat clipping with slightly wandering scissor cuts.
  */
-function clippingShapes(seed: string, W: number): [Pt[], Pt[], Pt[]] {
+export function clippingShapes(seed: string, W: number): [Pt[], Pt[], Pt[]] {
   const H = OUTLINE_H;
   const rand = seeded(hashStr(seed + '/clipping'));
   const PER = 14;
@@ -163,7 +163,7 @@ function Shade({ W }: { W: number }) {
   );
 }
 
-const toPath = (pts: Pt[], dx = 0, dy = 0) =>
+export const toPath = (pts: Pt[], dx = 0, dy = 0) =>
   'M' + pts.map(([x, y]) => `${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}`).join(' L') + ' Z';
 
 export function Clipping({
