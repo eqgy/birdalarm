@@ -15,18 +15,25 @@ export function useSvgId(prefix: string) {
   return prefix + useId().replace(/[^a-zA-Z0-9_-]/g, '');
 }
 
+/** How far apart the dots are. */
+export const DOT_GAP = 14;
+
 /** The faint dot grid printed on the folders and card stock. */
 export function Dots({ color }: { color: string }) {
   const id = useSvgId('dots');
   return (
-    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" pointerEvents="none">
-      <Defs>
-        <Pattern id={id} width={14} height={14} patternUnits="userSpaceOnUse">
-          <Circle cx={7} cy={7} r={1.1} fill={color} />
-        </Pattern>
-      </Defs>
-      <Rect width="100%" height="100%" fill={`url(#${id})`} />
-    </Svg>
+    // The wrapper matters: on iPhone, a percentage-sized drawing put straight into a view with
+    // padding stops short by that padding.
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <Pattern id={id} width={DOT_GAP} height={DOT_GAP} patternUnits="userSpaceOnUse">
+            <Circle cx={DOT_GAP / 2} cy={DOT_GAP / 2} r={1.1} fill={color} />
+          </Pattern>
+        </Defs>
+        <Rect width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
+    </View>
   );
 }
 

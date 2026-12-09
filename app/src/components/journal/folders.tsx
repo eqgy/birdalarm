@@ -19,7 +19,7 @@ import Svg, { Path } from 'react-native-svg';
 import { Press } from '@/components/ui';
 import { type Focus, focusOf } from '@/data/birds';
 
-import { DashedRule, Dots, Hand, MaskingTape, Postmark, RubberStamp, TICKET_CREAM, TicketShape } from './bits';
+import { DashedRule, DOT_GAP, Dots, Hand, MaskingTape, Postmark, RubberStamp, TICKET_CREAM, TicketShape } from './bits';
 import { FONT, ICONS, rgba, type Paper } from './paper';
 import { PaperTexture } from './texture';
 import { FOLD, MARGIN } from './top-bar';
@@ -142,6 +142,9 @@ export function PinnedFolder({ index, label, bg, paper, width, margin, fold, top
     extrapolate: 'clamp',
   });
   return (
+    <>
+    {/* Straight, like the folder it fades into, and starting a little under the tab's crooked edge. */}
+    <FolderFade bg={bg} paper={paper} fold={fold} top={top + HEADER_H + 6} bodyTop={naturalY + HEADER_H} rest={rest} scrollY={scrollY} />
     <Animated.View
       pointerEvents="box-none"
       style={{ position: 'absolute', left: 0, right: 0, top, height: HEADER_H, transform: [{ translateY }, { rotate: TILT[index]! }], transformOrigin: '50% 100%' }}>
@@ -153,12 +156,45 @@ export function PinnedFolder({ index, label, bg, paper, width, margin, fold, top
       )}
       {/* Neighbouring lips tilt opposite ways, so each reaches well under the next or the page peeks through at one end. */}
       <FolderTop index={index} label={label} bg={bg} paper={paper} width={width} margin={margin} fold={fold} lipBottom={-14} onPress={onPress} accessibilityLabel={`Back to ${label}`} />
-      {/* Once it has come to rest, the page fades into the folder's colour as it slides underneath. */}
-      <Animated.View
-        pointerEvents="none"
-        style={{ position: 'absolute', left: fold, right: fold, top: HEADER_H + 13, height: 44, opacity: scrollY.interpolate({ inputRange: [rest, rest + 24], outputRange: [0, 1], extrapolate: 'clamp' }) }}>
-        <LinearGradient colors={[bg, rgba(bg, 0)]} style={StyleSheet.absoluteFill} />
-      </Animated.View>
+    </Animated.View>
+    </>
+  );
+}
+
+const FADE_H = 52;
+/** The top of the fade is solid, to cover the page right up to the tab's edge. */
+const FADE_SOLID = 16;
+const DOT_STRIPS = 8;
+
+/**
+ * Once a tab has come to rest, its folder fades out as it slides underneath. A smooth gradient
+ * of the folder's colour does the fading, and since that would wipe out the dots too, they're
+ * drawn back on top, in thin strips that get fainter as the gradient does.
+ */
+function FolderFade({ bg, paper, fold, top, bodyTop, rest, scrollY }: {
+  bg: string; paper: Paper; fold: number;
+  /** Where the fade starts on screen, and where the folder's body starts in the page. */
+  top: number; bodyTop: number;
+  rest: number; scrollY: Animated.Value;
+}) {
+  const shown = scrollY.interpolate({ inputRange: [rest, rest + 24], outputRange: [0, 1], extrapolate: 'clamp' });
+  const h = FADE_H / DOT_STRIPS;
+  return (
+    <Animated.View pointerEvents="none" style={{ position: 'absolute', left: fold, right: fold, top, height: FADE_H, opacity: shown }}>
+      <LinearGradient colors={[bg, bg, rgba(bg, 0)]} locations={[0, FADE_SOLID / FADE_H, 1]} style={StyleSheet.absoluteFill} />
+      {Array.from({ length: DOT_STRIPS }, (_, i) => {
+        // The folder's dots are scrolling; these move with them so the two stay lined up.
+        const from = bodyTop - (top + i * h);
+        const shift = Animated.modulo(scrollY.interpolate({ inputRange: [0, 1], outputRange: [from, from - 1] }), DOT_GAP);
+        const opacity = Math.min(1, (FADE_H - (i + 0.5) * h) / (FADE_H - FADE_SOLID));
+        return (
+          <View key={i} style={{ position: 'absolute', left: 0, right: 0, top: i * h, height: h, overflow: 'hidden', opacity }}>
+            <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: -DOT_GAP, height: h + 2 * DOT_GAP, transform: [{ translateY: shift }] }}>
+              <Dots color={paper.dot} />
+            </Animated.View>
+          </View>
+        );
+      })}
     </Animated.View>
   );
 }

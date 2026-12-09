@@ -128,20 +128,22 @@ function makeCollage(name: string, seed: string, accent: string, soft: string, s
 function Screen({ kind, darkPaper }: { kind: 'lines' | 'halftone'; darkPaper: boolean }) {
   const id = useSvgId('screen');
   return (
-    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" pointerEvents="none">
-      <Defs>
-        {kind === 'lines' ? (
-          <Pattern id={id} width={3} height={3} patternUnits="userSpaceOnUse">
-            <Rect width={3} height={1} fill="rgba(40,28,16,0.045)" />
-          </Pattern>
-        ) : (
-          <Pattern id={id} width={3} height={3} patternUnits="userSpaceOnUse">
-            <Circle cx={1.5} cy={1.5} r={0.8} fill={darkPaper ? 'rgba(255,248,235,0.11)' : 'rgba(40,28,16,0.09)'} />
-          </Pattern>
-        )}
-      </Defs>
-      <Rect width="100%" height="100%" fill={`url(#${id})`} />
-    </Svg>
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          {kind === 'lines' ? (
+            <Pattern id={id} width={3} height={3} patternUnits="userSpaceOnUse">
+              <Rect width={3} height={1} fill="rgba(40,28,16,0.045)" />
+            </Pattern>
+          ) : (
+            <Pattern id={id} width={3} height={3} patternUnits="userSpaceOnUse">
+              <Circle cx={1.5} cy={1.5} r={0.8} fill={darkPaper ? 'rgba(255,248,235,0.11)' : 'rgba(40,28,16,0.09)'} />
+            </Pattern>
+          )}
+        </Defs>
+        <Rect width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
+    </View>
   );
 }
 
