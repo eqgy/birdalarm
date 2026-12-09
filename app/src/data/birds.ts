@@ -164,6 +164,16 @@ export function recordingFor(id: string): (Recording & { source: number }) | und
 export const RECORDING_CREDITS = BIRDS.filter((b) => recordings[b.id]).map((b) => ({ bird: b.commonName, ...recordings[b.id]! }));
 
 /** "YYYY-MM-DD" for a moment, in the phone's own time zone. */
+/**
+ * A photographer's name without any web address, for the caption under a photo: some are written
+ * "John Harrison at https://…". If the address is all there is, just the site's name.
+ * The Credits list in Settings still shows them in full.
+ */
+export function shortArtist(artist: string): string {
+  const name = artist.replace(/\s*(\bat\s+)?https?:\/\/\S+/g, '').trim();
+  return name || (artist.match(/https?:\/\/(?:www\.)?([^/\s]+)/)?.[1] ?? artist);
+}
+
 export function localDateKey(d: Date = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;

@@ -13,7 +13,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode } from 'react';
-import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { Press } from '@/components/ui';
@@ -21,6 +21,8 @@ import { type Focus, focusOf } from '@/data/birds';
 
 import { DashedRule, Dots, Hand, MaskingTape, Postmark, RubberStamp, TICKET_CREAM, TicketShape } from './bits';
 import { FONT, ICONS, rgba, type Paper } from './paper';
+import { PaperTexture } from './texture';
+import { FOLD, MARGIN } from './top-bar';
 
 export const HEADER_H = 64;
 export const PILE_STEP = 22;
@@ -86,12 +88,20 @@ export function FolderHeader({
  */
 function FolderTop({ index, label, bg, paper, width, margin, fold, lipBottom, onPress, accessibilityLabel }: {
   index: number; label: string; bg: string; paper: Paper; width: number; margin: number; fold: number;
-  lipBottom: number; onPress: () => void; accessibilityLabel?: string;
+  lipBottom: number; onPress?: () => void; accessibilityLabel?: string;
 }) {
   const [tl, tr] = TAB_RADIUS[index]!;
   const [ll, lr] = LIP_RADIUS[index]!;
   const lip = fold ? { borderTopLeftRadius: ll, borderTopRightRadius: lr } : { borderTopLeftRadius: 10, borderTopRightRadius: 10 };
   const tab = { borderTopLeftRadius: tl, borderTopRightRadius: tr };
+  const words = (
+    <>
+      <View style={[StyleSheet.absoluteFill, tab, { overflow: 'hidden' }]}>
+        <Dots color={paper.dot} />
+      </View>
+      <Text numberOfLines={1} style={{ alignSelf: 'stretch', textAlign: 'center', color: paper.ink, fontFamily: FONT.hand, fontSize: 24, lineHeight: 28, transform: [{ rotate: LABEL_TILT[index]! }] }}>{label}</Text>
+    </>
+  );
   return (
     <>
       <View style={[styles.lip, lip, { left: fold, right: fold, bottom: lipBottom, backgroundColor: bg }]}>
@@ -100,12 +110,15 @@ function FolderTop({ index, label, bg, paper, width, margin, fold, lipBottom, on
         </View>
       </View>
       <View style={[styles.tab, tab, { left: tabLefts(width, margin)[index], width: TAB_W[index], backgroundColor: bg }]}>
-        <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? `${label} folder`} hitSlop={6} style={[StyleSheet.absoluteFill, tab, styles.tabInner]}>
-          <View style={[StyleSheet.absoluteFill, tab, { overflow: 'hidden' }]}>
-            <Dots color={paper.dot} />
+        {onPress ? (
+          <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? `${label} folder`} hitSlop={6} style={[StyleSheet.absoluteFill, tab, styles.tabInner]}>
+            {words}
+          </Press>
+        ) : (
+          <View accessible accessibilityRole="header" style={[StyleSheet.absoluteFill, tab, styles.tabInner]}>
+            {words}
           </View>
-          <Text numberOfLines={1} style={{ alignSelf: 'stretch', textAlign: 'center', color: paper.ink, fontFamily: FONT.hand, fontSize: 24, lineHeight: 28, transform: [{ rotate: LABEL_TILT[index]! }] }}>{label}</Text>
-        </Press>
+        )}
       </View>
     </>
   );
@@ -133,7 +146,11 @@ export function PinnedFolder({ index, label, bg, paper, width, margin, fold, top
       pointerEvents="box-none"
       style={{ position: 'absolute', left: 0, right: 0, top, height: HEADER_H, transform: [{ translateY }, { rotate: TILT[index]! }], transformOrigin: '50% 100%' }}>
       {/* Plain paper behind the back folder, so the page doesn't show through beside its tab. */}
-      {index === 0 && <View style={{ position: 'absolute', left: -8, right: -8, top: -18, height: 66, backgroundColor: paper.paper }} />}
+      {index === 0 && (
+        <View style={{ position: 'absolute', left: -8, right: -8, top: -18, height: 66, backgroundColor: paper.paper }}>
+          <PaperTexture paper={paper} offset={top - 18} height={66} />
+        </View>
+      )}
       {/* Neighbouring lips tilt opposite ways, so each reaches well under the next or the page peeks through at one end. */}
       <FolderTop index={index} label={label} bg={bg} paper={paper} width={width} margin={margin} fold={fold} lipBottom={-14} onPress={onPress} accessibilityLabel={`Back to ${label}`} />
       {/* Once it has come to rest, the page fades into the folder's colour as it slides underneath. */}
@@ -146,24 +163,46 @@ export function PinnedFolder({ index, label, bg, paper, width, margin, fold, top
   );
 }
 
-export function FolderBody({ index, last, bg, paper, fold, pad, label, onHeight, children }: {
-  index: number; last: boolean; bg: string; paper: Paper; fold: number; pad: number; label: string; onHeight: (h: number) => void; children: ReactNode;
+export function FolderBody({ last, bg, paper, fold, pad, label, onHeight, children }: {
+  last: boolean; bg: string; paper: Paper; fold: number; pad: number; label: string; onHeight?: (h: number) => void; children: ReactNode;
 }) {
   return (
     <View
       accessibilityLabel={label}
-      onLayout={(e) => onHeight(e.nativeEvent.layout.height)}
+      onLayout={(e) => onHeight?.(e.nativeEvent.layout.height)}
       style={{
         marginHorizontal: fold,
         paddingTop: 18,
         paddingHorizontal: pad,
         // The next folder's tab overlaps the end of this one, so there is no bare page between them.
         paddingBottom: last ? 150 : TUCK + 28,
+        // The last one runs to the bottom of the screen, however little is in it.
+        flexGrow: last ? 1 : 0,
         backgroundColor: bg,
       }}>
       <Dots color={paper.dot} />
       {children}
     </View>
+  );
+}
+
+/**
+ * A folder that simply sits on a page, for the screens without a pile. `index` (0 to 2)
+ * says where its tab goes and which way it leans; each one after the first overlaps the one above.
+ */
+export function Folder({ index, last = false, label, bg, paper, children }: {
+  index: number; last?: boolean; label: string; bg: string; paper: Paper; children: ReactNode;
+}) {
+  const { width } = useWindowDimensions();
+  return (
+    <>
+      <View style={{ height: HEADER_H, marginTop: index ? -TUCK : 0, transform: [{ rotate: TILT[index]! }], transformOrigin: '50% 100%' }}>
+        <FolderTop index={index} label={label} bg={bg} paper={paper} width={width} margin={MARGIN} fold={FOLD} lipBottom={-18} />
+      </View>
+      <FolderBody last={last} bg={bg} paper={paper} fold={FOLD} pad={MARGIN - FOLD} label={`${label} folder`}>
+        {children}
+      </FolderBody>
+    </>
   );
 }
 

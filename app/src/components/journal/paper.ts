@@ -1,6 +1,6 @@
 /**
  * Colours and small helpers for the Today page's "morning journal": paper, ink, and one accent
- * colour per bird, taken from its plumage. Light in the daytime, a warm dark after sunset.
+ * colour per bird, taken from its plumage. Light paper, or a warm dark when the phone is in dark mode.
  * Paper things (the cut-out letters, the clipping, tickets and stamps) keep their daylight
  * colours in the dark and are only dimmed a little, as real paper would be under a lamp.
  */

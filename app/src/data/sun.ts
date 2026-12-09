@@ -39,14 +39,3 @@ function sunTimes(year: number, month: number, day: number, region?: string): { 
 export function sunsetMs(year: number, month: number, day: number, region?: string): number {
   return sunTimes(year, month, day, region).set;
 }
-
-/** Sunrise for a local calendar date, as epoch milliseconds. Falls back to 6:00 near the poles. */
-export function sunriseMs(year: number, month: number, day: number, region?: string): number {
-  return sunTimes(year, month, day, region).rise;
-}
-
-/** Whether the sun is down right now, roughly, where the phone is. */
-export function isAfterDark(now: Date = new Date(), region?: string): boolean {
-  const { rise, set } = sunTimes(now.getFullYear(), now.getMonth() + 1, now.getDate(), region);
-  return now.getTime() < rise || now.getTime() >= set;
-}

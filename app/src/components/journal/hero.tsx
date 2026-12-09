@@ -1,6 +1,6 @@
 /**
- * The top of the Today page: a label-maker bar (next alarm, Birds, Settings), and the
- * newspaper clipping with its date stamp, a handwritten note and the play button.
+ * The top of the Today page: the newspaper clipping with its date stamp, a handwritten note
+ * and the play button.
  */
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -8,45 +8,10 @@ import Svg, { Path } from 'react-native-svg';
 import { Press } from '@/components/ui';
 import { type Focus } from '@/data/birds';
 
-import { DateStamp, LabelTape } from './bits';
+import { DateStamp } from './bits';
 import { Clipping, SHEET_H } from './clipping';
 import { PlayGlyph, type Song } from './folders';
-import { FONT, ICONS, type Paper } from './paper';
-
-/** Height of the bar's tape row, below the status bar. */
-export const BAR_ROW = 52;
-
-export function TopBar({ paper, top, margin, alarm, onAlarm, onBirds, onSettings }: {
-  paper: Paper;
-  /** Safe area at the top of the screen. */
-  top: number;
-  margin: number;
-  /** Next alarm, e.g. "6:30 AM"; undefined when none is set. */
-  alarm?: string;
-  onAlarm: () => void;
-  onBirds: () => void;
-  onSettings: () => void;
-}) {
-  return (
-    <View style={[styles.bar, { height: top + BAR_ROW, backgroundColor: paper.paper }]}>
-      <View style={[styles.row, { left: margin, right: margin, top: top + 8 }]}>
-        <LabelTape
-          color={paper.dayAccent}
-          ink="#FFFFFF"
-          tilt="-1.5deg"
-          height={36}
-          icon={ICONS.alarm}
-          label={alarm ? alarm.toUpperCase() : 'SET ALARM'}
-          onPress={onAlarm}
-          accessibilityLabel={alarm ? `Next alarm ${alarm}. Change it` : 'No alarm set. Set one'}
-        />
-        <View style={{ flex: 1 }} />
-        <LabelTape color={paper.tapeB} ink={paper.tapeBInk} tilt="1.2deg" height={32} size={14} label="BIRDS" light onPress={onBirds} />
-        <LabelTape color={paper.tapeB} ink={paper.tapeBInk} tilt="-2deg" height={32} icon={ICONS.sliders} light onPress={onSettings} accessibilityLabel="Settings" />
-      </View>
-    </View>
-  );
-}
+import { FONT, type Paper } from './paper';
 
 /** Space the clipping area takes on the page. */
 const AREA_H = 12 + 280 + 18;
@@ -152,7 +117,5 @@ export function ClippingArea({
 }
 
 const styles = StyleSheet.create({
-  bar: { position: 'absolute', top: 0, left: 0, right: 0 },
-  row: { position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 10 },
   play: { position: 'absolute', width: 60, height: 60, borderRadius: 30, borderWidth: 4, alignItems: 'center', justifyContent: 'center' },
 });

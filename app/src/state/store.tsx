@@ -8,7 +8,6 @@ import { emptyQueue, planTopUp, type QueueState } from '@shared/queue';
 import type { AlarmRule } from '@shared/types';
 
 import { birdsFor, detectRegion, type LibraryBird } from '@/data/birds';
-import { DEFAULT_LOOK, DEFAULT_TYPE } from '@/theme';
 
 import { useAlarmSync, type AlarmSyncStatus } from './alarm-sync';
 import { useWidgetSync } from './widget-sync';
@@ -28,10 +27,8 @@ export interface Settings {
   regionConfirmed: boolean;
   /** Birds you've marked as favourites. */
   favourites: string[];
-  /** Which font and colour look is active (see theme.ts). */
-  look: string;
-  /** Which type style is active (see theme.ts). */
-  type: string;
+  /** Which background texture is on the page (see journal/texture.tsx). */
+  texture: string;
 }
 
 const DEFAULT_SETTINGS: Settings = {
@@ -42,8 +39,7 @@ const DEFAULT_SETTINGS: Settings = {
   blocked: [],
   regionConfirmed: false,
   favourites: [],
-  look: DEFAULT_LOOK,
-  type: DEFAULT_TYPE,
+  texture: 'grain',
 };
 
 interface Store {

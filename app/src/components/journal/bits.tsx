@@ -57,7 +57,7 @@ export function Squiggle({ color, width = 190 }: { color: string; width?: number
  * Sized to its letters, so it measures itself before drawing the tape behind them.
  */
 export function LabelTape({
-  color, ink, tilt = '0deg', height = 34, onPress, label, icon, size = 15, light = false, accessibilityLabel,
+  color, ink, tilt = '0deg', height = 34, onPress, label, icon, size = 15, light = false, accessibilityLabel, selected,
 }: {
   color: string;
   ink: string;
@@ -70,6 +70,8 @@ export function LabelTape({
   /** Pale tape: the raised letters catch light from below instead of shadow from above. */
   light?: boolean;
   accessibilityLabel?: string;
+  /** Set when the tape is one choice out of several. */
+  selected?: boolean;
 }) {
   const [w, setW] = useState(0);
   const gloss = useSvgId('gloss');
@@ -111,13 +113,37 @@ export function LabelTape({
   return (
     <View style={{ transform: [{ rotate: tilt }] }}>
       {onPress ? (
-        <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} hitSlop={6}>
+        <Press
+          onPress={onPress}
+          accessibilityRole={selected === undefined ? 'button' : 'radio'}
+          accessibilityState={selected === undefined ? undefined : { selected }}
+          accessibilityLabel={accessibilityLabel ?? label}
+          hitSlop={6}>
           {body}
         </Press>
       ) : (
         body
       )}
     </View>
+  );
+}
+
+/** One of a set of choices: the picked one is punched into coloured tape, the rest into faded tape. */
+export function Choice({ paper, label, selected, onPress, tilt }: {
+  paper: Paper; label: string; selected: boolean; onPress: () => void; tilt?: string;
+}) {
+  return (
+    <LabelTape
+      color={selected ? paper.dayAccent : paper.dash}
+      ink={selected ? '#FFFFFF' : paper.ink}
+      light={!selected}
+      tilt={tilt}
+      height={34}
+      size={12}
+      label={label}
+      selected={selected}
+      onPress={onPress}
+    />
   );
 }
 

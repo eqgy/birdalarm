@@ -1,10 +1,18 @@
+/** Alarms: each one is a card taped into the journal, with a ticket for the next time it'll ring. */
 import Constants, { ExecutionEnvironment } from 'expo-constants';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import { coverageEnds } from '@shared/queue';
 import type { AlarmRule } from '@shared/types';
 
-import { Body, Label, Screen, Title, Toggle, useTheme, Press } from '@/components/ui';
+import { Choice, Dots, LabelTape, MaskingTape, TICKET_CREAM, TicketShape } from '@/components/journal/bits';
+import { Folder } from '@/components/journal/folders';
+import { Page } from '@/components/journal/page';
+import { FONT, ICONS, type Paper } from '@/components/journal/paper';
+import { MARGIN } from '@/components/journal/top-bar';
+import { useDayPaper } from '@/components/journal/use-day-paper';
+import { Press, Toggle } from '@/components/ui';
 import { useStore } from '@/state/store';
 
 const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -35,49 +43,44 @@ function daysLabel(days: number[]) {
   return [...days].sort().map((d) => DAY_NAMES[d]!.slice(0, 3)).join(', ');
 }
 
-function Stepper({ value, onStep, label }: { value: string; onStep: (d: number) => void; label: string }) {
-  const { C, SERIF, SANS, ds } = useTheme();
-  const glyph = [styles.stepGlyph, { color: C.dim, fontFamily: SANS }];
+function Stepper({ value, onStep, label, paper }: { value: string; onStep: (d: number) => void; label: string; paper: Paper }) {
+  const button = (d: number) => (
+    <Press onPress={() => onStep(d)} hitSlop={8} accessibilityLabel={`${label} ${d > 0 ? 'up' : 'down'}`} style={[styles.stepBtn, { borderColor: paper.dash }]}>
+      <Text style={[styles.stepGlyph, { color: paper.accent }]}>{d > 0 ? '+' : '−'}</Text>
+    </Press>
+  );
   return (
     <View style={styles.stepper}>
-      <Press onPress={() => onStep(1)} hitSlop={10} accessibilityLabel={`${label} up`} style={styles.stepBtn}>
-        <Text style={glyph}>+</Text>
-      </Press>
-      <Text style={[styles.digits, { color: C.text, fontFamily: SERIF, fontSize: ds(52), lineHeight: ds(52) + 8 }]}>{value}</Text>
-      <Press onPress={() => onStep(-1)} hitSlop={10} accessibilityLabel={`${label} down`} style={styles.stepBtn}>
-        <Text style={glyph}>−</Text>
-      </Press>
+      {button(1)}
+      <Text style={[styles.digits, { color: paper.ink }]}>{value}</Text>
+      {button(-1)}
     </View>
   );
 }
 
-function AlarmCard({ rule, index }: { rule: AlarmRule; index: number }) {
+function AlarmCard({ rule, index, paper }: { rule: AlarmRule; index: number; paper: Paper }) {
   const { updateRule, removeRule } = useStore();
-  const { C, SERIF, SANS, ds } = useTheme();
   const set = (patch: Partial<AlarmRule>) => updateRule(rule.id, patch);
   const toggleDay = (d: number) =>
     set({ days: rule.days.includes(d) ? rule.days.filter((x) => x !== d) : [...rule.days, d].sort() });
+  const faded = !rule.enabled && { opacity: 0.4 };
 
   return (
-    <View style={[styles.card, { borderColor: C.line, backgroundColor: C.fill }]}>
+    <View style={[styles.card, { backgroundColor: paper.card, boxShadow: `0 4px 14px ${paper.shadow}`, transform: [{ rotate: index % 2 ? '0.8deg' : '-0.8deg' }] }]}>
+      <Dots color={paper.dot} />
+      <MaskingTape color={paper.tape} tilt={index % 2 ? '3deg' : '-3deg'} style={styles.cardTape} />
       <View style={styles.cardHead}>
-        <Text style={{ color: rule.enabled ? C.text : C.dim, fontFamily: SANS, fontSize: 15 }}>
-          {daysLabel(rule.days)}
-        </Text>
-        <Toggle label={`${daysLabel(rule.days)} alarm ${index + 1} on`} value={rule.enabled} onChange={(enabled) => set({ enabled })} />
+        <Text style={[styles.cardDays, { color: rule.enabled ? paper.accent : paper.ink2 }]}>{daysLabel(rule.days).toLowerCase()}</Text>
+        <Toggle paper={paper} label={`${daysLabel(rule.days)} alarm ${index + 1} on`} value={rule.enabled} onChange={(enabled) => set({ enabled })} />
       </View>
 
-      <View style={[styles.time, !rule.enabled && { opacity: 0.4 }]}>
-        <Stepper label="Hour" value={String(rule.hour).padStart(2, '0')} onStep={(d) => set({ hour: (rule.hour + d + 24) % 24 })} />
-        <Text style={[styles.colon, { color: C.dim, fontFamily: SERIF, fontSize: ds(44) }]}>:</Text>
-        <Stepper
-          label="Minute"
-          value={String(rule.minute).padStart(2, '0')}
-          onStep={(d) => set({ minute: (rule.minute + d * 5 + 60) % 60 })}
-        />
+      <View style={[styles.time, faded]}>
+        <Stepper paper={paper} label="Hour" value={String(rule.hour).padStart(2, '0')} onStep={(d) => set({ hour: (rule.hour + d + 24) % 24 })} />
+        <Text style={[styles.colon, { color: paper.ink2 }]}>:</Text>
+        <Stepper paper={paper} label="Minute" value={String(rule.minute).padStart(2, '0')} onStep={(d) => set({ minute: (rule.minute + d * 5 + 60) % 60 })} />
       </View>
 
-      <View style={[styles.days, !rule.enabled && { opacity: 0.4 }]}>
+      <View style={[styles.days, faded]}>
         {DAYS.map((letter, d) => {
           const on = rule.days.includes(d);
           return (
@@ -86,82 +89,76 @@ function AlarmCard({ rule, index }: { rule: AlarmRule; index: number }) {
               onPress={() => toggleDay(d)}
               accessibilityLabel={DAY_NAMES[d]}
               accessibilityState={{ selected: on }}
-              style={[styles.day, { backgroundColor: on ? C.fillOn : 'transparent', borderColor: on ? C.fillOn : C.line }]}>
-              <Text style={{ fontFamily: SANS, fontSize: 14, color: on ? C.onFill : C.dim }}>{letter}</Text>
+              style={[styles.day, { backgroundColor: on ? paper.accent : 'transparent', borderColor: on ? paper.accent : paper.dash, borderStyle: on ? 'solid' : 'dashed' }]}>
+              <Text style={{ fontFamily: FONT.monoBold, fontSize: 13, color: on ? paper.onAccent : paper.ink2 }}>{letter}</Text>
             </Press>
           );
         })}
       </View>
 
-      <Press onPress={() => removeRule(rule.id)} hitSlop={8} accessibilityRole="button" style={styles.remove}>
-        <Text style={{ color: C.faint, fontFamily: SANS, fontSize: 13 }}>Delete</Text>
+      <Press onPress={() => removeRule(rule.id)} hitSlop={10} accessibilityRole="button" style={styles.remove}>
+        <Text style={[styles.mono, { color: paper.ink2 }]}>✕ DELETE</Text>
       </Press>
+    </View>
+  );
+}
+
+/** The next time you'll be woken, as a ticket. Its paper stays cream in the dark. */
+function NextTicket({ fireAt, paper, width }: { fireAt: number; paper: Paper; width: number }) {
+  const grey = '#655D52';
+  const [clock, half] = fmtTime(fireAt).split(/\s+/);
+  return (
+    <View style={styles.ticket} accessible accessibilityLabel={`Next alarm: ${whenDay(fireAt)} at ${fmtTime(fireAt)}`}>
+      <TicketShape width={width} height={92} stub={96} shadow={paper.shadowStrong} cream={paper.dark ? '#E2DDD3' : TICKET_CREAM} />
+      <View style={styles.ticketRow}>
+        <View style={styles.ticketMain}>
+          <Text style={[styles.mono, { color: grey }]}>NEXT ALARM</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={styles.ticketDay}>{whenDay(fireAt)}</Text>
+          <Text style={[styles.ticketNote, { color: paper.dayAccent }]}>which bird? wait and hear</Text>
+        </View>
+        <View style={styles.stub}>
+          <Svg width={17} height={17} viewBox="0 0 24 24">
+            <Path d={ICONS.alarm} fill="none" stroke={paper.dayAccent} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+          </Svg>
+          <Text style={styles.stubTime}>{clock}</Text>
+          {half ? <Text style={[styles.mono, { color: grey }]}>{half}</Text> : null}
+        </View>
+      </View>
     </View>
   );
 }
 
 export default function AlarmsScreen() {
   const { settings, queue, addRule, update, alarmSync, retryAlarmSync } = useStore();
-  const { C, SANS, display } = useTheme();
+  const paper = useDayPaper();
+  const { width } = useWindowDimensions();
   const next = queue.upcoming[0];
   const ends = coverageEnds(queue);
+  const note = [styles.note, { color: paper.ink2 }];
 
   return (
-    <Screen>
-      <Title>Alarms</Title>
+    <Page paper={paper} title="Alarms" current="alarms">
+      <View style={styles.body}>
+        {settings.rules.map((rule, i) => (
+          <AlarmCard key={rule.id} rule={rule} index={i} paper={paper} />
+        ))}
 
-      {settings.rules.map((rule, i) => (
-        <AlarmCard key={rule.id} rule={rule} index={i} />
-      ))}
-
-      <Press onPress={addRule} accessibilityRole="button" style={[styles.add, { borderColor: C.dim }]}>
-        <Text style={{ color: C.text, fontFamily: SANS, fontSize: 15 }}>+ Another alarm</Text>
-      </Press>
-
-      <View style={{ marginTop: 30, gap: 10 }}>
-        <Label>Snooze</Label>
-        <View style={styles.snoozeRow}>
-          {SNOOZE_OPTIONS.map((m) => {
-            const on = settings.snoozeMinutes === m;
-            return (
-              <Press
-                key={m}
-                onPress={() => update({ snoozeMinutes: m })}
-                accessibilityState={{ selected: on }}
-                style={[styles.snooze, { backgroundColor: on ? C.fillOn : C.fill }]}>
-                <Text style={{ fontFamily: SANS, fontSize: 14, color: on ? C.onFill : C.dim }}>{m ? `${m} min` : 'Off'}</Text>
-              </Press>
-            );
-          })}
+        <View style={styles.center}>
+          <LabelTape color={paper.tapeB} ink={paper.tapeBInk} light tilt="1deg" height={36} size={13} label="+ ANOTHER ALARM" accessibilityLabel="Add another alarm" onPress={addRule} />
         </View>
-        <Body style={{ fontSize: 14, lineHeight: 20 }}>
-          {settings.snoozeMinutes
-            ? `Snooze gives you ${settings.snoozeMinutes} more minutes, then the same bird sings again.`
-            : 'No snooze. Stop is the only button.'}
-        </Body>
-      </View>
 
-      <View style={{ marginTop: 28, gap: 8 }}>
-        <Label>Next alarm</Label>
         {next ? (
           <>
-            <Text style={[{ color: C.text }, display(26)]}>
-              {whenDay(next.fireAt)} at {fmtTime(next.fireAt)}
-            </Text>
-            <Body>You&apos;ll find out which bird it is when it goes off.</Body>
+            <NextTicket fireAt={next.fireAt} paper={paper} width={Math.min(width, 560) - 2 * MARGIN} />
             {ends !== undefined && (
-              <Body>
-                Your alarms are set through {fmtDate(ends)}. Opening the app now and then keeps them going.
-              </Body>
+              <Text style={note}>Your alarms are set through {fmtDate(ends)}. Opening the app now and then keeps them going.</Text>
             )}
           </>
         ) : (
-          <Body>Nothing set yet. Turn an alarm on and pick at least one day.</Body>
+          <Text style={[note, { marginTop: 26 }]}>Nothing set yet. Turn an alarm on and pick at least one day.</Text>
         )}
-      </View>
 
-      <View style={{ marginTop: 32, gap: 10 }}>
-        <Body style={{ fontSize: 13, lineHeight: 19, color: alarmSync.kind === 'ok' ? C.dim : C.faint }}>
+        <Text style={note}>
           {alarmSync.kind === 'unavailable' &&
             (Platform.OS === 'ios' && Constants.executionEnvironment !== ExecutionEnvironment.StoreClient
               ? "This copy of the app can't ring. It was built without its alarm code (modules/dawn-alarm/ios)."
@@ -171,31 +168,55 @@ export default function AlarmsScreen() {
           {alarmSync.kind === 'denied' &&
             'Alarms are turned off for Dawn Chorus. You can turn them on in Settings › Apps › Dawn Chorus.'}
           {alarmSync.kind === 'error' && `Something went wrong setting your alarms (${alarmSync.message}).`}
-        </Body>
+        </Text>
         {(alarmSync.kind === 'denied' || alarmSync.kind === 'error') && (
-          <Press onPress={retryAlarmSync} style={[styles.retry, { backgroundColor: C.fillOn }]}>
-            <Text style={{ fontFamily: SANS, fontSize: 14, color: C.onFill }}>Try again</Text>
-          </Press>
+          <View style={styles.center}>
+            <LabelTape color={paper.dayAccent} ink="#FFFFFF" height={34} size={13} label="TRY AGAIN" onPress={retryAlarmSync} />
+          </View>
         )}
       </View>
-    </Screen>
+
+      <Folder index={0} last label="snooze" bg={paper.kraft} paper={paper}>
+        <View style={styles.snoozeRow}>
+          {SNOOZE_OPTIONS.map((m, i) => (
+            <Choice key={m} paper={paper} tilt={i % 2 ? '1.5deg' : '-1.5deg'} label={m ? `${m} MIN` : 'OFF'} selected={settings.snoozeMinutes === m} onPress={() => update({ snoozeMinutes: m })} />
+          ))}
+        </View>
+        <Text style={[styles.snoozeNote, { color: paper.ink }]}>
+          {settings.snoozeMinutes
+            ? `Snooze gives you ${settings.snoozeMinutes} more minutes, then the same bird sings again.`
+            : 'No snooze. Stop is the only button.'}
+        </Text>
+      </Folder>
+    </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, padding: 16, marginBottom: 14 },
-  cardHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  time: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, marginVertical: 6 },
+  body: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: MARGIN, paddingBottom: 30 },
+  card: { paddingHorizontal: 18, paddingTop: 22, paddingBottom: 16, marginBottom: 28 },
+  cardTape: { top: -11, left: '50%', marginLeft: -40 },
+  cardHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  cardDays: { flex: 1, fontFamily: FONT.hand, fontSize: 28, lineHeight: 30 },
+  time: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 10, marginVertical: 10 },
   stepper: { alignItems: 'center' },
-  stepBtn: { width: 52, height: 34, alignItems: 'center', justifyContent: 'center' },
-  stepGlyph: { fontSize: 24, lineHeight: 28 },
-  digits: { fontVariant: ['tabular-nums'], minWidth: 80, textAlign: 'center' },
-  colon: { lineHeight: 58 },
-  days: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
-  day: { width: 36, height: 36, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
-  remove: { alignSelf: 'center', marginTop: 14, paddingVertical: 4 },
-  add: { borderWidth: 1, borderStyle: 'dashed', borderRadius: 18, paddingVertical: 16, alignItems: 'center' },
-  snoozeRow: { flexDirection: 'row', gap: 8 },
-  snooze: { paddingVertical: 9, paddingHorizontal: 16, borderRadius: 18 },
-  retry: { alignSelf: 'flex-start', paddingVertical: 10, paddingHorizontal: 18, borderRadius: 20 },
+  stepBtn: { width: 44, height: 30, borderRadius: 15, borderWidth: 1.5, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
+  stepGlyph: { fontFamily: FONT.sans, fontSize: 22, lineHeight: 25 },
+  digits: { fontFamily: FONT.serif, fontSize: 58, lineHeight: 70, minWidth: 90, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  colon: { fontFamily: FONT.serif, fontSize: 44, lineHeight: 56 },
+  days: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
+  day: { width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  remove: { alignSelf: 'flex-end', marginTop: 16 },
+  mono: { fontFamily: FONT.mono, fontSize: 10, lineHeight: 13, letterSpacing: 1.4 },
+  center: { alignItems: 'center', marginTop: 2 },
+  ticket: { marginTop: 32, height: 92, transform: [{ rotate: '-1.4deg' }] },
+  ticketRow: { flexDirection: 'row', height: 92 },
+  ticketMain: { flex: 1, minWidth: 0, justifyContent: 'center', paddingLeft: 22, paddingRight: 10 },
+  ticketDay: { marginTop: 2, color: '#1F1B16', fontFamily: FONT.serif, fontSize: 24, lineHeight: 29 },
+  ticketNote: { fontFamily: FONT.hand, fontSize: 18, lineHeight: 20 },
+  stub: { width: 96, alignItems: 'center', justifyContent: 'center' },
+  stubTime: { marginTop: 2, color: '#1F1B16', fontFamily: FONT.serif, fontSize: 24, lineHeight: 28 },
+  note: { marginTop: 18, fontFamily: FONT.sans, fontSize: 14, lineHeight: 20, textAlign: 'center' },
+  snoozeRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12, columnGap: 4 },
+  snoozeNote: { marginTop: 18, fontFamily: FONT.handLight, fontSize: 22, lineHeight: 25 },
 });

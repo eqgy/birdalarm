@@ -6,7 +6,7 @@
  *   A date stamp sits on its corner and the play button on the other.
  * - Three folders wait in a pile at the bottom: song, location and visual.
  *   Scroll to open them in turn, or tap a tab to jump. Passed tabs pile up under the bar.
- * - Light by day and a warm dark after sunset. Holds still with Reduce Motion.
+ * - Light or dark to match the phone. Holds still with Reduce Motion.
  */
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
@@ -21,16 +21,15 @@ import { NameCollage } from '@/components/journal/collage';
 import {
   FolderBody, FolderHeader, HEADER_H, LocationPage, PILE_STEP, PinnedFolder, pileTop, TUCK, SongPage, VisualPage, type Song,
 } from '@/components/journal/folders';
-import { BAR_ROW, ClippingArea, TopBar } from '@/components/journal/hero';
+import { ClippingArea } from '@/components/journal/hero';
 import { FONT, paperFor } from '@/components/journal/paper';
-import { useAfterDark } from '@/components/journal/use-after-dark';
-import { birdById, birdByName, birdOfDay, familyMates, localDateKey, lookalikePhoto, photoFor, recordingFor, type LibraryBird } from '@/data/birds';
+import { PaperTexture } from '@/components/journal/texture';
+import { BAR_ROW, FOLD, MARGIN, TopBar } from '@/components/journal/top-bar';
+import { useDark } from '@/components/journal/use-dark';
+import { birdById, birdByName, birdOfDay, familyMates, localDateKey, lookalikePhoto, photoFor, recordingFor, shortArtist, type LibraryBird } from '@/data/birds';
 import { useStore } from '@/state/store';
 
 const NATIVE = Platform.OS !== 'web';
-const MARGIN = 28;
-// Folders run past both sides of the screen, so there is no strip of page beside them.
-const FOLD = -16;
 
 function useReduceMotion() {
   const [reduce, setReduce] = useState(false);
@@ -124,11 +123,11 @@ export default function TodayScreen() {
 }
 
 function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: string; date: string; wokeAt?: number }) {
-  const { library, queue, settings, update, region } = useStore();
+  const { library, settings, update } = useStore();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const still = useReduceMotion();
-  const dark = useAfterDark(region);
+  const dark = useDark();
   const paper = paperFor(bird.id, dark);
   const song = useSong(bird);
   const [scrollY] = useState(() => new Animated.Value(0));
@@ -148,12 +147,11 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
   // Keep the pile clear of the home indicator.
   const lift = Math.max(0, insets.bottom - 14);
 
-  // The moment the page opened: the date stamp, and which alarm is next.
+  // The moment the page opened, for the date stamp.
   const [now] = useState(() => new Date());
   const stampDay = String(now.getDate());
   const stampMonth = SHORT_MONTHS[now.getMonth()]!.toUpperCase();
   const dateLong = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
-  const next = queue.upcoming.find((a) => a.fireAt > now.getTime());
   const regionWords = bird.regions.includes('north-america') ? 'most of the US' : 'western Europe';
   const firstMark = bird.marks?.[0];
   const caption = firstMark ? `${firstMark.charAt(0).toUpperCase()}${firstMark.slice(1)}.` : `The ${bird.commonName}.`;
@@ -248,6 +246,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
 
   return (
     <View style={{ flex: 1, backgroundColor: paper.paper }}>
+      <PaperTexture paper={paper} />
       <Animated.ScrollView
         ref={scroller}
         showsVerticalScrollIndicator={false}
@@ -268,7 +267,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
                 photo={photo?.source}
                 focus={photo?.credit}
                 caption={caption}
-                credit={photo ? `${photo.credit.artist}, ${photo.credit.license}` : undefined}
+                credit={photo ? `${shortArtist(photo.credit.artist)}, ${photo.credit.license}` : undefined}
                 alt={`Photo of the ${bird.commonName}`}
                 ring={`DAWN CHORUS · ${label.toUpperCase()} · `}
                 stampDay={stampDay}
@@ -333,7 +332,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
             scrollY={scrollY}
             onPress={() => jump(i)}
           />,
-          <FolderBody key={`b${i}`} index={i} bg={f.bg} paper={paper} fold={FOLD} pad={MARGIN - FOLD} last={i === count - 1} onHeight={(h) => setBodyH((prev) => (prev[i] === h ? prev : prev.map((v, j) => (j === i ? h : v))))} label={`${f.label} folder`}>
+          <FolderBody key={`b${i}`} bg={f.bg} paper={paper} fold={FOLD} pad={MARGIN - FOLD} last={i === count - 1} onHeight={(h) => setBodyH((prev) => (prev[i] === h ? prev : prev.map((v, j) => (j === i ? h : v))))} label={`${f.label} folder`}>
             {pages[i]}
           </FolderBody>,
         ])}
@@ -356,18 +355,11 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
         />
       ))}
 
-      <TopBar
-        paper={paper}
-        top={insets.top}
-        margin={MARGIN}
-        alarm={next ? fmtTime(next.fireAt) : undefined}
-        onAlarm={() => router.navigate('/alarms')}
-        onBirds={() => router.navigate('/library')}
-        onSettings={() => router.navigate('/settings')}
-      />
+      <TopBar paper={paper} current="today" />
       <View
         onLayout={(e) => setTitleH(e.nativeEvent.layout.height)}
         style={{ position: 'absolute', left: 0, right: 0, top: barH, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 8, backgroundColor: paper.paper }}>
+        <PaperTexture paper={paper} offset={barH} />
         <NameCollage name={bird.commonName} seed={bird.id} accent={paper.dayAccent} soft={paper.daySoft} width={width - 28} dark={dark} />
       </View>
     </View>
