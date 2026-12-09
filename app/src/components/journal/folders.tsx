@@ -14,6 +14,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode } from 'react';
 import { Animated, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { Press } from '@/components/ui';
@@ -203,6 +204,7 @@ function FolderFade({ bg, paper, fold, top, bodyTop, rest, scrollY }: {
 export function FolderBody({ last, bg, paper, fold, pad, label, onHeight, children }: {
   last: boolean; bg: string; paper: Paper; fold: number; pad: number; label: string; onHeight?: (h: number) => void; children: ReactNode;
 }) {
+  const insets = useSafeAreaInsets();
   return (
     <View
       accessibilityLabel={label}
@@ -212,7 +214,7 @@ export function FolderBody({ last, bg, paper, fold, pad, label, onHeight, childr
         paddingTop: 18,
         paddingHorizontal: pad,
         // The next folder's tab overlaps the end of this one, so there is no bare page between them.
-        paddingBottom: last ? 150 : TUCK + 28,
+        paddingBottom: last ? insets.bottom + 20 : TUCK + 28,
         // The last one runs to the bottom of the screen, however little is in it.
         flexGrow: last ? 1 : 0,
         backgroundColor: bg,

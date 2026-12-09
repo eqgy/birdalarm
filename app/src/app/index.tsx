@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { lastFired } from '@shared/queue';
 
+import { Signature } from '@/components/journal/aubade';
 import { LabelTape } from '@/components/journal/bits';
 import { SharePreview } from '@/components/journal/share-card';
 import { NameCollage } from '@/components/journal/collage';
@@ -270,7 +271,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
                 caption={caption}
                 credit={photo ? `${shortArtist(photo.credit.artist)}, ${photo.credit.license}` : undefined}
                 alt={`Photo of the ${bird.commonName}`}
-                ring={`DAWN CHORUS · ${label.toUpperCase()} · `}
+                ring={`AUBADE · ${label.toUpperCase()} · `}
                 stampDay={stampDay}
                 stampMonth={stampMonth}
                 dateLong={dateLong}
@@ -336,6 +337,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
           />,
           <FolderBody key={`b${i}`} bg={f.bg} paper={paper} fold={FOLD} pad={MARGIN - FOLD} last={i === count - 1} onHeight={(h) => setBodyH((prev) => (prev[i] === h ? prev : prev.map((v, j) => (j === i ? h : v))))} label={`${f.label} folder`}>
             {pages[i]}
+            {i === count - 1 && <Signature paper={paper} />}
           </FolderBody>,
         ])}
       </Animated.ScrollView>
@@ -385,7 +387,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
             photo: photo?.source,
             focus: photo?.credit,
             credit: photo ? `${shortArtist(photo.credit.artist)}, ${photo.credit.license}` : undefined,
-            ring: `DAWN CHORUS · ${label.toUpperCase()} · `,
+            ring: `AUBADE · ${label.toUpperCase()} · `,
             stampDay,
             stampMonth,
             dateLong,

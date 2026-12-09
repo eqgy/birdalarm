@@ -1,4 +1,4 @@
-# How to upload Dawn Chorus to TestFlight
+# How to upload Aubade to TestFlight
 
 Thanks for doing this! This folder is a complete iPhone app: a free, open-source alarm clock that wakes you with a different real bird each morning. These steps build it in Expo's cloud (no Xcode needed, and it works from a Mac or a Windows PC), upload it to your Apple Developer account, and put it on TestFlight so your kid can install it. Nothing goes on the public App Store.
 
@@ -81,16 +81,17 @@ eas submit --platform ios --latest
 
 - Sign in to Apple again if it asks.
 - If it asks to create the app in App Store Connect, say **yes**.
-- If the name **Dawn Chorus** is already taken on the App Store, change `"name": "Dawn Chorus"` in `app.json` to something like `"Dawn Chorus Alarm"`, then run steps 3 and 4 again.
+- If the name **Aubade** is already taken on the App Store, change `"name": "Aubade"` in `app.json` to something like `"Aubade Alarm"`, then run steps 3 and 4 again.
+- The app used to be called Dawn Chorus. If you already created it in App Store Connect under that name, rename it there under **App Information**. The bundle ID (`io.github.dawnchorus.app`) stays the same.
 
 Apple then processes the build, usually in 10 to 30 minutes. You'll get an email when it's ready.
 
 ## 5. Give your kid access in TestFlight
 
 1. Go to https://appstoreconnect.apple.com, then **Users and Access**, then **+**. Add your kid's Apple ID email with the **Developer** role (any role works for testing), and send the invite. They accept it from the email.
-2. Go to **Apps**, then **Dawn Chorus**, then **TestFlight**.
+2. Go to **Apps**, then **Aubade**, then **TestFlight**.
 3. Under **Internal Testing**, click **+** to make a group (name it anything), add your kid, and add the build to the group. If Apple asks about encryption, choose "None of the algorithms mentioned above" (the app already declares this).
-4. They install the **TestFlight** app on their iPhone and tap **Install** next to Dawn Chorus.
+4. They install the **TestFlight** app on their iPhone and tap **Install** next to Aubade.
 
 Their iPhone needs **iOS 26 or newer**. The alarms use Apple's AlarmKit, which only exists from iOS 26.
 
@@ -104,7 +105,7 @@ Their iPhone needs **iOS 26 or newer**. The alarms use Apple's AlarmKit, which o
 - After snoozing at least once, tap **Share** on **Today**. The message should already say how many times you snoozed.
 - On **Alarms**, switch **stop snoozes too** off and set another alarm: now Stop turns it off, and there's a Snooze button.
 - On **Today**, the play button plays the bird's song.
-- **Lock Screen widget:** long-press the Lock Screen, tap **Customize**, then **Lock Screen**, tap the widget area under the clock and pick **Dawn Chorus**. It shows today's bird and the next alarm. (There's a small Home Screen version too.)
+- **Lock Screen widget:** long-press the Lock Screen, tap **Customize**, then **Lock Screen**, tap the widget area under the clock and pick **Aubade**. It shows today's bird and the next alarm. (There's a small Home Screen version too.)
 
 ## What you don't need for TestFlight
 

@@ -2,7 +2,9 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Signature } from '@/components/journal/aubade';
 import { RubberStamp, TICKET_CREAM } from '@/components/journal/bits';
 import { Page } from '@/components/journal/page';
 import { FONT, hashStr } from '@/components/journal/paper';
@@ -19,13 +21,14 @@ export default function LibraryScreen() {
   const { library, settings, region, toggleBlocked } = useStore();
   const paper = useDayPaper();
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   // Three across, so about a dozen birds fit on one screen.
   const tile = Math.floor((Math.min(width, 560) - 2 * SIDE - 2 * GAP) / 3);
   const where = settings.worldwide || !region ? 'from around the world' : `from ${REGION_NAMES[region]}`;
 
   return (
     <Page paper={paper} title="Birds" current="birds">
-      <View style={styles.body}>
+      <View style={[styles.body, { paddingBottom: insets.bottom + 20 }]}>
         <Text style={[styles.hand, { color: paper.accent }]}>
           {library.length} birds {where}
         </Text>
@@ -89,13 +92,14 @@ export default function LibraryScreen() {
             );
           })}
         </View>
+        <Signature paper={paper} />
       </View>
     </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: SIDE, paddingBottom: 60 },
+  body: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: SIDE },
   hand: { fontFamily: FONT.hand, fontSize: 26, lineHeight: 28, textAlign: 'center' },
   note: { marginTop: 4, marginHorizontal: 12, fontFamily: FONT.sans, fontSize: 14, lineHeight: 20, textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: GAP, rowGap: 18, marginTop: 24 },

@@ -16,7 +16,7 @@ const images = Object.fromEntries(
 module.exports = {
   type: 'widget',
   name: 'AlarmWidget',
-  displayName: 'Dawn Chorus',
+  displayName: 'Aubade',
   bundleIdentifier: '.alarmwidget',
   // AlarmKit (and its Live Activity types) only exist from iOS 26.
   deploymentTarget: '26.0',

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Dawn Chorus",
+    "name": "Aubade",
     "slug": "dawn-chorus",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -11,7 +11,7 @@
       "bundleIdentifier": "io.github.dawnchorus.app",
       "supportsTablet": false,
       "infoPlist": {
-        "NSAlarmKitUsageDescription": "Dawn Chorus uses alarms to wake you with a different bird each morning.",
+        "NSAlarmKitUsageDescription": "Aubade uses alarms to wake you with a different bird each morning.",
         "ITSAppUsesNonExemptEncryption": false,
         "NSSupportsLiveActivities": true
       },

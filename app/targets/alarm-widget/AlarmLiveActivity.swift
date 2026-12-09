@@ -1,4 +1,4 @@
-// Dawn Chorus Live Activity: what you see on the Lock Screen and in the Dynamic Island
+// Aubade Live Activity: what you see on the Lock Screen and in the Dynamic Island
 // while an alarm is ringing or snoozed.
 //
 // - Ringing: "Good morning", and a hint to open the app to see who's singing. (iOS also shows
@@ -141,7 +141,7 @@ private struct Headline: View {
         Text("GOOD MORNING")
           .font(.system(size: 11, weight: .semibold)).tracking(1.4)
           .foregroundStyle(ember)
-        Text(birdName.isEmpty ? "Open Dawn Chorus to see who's singing" : "This is the \(birdName)")
+        Text(birdName.isEmpty ? "Open Aubade to see who's singing" : "This is the \(birdName)")
           .font(.system(size: 14, design: .serif)).italic()
           .foregroundStyle(cream.opacity(0.85))
       }

@@ -24,6 +24,8 @@ export function RegionCheck() {
       <View style={[styles.card, { backgroundColor: paper.card }]}>
         <Dots color={paper.dot} />
         <MaskingTape color={paper.tape} tilt="-3deg" style={styles.tape} />
+        <Text style={[styles.welcome, { color: paper.accent }]}>welcome to aubade</Text>
+        <Text style={[styles.say, { color: paper.ink2 }]}>say “oh-BAHD”: a song that greets the dawn</Text>
         <Text style={[styles.title, { color: paper.ink }]}>
           {detectedRegion ? `Are you in ${REGION_NAMES[detectedRegion]}?` : 'Where are you?'}
         </Text>
@@ -58,6 +60,8 @@ const styles = StyleSheet.create({
   back: { backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 28 },
   card: { paddingHorizontal: 24, paddingTop: 32, paddingBottom: 22, transform: [{ rotate: '-0.8deg' }] },
   tape: { top: -11, left: '50%', marginLeft: -40 },
+  welcome: { fontFamily: FONT.hand, fontSize: 30, lineHeight: 33, textAlign: 'center' },
+  say: { marginTop: 2, marginBottom: 18, fontFamily: FONT.sans, fontSize: 13, lineHeight: 19, textAlign: 'center' },
   title: { fontFamily: FONT.serif, fontSize: 28, lineHeight: 34, textAlign: 'center' },
   body: { marginTop: 12, fontFamily: FONT.sans, fontSize: 16, lineHeight: 24, textAlign: 'center' },
   buttons: { alignItems: 'center', gap: 16, marginTop: 24 },

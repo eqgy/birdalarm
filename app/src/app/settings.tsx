@@ -2,6 +2,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { Credits } from '@/components/credits';
+import { Pronunciation, Signature } from '@/components/journal/aubade';
 import { Choice, Hand } from '@/components/journal/bits';
 import { NameCollage } from '@/components/journal/collage';
 import { Folder } from '@/components/journal/folders';
@@ -40,7 +41,7 @@ export default function SettingsScreen() {
         <Text style={note}>{READING.find((o) => o.id === settings.reading)?.note}</Text>
         <Text style={note}>
           Text also grows with your iPhone&apos;s text size: Settings › Accessibility › Display &amp; Text Size. To zoom in
-          on a bird, tap the magnifying glass on its photo.
+          on a bird, tap its photo.
         </Text>
       </Folder>
 
@@ -84,6 +85,8 @@ export default function SettingsScreen() {
         <Text style={[styles.promise, { color: paper.accent }]}>
           no account, no tracking, no network. everything stays on this phone.
         </Text>
+        <Pronunciation paper={paper} />
+        <Signature paper={paper} />
       </Folder>
     </Page>
   );

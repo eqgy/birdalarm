@@ -6,6 +6,7 @@ import Svg, { Path } from 'react-native-svg';
 import { coverageEnds } from '@shared/queue';
 import type { AlarmRule } from '@shared/types';
 
+import { Signature } from '@/components/journal/aubade';
 import { Choice, Dots, Hand, LabelTape, MaskingTape, TICKET_CREAM, TicketShape } from '@/components/journal/bits';
 import { Folder } from '@/components/journal/folders';
 import { Page } from '@/components/journal/page';
@@ -113,7 +114,7 @@ function NextTicket({ fireAt, paper, width }: { fireAt: number; paper: Paper; wi
       <TicketShape width={width} height={92} stub={96} shadow={paper.shadowStrong} cream={paper.dark ? '#E2DDD3' : TICKET_CREAM} />
       <View style={styles.ticketRow}>
         <View style={styles.ticketMain}>
-          <Text maxFontSizeMultiplier={1.15} style={[styles.mono, { color: grey }]}>NEXT ALARM</Text>
+          <Text maxFontSizeMultiplier={1.15} style={[styles.mono, { color: grey }]}>NEXT AUBADE</Text>
           <Text maxFontSizeMultiplier={1.15} numberOfLines={1} adjustsFontSizeToFit style={styles.ticketDay}>{whenDay(fireAt)}</Text>
           <Text maxFontSizeMultiplier={1.15} style={[styles.ticketNote, { color: paper.dayAccent }]}>which bird? wait and hear</Text>
         </View>
@@ -167,7 +168,7 @@ export default function AlarmsScreen() {
           {alarmSync.kind === 'syncing' && 'Setting your alarms…'}
           {alarmSync.kind === 'ok' && 'All set on this phone.'}
           {alarmSync.kind === 'denied' &&
-            'Alarms are turned off for Dawn Chorus. You can turn them on in Settings › Apps › Dawn Chorus.'}
+            'Alarms are turned off for Aubade. You can turn them on in Settings › Apps › Aubade.'}
           {alarmSync.kind === 'error' && `Something went wrong setting your alarms (${alarmSync.message}).`}
         </Text>
         {(alarmSync.kind === 'denied' || alarmSync.kind === 'error') && (
@@ -201,6 +202,7 @@ export default function AlarmsScreen() {
             <Toggle paper={paper} label="Stop snoozes too" value={settings.stopSnoozes} onChange={(stopSnoozes) => update({ stopSnoozes })} />
           </View>
         )}
+        <Signature paper={paper} />
       </Folder>
     </Page>
   );

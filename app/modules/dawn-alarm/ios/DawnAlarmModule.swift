@@ -1,4 +1,4 @@
-// Dawn Chorus alarm module: a thin wrapper over AlarmKit (iOS 26+).
+// Aubade alarm module: a thin wrapper over AlarmKit (iOS 26+).
 //
 // The app's shared TypeScript queue decides which alarms should exist. Each time it changes,
 // JS calls replaceAll() with the full list, and this module cancels every alarm the app has
@@ -44,7 +44,7 @@ struct AlarmRequest: Record {
 
 final class AlarmKitDeniedException: Exception {
   override var reason: String {
-    "Alarms aren't allowed. Turn them on in Settings > Apps > Dawn Chorus."
+    "Alarms aren't allowed. Turn them on in Settings > Apps > Aubade."
   }
 }
 

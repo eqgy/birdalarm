@@ -65,7 +65,7 @@ export function Credits({ paper }: { paper: Paper }) {
         ]}
       />
       <Text style={{ marginTop: 16, color: paper.ink2, fontFamily: FONT.sans, fontSize: 13, lineHeight: 19 }}>
-        The songs are trimmed and evened out in volume for the alarm. The bird write-ups were written for Dawn Chorus.
+        The songs are trimmed and evened out in volume for the alarm. The bird write-ups were written for Aubade.
         The app is free and open source.
       </Text>
     </View>

@@ -1,6 +1,11 @@
-# Dawn Chorus
+# Aubade
 
 A free alarm clock that wakes you to birdsong instead of a beep. Everyone in a region wakes to the same bird each day, so it's something to share, and you learn a little about each bird along the way.
+
+## The app
+
+**Aubade**:
+The app's name, said "oh-BAHD": a song or poem that greets the dawn. It used to be called Dawn Chorus, and code identifiers (bundle id, storage key, folders) still are.
 
 ## Birds
 

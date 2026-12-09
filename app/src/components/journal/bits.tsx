@@ -187,7 +187,7 @@ function RingText({ text, cx, cy, r, size, color, family, spacing = 0 }: {
   );
 }
 
-/** The round "Dawn Chorus" date stamp that sits on the clipping's corner. */
+/** The round "Aubade" date stamp that sits on the clipping's corner. */
 /** A scalloped circle, like the toothed edge of a stamp. */
 function scallops(c: number, r: number, n: number) {
   const at = (k: number) => `${(c + r * Math.cos((k / n) * 2 * Math.PI)).toFixed(2)} ${(c + r * Math.sin((k / n) * 2 * Math.PI)).toFixed(2)}`;

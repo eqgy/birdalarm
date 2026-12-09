@@ -1,6 +1,7 @@
 /**
  * The bird's photo as a newspaper clipping that someone balled up and smoothed out again.
- * Once a day per bird it starts as a ball and opens up; tapping it does it again.
+ * Once a day per bird it starts as a ball and opens up; holding it does that again.
+ * Tapping it opens the photo full screen.
  * Each day gets its own scissor cuts and its own creases.
  *
  * React Native has no clip-path, so the outline is made the other way round: the clipping is
@@ -168,7 +169,7 @@ export const toPath = (pts: Pt[], dx = 0, dy = 0) =>
   'M' + pts.map(([x, y]) => `${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}`).join(' L') + ' Z';
 
 export function Clipping({
-  date, birdId, width: W, photo, focus, caption, credit, paper, still, alt,
+  date, birdId, width: W, photo, focus, caption, credit, paper, still, alt, onPress,
 }: {
   date: string;
   birdId: string;
@@ -180,6 +181,7 @@ export function Clipping({
   paper: Paper;
   still: boolean;
   alt: string;
+  onPress: () => void;
 }) {
   const key = `${date}/${birdId}`;
   const [t, setT] = useState(() => (opened.has(key) ? END : 0));
@@ -238,10 +240,11 @@ export function Clipping({
         transform: [{ translateY: mix(wm, 'ty') }, { rotate: `${mix(wm, 'rot').toFixed(2)}deg` }, { scale: mix(wm, 'scale') }],
       }}>
       <Pressable
-        onPress={replay}
+        onPress={onPress}
+        onLongPress={replay}
         accessibilityRole="imagebutton"
         accessibilityLabel={`${alt}. ${caption}`}
-        accessibilityHint="Crumples the clipping up and smooths it out again"
+        accessibilityHint="Opens the photo full screen"
         style={StyleSheet.absoluteFill}>
         <View style={[StyleSheet.absoluteFill, styles.sheet]}>
           <View style={styles.photo}>

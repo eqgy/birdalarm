@@ -1,4 +1,4 @@
-// Dawn Chorus bird widget for the Lock Screen (and a small Home Screen size).
+// Aubade bird widget for the Lock Screen (and a small Home Screen size).
 //
 // Today's bird only appears once that morning's alarm has gone off ("Woke you up"). On a day
 // with no alarm it appears once you've opened the app that day. From sunset it switches to a
@@ -29,7 +29,7 @@ struct WidgetData: Decodable {
       let c = try decoder.container(keyedBy: CodingKeys.self)
       day = try c.decode(String.self, forKey: .day)
       id = try c.decodeIfPresent(String.self, forKey: .id) ?? ""
-      name = try c.decodeIfPresent(String.self, forKey: .name) ?? "Dawn Chorus"
+      name = try c.decodeIfPresent(String.self, forKey: .name) ?? "Aubade"
       clue = try c.decodeIfPresent(String.self, forKey: .clue) ?? ""
       sunset = try c.decodeIfPresent(Double.self, forKey: .sunset) ?? 0
       alarm = try c.decodeIfPresent(Double.self, forKey: .alarm) ?? 0
@@ -155,7 +155,7 @@ struct BirdWidget: Widget {
     StaticConfiguration(kind: "BirdWidget", provider: BirdProvider()) { entry in
       BirdWidgetView(entry: entry)
     }
-    .configurationDisplayName("Dawn Chorus")
+    .configurationDisplayName("Aubade")
     .description("The bird that woke you, and a clue to tomorrow's after sunset.")
     .supportedFamilies([.accessoryRectangular, .accessoryCircular, .accessoryInline, .systemSmall])
   }
@@ -197,7 +197,7 @@ struct BirdWidgetView: View {
     case .mystery(let day, let tomorrow):
       Label("\(tomorrow ? "Tomorrow" : "Today"): \(day.clue)", systemImage: "moon.stars.fill")
     case nil:
-      Label("Dawn Chorus", systemImage: "bird.fill")
+      Label("Aubade", systemImage: "bird.fill")
     }
   }
 
@@ -239,7 +239,7 @@ struct BirdWidgetView: View {
           .minimumScaleFactor(0.8)
       case nil:
         tile(nil)
-        Text("Open Dawn Chorus").font(.system(size: 13))
+        Text("Open Aubade").font(.system(size: 13))
       }
       Spacer(minLength: 0)
     }
@@ -290,7 +290,7 @@ struct BirdWidgetView: View {
           .lineLimit(3)
           .minimumScaleFactor(0.8)
       case nil:
-        Text("Dawn Chorus").font(.system(size: 19, design: .serif)).foregroundStyle(cream)
+        Text("Aubade").font(.system(size: 19, design: .serif)).foregroundStyle(cream)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)

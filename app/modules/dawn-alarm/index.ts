@@ -1,5 +1,5 @@
 /**
- * JS side of the Dawn Chorus alarm module. On an iPhone build it talks to AlarmKit; in Expo Go,
+ * JS side of the Aubade alarm module. On an iPhone build it talks to AlarmKit; in Expo Go,
  * on the web and on Android (not written yet) the native module is missing and `DawnAlarm` is null,
  * so callers must check `alarmsAvailable` first.
  */
