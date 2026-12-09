@@ -1,7 +1,7 @@
 /**
  * The picture the Share button sends: the bird's clipping with its date stamp, and its name in
  * cut-out letters underneath. It's saved as a PNG with nothing behind it, so it can be pasted
- * onto anything. You see it first, then send it.
+ * onto anything. It goes with a line about your morning; you see both, then send them.
  */
 import { Image } from 'expo-image';
 import { useMemo, useRef, useState, type Ref } from 'react';
@@ -9,6 +9,7 @@ import { Modal, Platform, Share, StyleSheet, Text, View, useWindowDimensions, ty
 import Svg, { Path } from 'react-native-svg';
 import { captureRef } from 'react-native-view-shot';
 
+import { Press } from '@/components/ui';
 import { type Focus, focusOf } from '@/data/birds';
 
 import { DateStamp, LabelTape, TICKET_CREAM } from './bits';
@@ -83,21 +84,30 @@ function Card({ ref, bird, paper }: { ref: Ref<ViewInstance>; bird: ShareBird; p
   );
 }
 
-/** Shows the picture over the page, with a button to send it. */
+/** The words sent with the picture. */
+function morningMessage(snoozes: number) {
+  const snoozed = snoozes === 0 ? "I didn't even hit snooze." : snoozes === 1 ? 'I snoozed once.' : `I snoozed ${snoozes} times.`;
+  return `This little birdie woke me up! ${snoozed}`;
+}
+
+/** Shows the picture and message over the page, with a button to send them. */
 export function SharePreview({ bird, paper, onClose }: { bird: ShareBird; paper: Paper; onClose: () => void }) {
   const card = useRef<ViewInstance>(null);
   const [failed, setFailed] = useState(false);
+  // iPhone handles the snooze button itself and doesn't tell the app, so you say how many.
+  const [snoozes, setSnoozes] = useState(0);
+  const message = morningMessage(snoozes);
   const { width, height } = useWindowDimensions();
   const [cardH, setCardH] = useState(480);
   // Shrinks to fit small phones. The saved picture is full size either way.
-  const fit = Math.min(1, (width - 16) / CARD_W, (height - 230) / cardH);
+  const fit = Math.min(1, (width - 16) / CARD_W, (height - 320) / cardH);
 
   const send = async () => {
     setFailed(false);
     try {
       const uri = await captureRef(card, { format: 'png', quality: 1, result: Platform.OS === 'web' ? 'data-uri' : 'tmpfile' });
       // The iPhone share sheet offers Copy and Save Image along with Messages and the rest.
-      await Share.share({ url: uri });
+      await Share.share({ message, url: uri });
     } catch {
       setFailed(true);
     }
@@ -112,23 +122,38 @@ export function SharePreview({ bird, paper, onClose }: { bird: ShareBird; paper:
             <Card ref={card} bird={bird} paper={paper} />
           </View>
         </View>
+        <Text style={styles.message}>{message}</Text>
+        <View style={styles.counter}>
+          <Press onPress={() => setSnoozes((n) => Math.max(0, n - 1))} accessibilityLabel="One fewer snooze" hitSlop={8} style={styles.step}>
+            <Text style={styles.stepGlyph}>−</Text>
+          </Press>
+          <Text style={styles.count}>
+            {snoozes} {snoozes === 1 ? 'SNOOZE' : 'SNOOZES'}
+          </Text>
+          <Press onPress={() => setSnoozes((n) => Math.min(20, n + 1))} accessibilityLabel="One more snooze" hitSlop={8} style={styles.step}>
+            <Text style={styles.stepGlyph}>+</Text>
+          </Press>
+        </View>
         <View style={styles.buttons}>
-          <LabelTape color={paper.dayAccent} ink="#FFFFFF" tilt="-1.5deg" height={44} size={15} label="SEND PICTURE" onPress={send} />
+          <LabelTape color={paper.dayAccent} ink="#FFFFFF" tilt="-1.5deg" height={44} size={15} label="SEND" onPress={send} />
           <LabelTape color="#E9DCC6" ink="#1F1B16" light tilt="1.5deg" height={40} size={14} label="CLOSE" onPress={onClose} />
         </View>
-        <Text style={styles.note}>
-          {failed ? "couldn't make the picture here. try it on your iPhone." : 'the background is see-through, so it can go on anything'}
-        </Text>
+        {failed && <Text style={styles.note}>couldn&apos;t make the picture here. try it on your iPhone.</Text>}
       </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  back: { flex: 1, backgroundColor: 'rgba(24,20,16,0.96)', alignItems: 'center', justifyContent: 'center' },
+  back: { flex: 1, backgroundColor: '#1E1A16', alignItems: 'center', justifyContent: 'center' },
   photo: { position: 'absolute', left: EDGE, top: EDGE, width: PHOTO, height: PHOTO, overflow: 'hidden', backgroundColor: '#D9D1C0' },
   credit: { position: 'absolute', left: EDGE + 2, right: EDGE + 2, bottom: 6, textAlign: 'right', fontFamily: FONT.newsItalic, fontSize: 9, lineHeight: 12, color: '#4A433A' },
   stamp: { position: 'absolute', right: 0, top: 0, transform: [{ rotate: '8deg' }] },
-  buttons: { flexDirection: 'row', alignItems: 'center', gap: 18, marginTop: 18 },
+  message: { marginTop: 10, paddingHorizontal: 30, textAlign: 'center', color: '#FBF6EA', fontFamily: FONT.hand, fontSize: 25, lineHeight: 28 },
+  counter: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 12 },
+  step: { width: 44, height: 32, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(233,220,198,0.6)', alignItems: 'center', justifyContent: 'center' },
+  stepGlyph: { color: '#E9DCC6', fontFamily: FONT.sans, fontSize: 22, lineHeight: 25 },
+  count: { minWidth: 104, textAlign: 'center', color: '#E9DCC6', fontFamily: FONT.mono, fontSize: 12, letterSpacing: 1.4 },
+  buttons: { flexDirection: 'row', alignItems: 'center', gap: 18, marginTop: 20 },
   note: { marginTop: 18, paddingHorizontal: 30, textAlign: 'center', color: '#E9DCC6', fontFamily: FONT.hand, fontSize: 21, lineHeight: 23 },
 });
