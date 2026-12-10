@@ -3,3 +3,4 @@ __pycache__/
 .expo/
 *.log
 pipeline/.cache/
+.DS_Store
