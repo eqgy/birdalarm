@@ -49,6 +49,7 @@ Rewrite the alarm part in Kotlin. Needs a Google Play developer account ($25, pa
 
 ## Later, no date
 
+- Family tree: a diagram (a phylogenetic tree) showing how closely related the birds are, so you can see, say, that two of your morning birds are close cousins.
 - App Store decision, after family use.
 - More birds, 40 to 60 at a time. Europe stays at its 14 birds.
 - Paid packs: birds from other regions or curated themes, one-time purchases only. Only after a public release.
