@@ -790,5 +790,125 @@
     "file": "Male_Painted_Bunting_Singing.jpg",
     "focusX": 0.51,
     "focusY": 0.35
+  },
+  "american-redstart": {
+    "artist": "Rhododendrites",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:American_redstart_in_JBWR_(24754).jpg",
+    "file": "American_redstart_in_JBWR_(24754).jpg",
+    "focusX": 0.56,
+    "focusY": 0.37
+  },
+  "pine-warbler": {
+    "artist": "Rhododendrites",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pine_warbler_(90070).jpg",
+    "file": "Pine_warbler_(90070).jpg",
+    "focusX": 0.57,
+    "focusY": 0.4
+  },
+  "northern-parula": {
+    "artist": "ShenandoahNPS",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:2014-05-21_Northern_Parula,_Shenandoah_NP,_Virginia_001200_07.jpg",
+    "file": "2014-05-21_Northern_Parula,_Shenandoah_NP,_Virginia_001200_07.jpg",
+    "focusX": 0.37,
+    "focusY": 0.42
+  },
+  "brown-headed-cowbird": {
+    "artist": "Rhododendrites",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Brown-headed_cowbird_male_(71126).jpg",
+    "file": "Brown-headed_cowbird_male_(71126).jpg",
+    "focusX": 0.52,
+    "focusY": 0.33
+  },
+  "orchard-oriole": {
+    "artist": "Dan Pancamo",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Orchard_Oriole_by_Dan_Pancamo_1.jpg",
+    "file": "Orchard_Oriole_by_Dan_Pancamo_1.jpg",
+    "focusX": 0.4,
+    "focusY": 0.28
+  },
+  "bullocks-oriole": {
+    "artist": "Kevin Cole from Pacific Coast, USA (en:User:Kevinlcole)",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bullock%27s_Oriole.jpg",
+    "file": "Bullock's_Oriole.jpg",
+    "focusX": 0.38,
+    "focusY": 0.35
+  },
+  "lazuli-bunting": {
+    "artist": "Bettina Arrigoni",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lazuli_Bunting_(male)_Bob_Rodrigues%27s_Yard_Portal_AZ_2018-05-10_08-10-58_(29961352838).jpg",
+    "file": "Lazuli Bunting (male) Bob Rodrigues's Yard Portal AZ 2018-05-10 08-10-58 (29961352838).jpg",
+    "focusX": 0.43,
+    "focusY": 0.37
+  },
+  "summer-tanager": {
+    "artist": "Charles J. Sharp",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Summer_tanager_(Piranga_rubra)_male_Copan_3.jpg",
+    "file": "Summer_tanager_(Piranga_rubra)_male_Copan_3.jpg",
+    "focusX": 0.58,
+    "focusY": 0.32
+  },
+  "common-raven": {
+    "artist": "Frank Schulenburg",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Corvus_corax_clarionensis,_Point_Reyes_National_Seashore.jpg",
+    "file": "Corvus_corax_clarionensis,_Point_Reyes_National_Seashore.jpg",
+    "focusX": 0.55,
+    "focusY": 0.33
+  },
+  "eastern-screech-owl": {
+    "artist": "Wolfgang Wander",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Eastern_Screech_Owl.jpg",
+    "file": "Eastern_Screech_Owl.jpg",
+    "focusX": 0.41,
+    "focusY": 0.3
+  },
+  "marsh-wren": {
+    "artist": "USFWS Mountain Prairie",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Marshwrenusfws.jpg",
+    "file": "Marshwrenusfws.jpg",
+    "focusX": 0.52,
+    "focusY": 0.38
+  },
+  "savannah-sparrow": {
+    "artist": "Cephas",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Passerculus_sandwichensis_crop.jpg",
+    "file": "Passerculus_sandwichensis_crop.jpg",
+    "focusX": 0.47,
+    "focusY": 0.35
+  },
+  "yellow-bellied-sapsucker": {
+    "artist": "Rhododendrites",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Yellow-bellied_sapsucker_in_CP_(40484).jpg",
+    "file": "Yellow-bellied_sapsucker_in_CP_(40484).jpg",
+    "focusX": 0.34,
+    "focusY": 0.45
+  },
+  "wood-duck": {
+    "artist": "Chuck Homler d/b/a FocusOnwWildlife",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Wood_Duck_Wissahickon_Creek.png",
+    "file": "Wood_Duck_Wissahickon_Creek.png",
+    "focusX": 0.36,
+    "focusY": 0.46
+  },
+  "prothonotary-warbler": {
+    "artist": "Mdf, edited by Fir0002",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Protonotaria-citrea-002_edit.jpg",
+    "file": "Protonotaria-citrea-002_edit.jpg",
+    "focusX": 0.65,
+    "focusY": 0.34
   }
 }

@@ -1485,5 +1485,230 @@
     "license": "CC BY",
     "xcNumber": "",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Passerina_ciris_1435567.ogg"
+  },
+  {
+    "id": "american-redstart",
+    "commonName": "American Redstart",
+    "scientificName": "Setophaga ruticilla",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It fans its bright tail and wings to startle insects out of hiding, then snatches them in midair.",
+    "alarmFile": "american-redstart.caf",
+    "playbackFile": "american-redstart.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC101592",
+    "sourceUrl": "https://xeno-canto.org/101592"
+  },
+  {
+    "id": "pine-warbler",
+    "commonName": "Pine Warbler",
+    "scientificName": "Setophaga pinus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Unlike most warblers it will eat seeds, so you might find one at your feeder in winter.",
+    "alarmFile": "pine-warbler.caf",
+    "playbackFile": "pine-warbler.m4a",
+    "recordist": "G. McGrane",
+    "license": "CC0",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pine_Warbler.ogg"
+  },
+  {
+    "id": "northern-parula",
+    "commonName": "Northern Parula",
+    "scientificName": "Setophaga americana",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It likes to tuck its nest inside hanging clumps of Spanish moss or beard lichen.",
+    "alarmFile": "northern-parula.caf",
+    "playbackFile": "northern-parula.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC101589",
+    "sourceUrl": "https://xeno-canto.org/101589"
+  },
+  {
+    "id": "brown-headed-cowbird",
+    "commonName": "Brown-headed Cowbird",
+    "scientificName": "Molothrus ater",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It never builds a nest. Females lay their eggs in other birds' nests and leave them to be raised.",
+    "alarmFile": "brown-headed-cowbird.caf",
+    "playbackFile": "brown-headed-cowbird.m4a",
+    "recordist": "G. McGrane",
+    "license": "CC0",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Brown-headed_Cowbird.ogg"
+  },
+  {
+    "id": "orchard-oriole",
+    "commonName": "Orchard Oriole",
+    "scientificName": "Icterus spurius",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It's the smallest oriole in North America, and it often heads south again as early as July.",
+    "alarmFile": "orchard-oriole.caf",
+    "playbackFile": "orchard-oriole.m4a",
+    "recordist": "G. McGrane",
+    "license": "CC0",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Orchard_Oriole.ogg"
+  },
+  {
+    "id": "bullocks-oriole",
+    "commonName": "Bullock's Oriole",
+    "scientificName": "Icterus bullockii",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Its nest is a deep woven bag that hangs from the tip of a branch and can take two weeks to build.",
+    "alarmFile": "bullocks-oriole.caf",
+    "playbackFile": "bullocks-oriole.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC99574",
+    "sourceUrl": "https://xeno-canto.org/99574"
+  },
+  {
+    "id": "lazuli-bunting",
+    "commonName": "Lazuli Bunting",
+    "scientificName": "Passerina amoena",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Each young male makes up his own song by mixing bits of the songs of the males around him.",
+    "alarmFile": "lazuli-bunting.caf",
+    "playbackFile": "lazuli-bunting.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC254461",
+    "sourceUrl": "https://xeno-canto.org/254461"
+  },
+  {
+    "id": "summer-tanager",
+    "commonName": "Summer Tanager",
+    "scientificName": "Piranga rubra",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It catches bees and wasps in midair, then wipes off the stinger on a branch before eating them.",
+    "alarmFile": "summer-tanager.caf",
+    "playbackFile": "summer-tanager.m4a",
+    "recordist": "G. McGrane",
+    "license": "CC0",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Summer_Tanager.ogg"
+  },
+  {
+    "id": "common-raven",
+    "commonName": "Common Raven",
+    "scientificName": "Corvus corax",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Ravens play: they've been seen sliding down snowbanks and rolling over in midair.",
+    "alarmFile": "common-raven.caf",
+    "playbackFile": "common-raven.m4a",
+    "recordist": "Benjamin Mayer",
+    "license": "CC BY-SA",
+    "xcNumber": "XC488951",
+    "sourceUrl": "https://xeno-canto.org/488951"
+  },
+  {
+    "id": "eastern-screech-owl",
+    "commonName": "Eastern Screech Owl",
+    "scientificName": "Megascops asio",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Despite its name it doesn't screech. It whinnies like a tiny horse.",
+    "alarmFile": "eastern-screech-owl.caf",
+    "playbackFile": "eastern-screech-owl.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC129257",
+    "sourceUrl": "https://xeno-canto.org/129257"
+  },
+  {
+    "id": "marsh-wren",
+    "commonName": "Marsh Wren",
+    "scientificName": "Cistothorus palustris",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "A male may build half a dozen or more spare nests to show off to females.",
+    "alarmFile": "marsh-wren.caf",
+    "playbackFile": "marsh-wren.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC105805",
+    "sourceUrl": "https://xeno-canto.org/105805"
+  },
+  {
+    "id": "savannah-sparrow",
+    "commonName": "Savannah Sparrow",
+    "scientificName": "Passerculus sandwichensis",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It usually returns to nest very close to where it hatched.",
+    "alarmFile": "savannah-sparrow.caf",
+    "playbackFile": "savannah-sparrow.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC82760",
+    "sourceUrl": "https://xeno-canto.org/82760"
+  },
+  {
+    "id": "yellow-bellied-sapsucker",
+    "commonName": "Yellow-bellied Sapsucker",
+    "scientificName": "Sphyrapicus varius",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It drills neat rows of holes in tree bark, then comes back to drink the sap that fills them.",
+    "alarmFile": "yellow-bellied-sapsucker.caf",
+    "playbackFile": "yellow-bellied-sapsucker.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC132869",
+    "sourceUrl": "https://xeno-canto.org/132869"
+  },
+  {
+    "id": "wood-duck",
+    "commonName": "Wood Duck",
+    "scientificName": "Aix sponsa",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Its ducklings jump from the nest hole, sometimes from higher than a house, the day after they hatch.",
+    "alarmFile": "wood-duck.caf",
+    "playbackFile": "wood-duck.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC177728",
+    "sourceUrl": "https://xeno-canto.org/177728"
+  },
+  {
+    "id": "prothonotary-warbler",
+    "commonName": "Prothonotary Warbler",
+    "scientificName": "Protonotaria citrea",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It's one of only two eastern warblers that nest in holes, and it will happily use a nest box.",
+    "alarmFile": "prothonotary-warbler.caf",
+    "playbackFile": "prothonotary-warbler.m4a",
+    "recordist": "G. McGrane",
+    "license": "CC0",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Prothonotary_Warbler.ogg"
   }
 ]

@@ -62,6 +62,13 @@
     "source": "https://commons.wikimedia.org/wiki/File:Black-throated_Gray_Warbler,_Anza-Borrego_Desert_State_Park,_California.jpg",
     "file": "Black-throated_Gray_Warbler,_Anza-Borrego_Desert_State_Park,_California.jpg"
   },
+  "blackburnian-warbler": {
+    "name": "Blackburnian Warbler",
+    "artist": "Charles J. Sharp",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Blackburnian_warbler_(Setophaga_fusca)_male_San_Isidro.jpg",
+    "file": "Blackburnian_warbler_(Setophaga_fusca)_male_San_Isidro.jpg"
+  },
   "blackpoll-warbler": {
     "name": "Blackpoll Warbler",
     "artist": "Cephas",
@@ -216,6 +223,13 @@
     "source": "https://commons.wikimedia.org/wiki/File:Eurasian_Treecreeper_-_Certhia_familiaris_(54192274817).jpg",
     "file": "Eurasian_Treecreeper_-_Certhia_familiaris_(54192274817).jpg"
   },
+  "fish-crow": {
+    "name": "Fish Crow",
+    "artist": "Rhododendrites",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Fish_crow_in_Red_Hook_(42712).jpg",
+    "file": "Fish_crow_in_Red_Hook_(42712).jpg"
+  },
   "gambels-quail": {
     "name": "Gambel's Quail",
     "artist": "Polinova",
@@ -257,6 +271,13 @@
     "license": "CC BY-SA 3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Picoides_villosus_monticola_male1.jpg",
     "file": "Picoides_villosus_monticola_male1.jpg"
+  },
+  "hooded-merganser": {
+    "name": "Hooded Merganser",
+    "artist": "Rhododendrites",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Hooded_merganser_male_in_Central_Park_(95790).jpg",
+    "file": "Hooded_merganser_male_in_Central_Park_(95790).jpg"
   },
   "huttons-vireo": {
     "name": "Hutton's Vireo",
@@ -313,6 +334,13 @@
     "license": "CC BY-SA 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Long-eared_Owl_-_Kisjuszallas_-_Hungary_S4E0920_(15671750198).jpg",
     "file": "Long-eared_Owl_-_Kisjuszallas_-_Hungary_S4E0920_(15671750198).jpg"
+  },
+  "mallard": {
+    "name": "Mallard",
+    "artist": "This picture was realized by Richard Bartz by using a Canon EF 70-300mm f/4-5.6 IS USM Lens",
+    "license": "CC BY-SA 2.5",
+    "source": "https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_male_female_quadrat.jpg",
+    "file": "Anas_platyrhynchos_male_female_quadrat.jpg"
   },
   "marsh-tit": {
     "name": "Marsh Tit",
@@ -447,6 +475,13 @@
     "source": "https://commons.wikimedia.org/wiki/File:Passerculus_sandwichensis_crop.jpg",
     "file": "Passerculus_sandwichensis_crop.jpg"
   },
+  "sedge-wren": {
+    "name": "Sedge Wren",
+    "artist": "Andy Reago & Chrissy McClarren",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sedge_Wren_(31204304001).jpg",
+    "file": "Sedge_Wren_(31204304001).jpg"
+  },
   "semipalmated-plover": {
     "name": "Semipalmated Plover",
     "artist": "Chuck Homler d/b/a Focus On Wildlife",
@@ -524,6 +559,13 @@
     "source": "https://commons.wikimedia.org/wiki/File:Western_bluebird_(male).jpg",
     "file": "Western_bluebird_(male).jpg"
   },
+  "western-screech-owl": {
+    "name": "Western Screech Owl",
+    "artist": "Randy R. Magnuson",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Western_Screech_Owl.jpg",
+    "file": "Western_Screech_Owl.jpg"
+  },
   "wilsons-warbler": {
     "name": "Wilson's Warbler",
     "artist": "Michael Woodruff from Spokane, Washington, USA",
@@ -544,5 +586,26 @@
     "license": "CC BY-SA 3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Western_Scrub_Jay,_Santa_Fe.jpg",
     "file": "Western_Scrub_Jay,_Santa_Fe.jpg"
+  },
+  "yellow-rumped-warbler": {
+    "name": "Yellow-rumped Warbler",
+    "artist": "Rhododendrites",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Yellow-rumped_warbler_singing_(41612)_(cropped).jpg",
+    "file": "Yellow-rumped_warbler_singing_(41612)_(cropped).jpg"
+  },
+  "yellow-throated-vireo": {
+    "name": "Yellow-throated Vireo",
+    "artist": "Mdf",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Vireo-flavifrons-001.jpg",
+    "file": "Vireo-flavifrons-001.jpg"
+  },
+  "yellow-throated-warbler": {
+    "name": "Yellow-throated Warbler",
+    "artist": "Matt Pelikan",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Setophaga_dominica,_Tisbury,_Martha%27s_Vineyard,_Massachusetts_496646966.jpg",
+    "file": "Setophaga_dominica,_Tisbury,_Martha's_Vineyard,_Massachusetts_496646966.jpg"
   }
 }
