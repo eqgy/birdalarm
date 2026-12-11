@@ -839,5 +839,160 @@
     "xcNumber": "XC408866",
     "sourceUrl": "https://xeno-canto.org/408866",
     "commonsUrl": ""
+  },
+  "pileated-woodpecker": {
+    "alarmFile": "pileated-woodpecker.caf",
+    "playbackFile": "pileated-woodpecker.m4a",
+    "recordist": "G. McGrane",
+    "license": "CC0",
+    "licenseFull": "Public domain",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pileated_Woodpecker.ogg",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Pileated_Woodpecker.ogg",
+    "sourceLabel": "Wikimedia Commons"
+  },
+  "mountain-chickadee": {
+    "alarmFile": "mountain-chickadee.caf",
+    "playbackFile": "mountain-chickadee.m4a",
+    "recordist": "Matthias Sirch",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 4.0",
+    "xcNumber": "XC395088",
+    "sourceUrl": "https://xeno-canto.org/395088",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Poecile_gambeli_-_Mountain_Chickadee_XC395088.mp3"
+  },
+  "black-and-white-warbler": {
+    "alarmFile": "black-and-white-warbler.caf",
+    "playbackFile": "black-and-white-warbler.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 4.0",
+    "xcNumber": "XC477563",
+    "sourceUrl": "https://xeno-canto.org/477563",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Mniotilta_varia_-_Black-and-white_Warbler_XC477563.mp3"
+  },
+  "chestnut-sided-warbler": {
+    "alarmFile": "chestnut-sided-warbler.caf",
+    "playbackFile": "chestnut-sided-warbler.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 3.0",
+    "xcNumber": "XC101586",
+    "sourceUrl": "https://xeno-canto.org/101586",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Setophaga_pensylvanica_-_Chestnut-sided_Warbler_XC101586.mp3"
+  },
+  "yellow-breasted-chat": {
+    "alarmFile": "yellow-breasted-chat.caf",
+    "playbackFile": "yellow-breasted-chat.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 4.0",
+    "xcNumber": "XC254466",
+    "sourceUrl": "https://xeno-canto.org/254466",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Icteria_virens_-_Yellow-breasted_Chat_XC254466.mp3"
+  },
+  "warbling-vireo": {
+    "alarmFile": "warbling-vireo.caf",
+    "playbackFile": "warbling-vireo.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 3.0",
+    "xcNumber": "XC102286",
+    "sourceUrl": "https://xeno-canto.org/102286",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Vireo_gilvus_-_Warbling_Vireo_XC102286.mp3"
+  },
+  "white-eyed-vireo": {
+    "alarmFile": "white-eyed-vireo.caf",
+    "playbackFile": "white-eyed-vireo.m4a",
+    "recordist": "G. McGrane",
+    "license": "CC0",
+    "licenseFull": "Public domain",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:White-eyed_Vireo.ogg",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:White-eyed_Vireo.ogg",
+    "sourceLabel": "Wikimedia Commons"
+  },
+  "black-phoebe": {
+    "alarmFile": "black-phoebe.caf",
+    "playbackFile": "black-phoebe.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 3.0",
+    "xcNumber": "XC109602",
+    "sourceUrl": "https://xeno-canto.org/109602",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Sayornis_nigricans_-_Black_Phoebe_XC109602.mp3"
+  },
+  "barn-swallow": {
+    "alarmFile": "barn-swallow.caf",
+    "playbackFile": "barn-swallow.m4a",
+    "recordist": "Marie-Lan Taÿ Pamart",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 4.0",
+    "xcNumber": "XC474135",
+    "sourceUrl": "https://xeno-canto.org/474135",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Hirundo_rustica_-_Barn_Swallow_XC474135.mp3"
+  },
+  "purple-martin": {
+    "alarmFile": "purple-martin.caf",
+    "playbackFile": "purple-martin.m4a",
+    "recordist": "Mdf",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 3.0",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Progne-subis-001.ogg",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Progne-subis-001.ogg",
+    "sourceLabel": "Wikimedia Commons"
+  },
+  "great-tailed-grackle": {
+    "alarmFile": "great-tailed-grackle.caf",
+    "playbackFile": "great-tailed-grackle.m4a",
+    "recordist": "Niels Krabbe",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 4.0",
+    "xcNumber": "XC243016",
+    "sourceUrl": "https://xeno-canto.org/243016",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Quiscalus_mexicanus_-_Great-tailed_Grackle_XC243016.mp3"
+  },
+  "california-quail": {
+    "alarmFile": "california-quail.caf",
+    "playbackFile": "california-quail.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 3.0",
+    "xcNumber": "XC109825",
+    "sourceUrl": "https://xeno-canto.org/109825",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Callipepla_californica_-_California_Quail_XC109825.mp3"
+  },
+  "northern-bobwhite": {
+    "alarmFile": "northern-bobwhite.caf",
+    "playbackFile": "northern-bobwhite.m4a",
+    "recordist": "G. McGrane",
+    "license": "CC0",
+    "licenseFull": "Public domain",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bobwhite.ogg",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Bobwhite.ogg",
+    "sourceLabel": "Wikimedia Commons"
+  },
+  "sandhill-crane": {
+    "alarmFile": "sandhill-crane.caf",
+    "playbackFile": "sandhill-crane.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 3.0",
+    "xcNumber": "XC111491",
+    "sourceUrl": "https://xeno-canto.org/111491",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Grus_canadensis_-_Sandhill_Crane_XC111491.mp3"
+  },
+  "painted-bunting": {
+    "alarmFile": "painted-bunting.caf",
+    "playbackFile": "painted-bunting.m4a",
+    "recordist": "AMANTEDESAURIOS",
+    "license": "CC BY",
+    "licenseFull": "CC BY 4.0",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Passerina_ciris_1435567.ogg",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:Passerina_ciris_1435567.ogg",
+    "sourceLabel": "iNaturalist 1435567"
   }
 }

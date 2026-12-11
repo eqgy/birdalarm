@@ -1260,5 +1260,230 @@
     "license": "CC BY-SA",
     "xcNumber": "XC408866",
     "sourceUrl": "https://xeno-canto.org/408866"
+  },
+  {
+    "id": "pileated-woodpecker",
+    "commonName": "Pileated Woodpecker",
+    "scientificName": "Dryocopus pileatus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It digs rectangular holes so deep looking for carpenter ants that small trees sometimes snap in half.",
+    "alarmFile": "pileated-woodpecker.caf",
+    "playbackFile": "pileated-woodpecker.m4a",
+    "recordist": "G. McGrane",
+    "license": "CC0",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pileated_Woodpecker.ogg"
+  },
+  {
+    "id": "mountain-chickadee",
+    "commonName": "Mountain Chickadee",
+    "scientificName": "Poecile gambeli",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "On cold nights it lets its body temperature drop several degrees to save energy until morning.",
+    "alarmFile": "mountain-chickadee.caf",
+    "playbackFile": "mountain-chickadee.m4a",
+    "recordist": "Matthias Sirch",
+    "license": "CC BY-SA",
+    "xcNumber": "XC395088",
+    "sourceUrl": "https://xeno-canto.org/395088"
+  },
+  {
+    "id": "black-and-white-warbler",
+    "commonName": "Black-and-white Warbler",
+    "scientificName": "Mniotilta varia",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It creeps up and down tree trunks like a nuthatch, which no other North American warbler does.",
+    "alarmFile": "black-and-white-warbler.caf",
+    "playbackFile": "black-and-white-warbler.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC477563",
+    "sourceUrl": "https://xeno-canto.org/477563"
+  },
+  {
+    "id": "chestnut-sided-warbler",
+    "commonName": "Chestnut-sided Warbler",
+    "scientificName": "Setophaga pensylvanica",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It was rare in Audubon's day, then boomed when cleared forests grew back as shrubland.",
+    "alarmFile": "chestnut-sided-warbler.caf",
+    "playbackFile": "chestnut-sided-warbler.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC101586",
+    "sourceUrl": "https://xeno-canto.org/101586"
+  },
+  {
+    "id": "yellow-breasted-chat",
+    "commonName": "Yellow-breasted Chat",
+    "scientificName": "Icteria virens",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It's so odd that scientists argued for over a century about what kind of bird it is. It now has a family of its own.",
+    "alarmFile": "yellow-breasted-chat.caf",
+    "playbackFile": "yellow-breasted-chat.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC254466",
+    "sourceUrl": "https://xeno-canto.org/254466"
+  },
+  {
+    "id": "warbling-vireo",
+    "commonName": "Warbling Vireo",
+    "scientificName": "Vireo gilvus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Males often sing from the nest while sitting on the eggs.",
+    "alarmFile": "warbling-vireo.caf",
+    "playbackFile": "warbling-vireo.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC102286",
+    "sourceUrl": "https://xeno-canto.org/102286"
+  },
+  {
+    "id": "white-eyed-vireo",
+    "commonName": "White-eyed Vireo",
+    "scientificName": "Vireo griseus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It sometimes slips other birds' calls into its own song.",
+    "alarmFile": "white-eyed-vireo.caf",
+    "playbackFile": "white-eyed-vireo.m4a",
+    "recordist": "G. McGrane",
+    "license": "CC0",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:White-eyed_Vireo.ogg"
+  },
+  {
+    "id": "black-phoebe",
+    "commonName": "Black Phoebe",
+    "scientificName": "Sayornis nigricans",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It builds a mud nest stuck to walls, bridges and buildings, almost always near water.",
+    "alarmFile": "black-phoebe.caf",
+    "playbackFile": "black-phoebe.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC109602",
+    "sourceUrl": "https://xeno-canto.org/109602"
+  },
+  {
+    "id": "barn-swallow",
+    "commonName": "Barn Swallow",
+    "scientificName": "Hirundo rustica",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "In North America it now nests almost only on buildings and bridges, hardly ever in caves as it once did.",
+    "alarmFile": "barn-swallow.caf",
+    "playbackFile": "barn-swallow.m4a",
+    "recordist": "Marie-Lan Taÿ Pamart",
+    "license": "CC BY-SA",
+    "xcNumber": "XC474135",
+    "sourceUrl": "https://xeno-canto.org/474135"
+  },
+  {
+    "id": "purple-martin",
+    "commonName": "Purple Martin",
+    "scientificName": "Progne subis",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "In the East it nests almost only in martin houses and hanging gourds that people put up, a tradition started by Native Americans.",
+    "alarmFile": "purple-martin.caf",
+    "playbackFile": "purple-martin.m4a",
+    "recordist": "Mdf",
+    "license": "CC BY-SA",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Progne-subis-001.ogg"
+  },
+  {
+    "id": "great-tailed-grackle",
+    "commonName": "Great-tailed Grackle",
+    "scientificName": "Quiscalus mexicanus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It has spread north from Texas into much of the West and Midwest over the last century, following farms and towns.",
+    "alarmFile": "great-tailed-grackle.caf",
+    "playbackFile": "great-tailed-grackle.m4a",
+    "recordist": "Niels Krabbe",
+    "license": "CC BY-SA",
+    "xcNumber": "XC243016",
+    "sourceUrl": "https://xeno-canto.org/243016"
+  },
+  {
+    "id": "california-quail",
+    "commonName": "California Quail",
+    "scientificName": "Callipepla californica",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "In winter, families band together into flocks called coveys, sometimes over a hundred birds.",
+    "alarmFile": "california-quail.caf",
+    "playbackFile": "california-quail.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC109825",
+    "sourceUrl": "https://xeno-canto.org/109825"
+  },
+  {
+    "id": "northern-bobwhite",
+    "commonName": "Northern Bobwhite",
+    "scientificName": "Colinus virginianus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "On cold nights a covey sleeps on the ground in a tight ring, tails in and heads out, to stay warm and watch every direction.",
+    "alarmFile": "northern-bobwhite.caf",
+    "playbackFile": "northern-bobwhite.m4a",
+    "recordist": "G. McGrane",
+    "license": "CC0",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bobwhite.ogg"
+  },
+  {
+    "id": "sandhill-crane",
+    "commonName": "Sandhill Crane",
+    "scientificName": "Antigone canadensis",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Pairs dance together, leaping, bowing and tossing sticks, and they stay together for years.",
+    "alarmFile": "sandhill-crane.caf",
+    "playbackFile": "sandhill-crane.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC111491",
+    "sourceUrl": "https://xeno-canto.org/111491"
+  },
+  {
+    "id": "painted-bunting",
+    "commonName": "Painted Bunting",
+    "scientificName": "Passerina ciris",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Males don't get their full colors until their second year.",
+    "alarmFile": "painted-bunting.caf",
+    "playbackFile": "painted-bunting.m4a",
+    "recordist": "AMANTEDESAURIOS",
+    "license": "CC BY",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Passerina_ciris_1435567.ogg"
   }
 ]

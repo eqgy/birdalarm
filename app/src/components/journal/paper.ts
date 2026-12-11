@@ -85,7 +85,11 @@ const BIRD_HUE: Record<string, Hue> = {
   'black-throated-green-warbler': 'olive', 'great-crested-flycatcher': 'gold', dickcissel: 'gold',
   'field-sparrow': 'rust', 'fox-sparrow': 'rust', 'wild-turkey': 'brown', 'common-loon': 'ink',
   'red-breasted-nuthatch': 'rust', 'ruby-crowned-kinglet': 'olive', 'bewicks-wren': 'brown', wrentit: 'brown',
-  'horned-lark': 'gold', 'hooded-warbler': 'gold',
+  'horned-lark': 'gold', 'hooded-warbler': 'gold', 'pileated-woodpecker': 'red', 'mountain-chickadee': 'slate',
+  'black-and-white-warbler': 'ink', 'chestnut-sided-warbler': 'rust', 'yellow-breasted-chat': 'gold',
+  'warbling-vireo': 'olive', 'white-eyed-vireo': 'olive', 'black-phoebe': 'ink', 'barn-swallow': 'blue',
+  'purple-martin': 'violet', 'great-tailed-grackle': 'violet', 'painted-bunting': 'rose', 'california-quail': 'slate',
+  'northern-bobwhite': 'brown', 'sandhill-crane': 'slate',
 };
 
 export function rgba(hex: string, alpha: number) {

@@ -40,7 +40,7 @@ export function Credits({ paper }: { paper: Paper }) {
       <Group
         paper={paper}
         title="Bird songs"
-        note={`${RECORDING_CREDITS.length} recordings from xeno-canto, shared under Creative Commons`}
+        note={`${RECORDING_CREDITS.length} recordings from xeno-canto and Wikimedia Commons, shared under Creative Commons or in the public domain`}
         lines={RECORDING_CREDITS.map((r) => ({ key: r.bird, who: r.bird, rest: `${r.recordist}, ${r.licenseFull}, ${r.xcNumber || r.sourceLabel}` }))}
       />
       <Group
