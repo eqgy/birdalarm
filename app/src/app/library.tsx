@@ -9,7 +9,7 @@ import Svg, { Path } from 'react-native-svg';
 import { openRecap, starFor } from '@shared/quiz';
 
 import { Signature } from '@/components/journal/aubade';
-import { Choice, Hand, LabelTape, RubberStamp, TICKET_CREAM } from '@/components/journal/bits';
+import { Hand, LabelTape, RubberStamp, TICKET_CREAM } from '@/components/journal/bits';
 import { Page } from '@/components/journal/page';
 import { FONT, hashStr, type Paper } from '@/components/journal/paper';
 import { StarMark } from '@/components/journal/star';
@@ -25,9 +25,9 @@ const GAP = 14;
 const HOLD_MS = 3000;
 
 const SORTS = [
-  { id: 'name', label: 'A TO Z' },
-  { id: 'met', label: 'MET' },
-  { id: 'family', label: 'FAMILY' },
+  { id: 'name', label: 'a to z' },
+  { id: 'met', label: 'met' },
+  { id: 'family', label: 'family' },
 ] as const;
 
 const byName = (a: LibraryBird, b: LibraryBird) => a.commonName.localeCompare(b.commonName);
@@ -190,20 +190,36 @@ export default function LibraryScreen() {
         <Text style={[styles.note, { color: paper.ink2 }]}>
           A bird fills in once it has woken you. Tap one to read about it, or hold it for three seconds to make it inactive.
         </Text>
+        {/* Just the one button. It turns into the recap on Sunday evening. */}
         <View style={styles.quiz}>
-          {recap && (
-            <LabelTape color={paper.dayAccent} ink="#FFFFFF" tilt="-1.2deg" height={40} size={13} label="THIS WEEK’S RECAP" onPress={() => router.navigate({ pathname: '/quiz', params: { mode: 'recap' } })} />
-          )}
-          <LabelTape color={recap ? paper.tapeB : paper.dayAccent} ink={recap ? paper.tapeBInk : '#FFFFFF'} light={recap} tilt="1deg" height={40} size={13} label="PRACTICE THEIR SONGS" onPress={() => router.navigate({ pathname: '/quiz', params: { mode: 'practice' } })} />
+          <LabelTape
+            color={paper.dayAccent}
+            ink="#FFFFFF"
+            tilt="-1deg"
+            height={40}
+            size={13}
+            label={recap ? 'THIS WEEK’S RECAP' : 'PRACTICE THEIR SONGS'}
+            onPress={() => router.navigate({ pathname: '/quiz', params: { mode: recap ? 'recap' : 'practice' } })}
+          />
         </View>
-        <View style={styles.sorts}>
-          {SORTS.map((o, i) => (
-            <Choice key={o.id} paper={paper} tilt={i % 2 ? '1.5deg' : '-1.5deg'} label={o.label} selected={settings.birdSort === o.id} onPress={() => update({ birdSort: o.id })} />
-          ))}
+        {/* Sorting is a quiet line of words, so it doesn't compete with the button. */}
+        <View style={styles.sorts} accessibilityRole="radiogroup" accessibilityLabel="Sort the birds">
+          {SORTS.map((o) => {
+            const picked = settings.birdSort === o.id;
+            return (
+              <Press key={o.id} onPress={() => update({ birdSort: o.id })} hitSlop={10} accessibilityRole="radio" accessibilityState={{ checked: picked }}>
+                <View style={[styles.sort, { borderBottomColor: picked ? paper.accent : 'transparent' }]}>
+                  <Text style={[styles.sortText, { color: picked ? paper.accent : paper.ink2 }]}>{o.label}</Text>
+                </View>
+              </Press>
+            );
+          })}
         </View>
-        <View style={styles.treeLink}>
-          <LabelTape color={paper.tapeB} ink={paper.tapeBInk} light tilt="0.8deg" height={34} size={12} label="SEE THE FAMILY TREE →" accessibilityLabel="See the family tree" onPress={() => router.navigate('/tree')} />
-        </View>
+        {settings.birdSort === 'family' && (
+          <Press onPress={() => router.navigate('/tree')} accessibilityRole="link" style={styles.treeLink}>
+            <Hand paper={paper}>see the family tree →</Hand>
+          </Press>
+        )}
         {sections(library, settings.birdSort, settings.met).map((section) => (
           <View key={section.title ?? 'all'}>
             {section.title && <Hand paper={paper} style={styles.section}>{section.title}</Hand>}
@@ -251,8 +267,10 @@ const styles = StyleSheet.create({
   toast: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14 },
   toastText: { flex: 1, fontFamily: FONT.sans, fontSize: 14, lineHeight: 19 },
   undo: { fontFamily: FONT.monoBold, fontSize: 13, letterSpacing: 1.4 },
-  sorts: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 10, marginTop: 18 },
-  treeLink: { alignItems: 'center', marginTop: 14 },
+  sorts: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', columnGap: 30, marginTop: 20 },
+  sort: { borderBottomWidth: 2, paddingHorizontal: 2 },
+  sortText: { fontFamily: FONT.hand, fontSize: 22, lineHeight: 26 },
+  treeLink: { alignItems: 'center', marginTop: 16 },
   section: { marginTop: 30, textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: GAP, rowGap: 18, marginTop: 20 },
   stamp: { padding: 5, borderWidth: 4, borderStyle: 'dotted' },
