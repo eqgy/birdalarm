@@ -1,8 +1,8 @@
 /** Birds: a stamp album. Each bird is a silhouette until its alarm has woken you. */
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -14,13 +14,15 @@ import { Page } from '@/components/journal/page';
 import { FONT, hashStr, type Paper } from '@/components/journal/paper';
 import { StarMark } from '@/components/journal/star';
 import { useDayPaper } from '@/components/journal/use-day-paper';
-import { Press } from '@/components/ui';
+import { Press, tapFeedback } from '@/components/ui';
 import { REGION_NAMES, focusOf, photoFor, type LibraryBird } from '@/data/birds';
 import { useStore } from '@/state/store';
 import { Text } from '@/components/journal/text';
 
 const SIDE = 20;
 const GAP = 14;
+/** How long you hold a bird to make it inactive, or active again. */
+const HOLD_MS = 3000;
 
 const SORTS = [
   { id: 'name', label: 'A TO Z' },
@@ -66,9 +68,15 @@ function Silhouette({ flip }: { flip: boolean }) {
   );
 }
 
-function Stamp({ bird, tile, paper }: { bird: LibraryBird; tile: number; paper: Paper }) {
-  const { settings, toggleBlocked } = useStore();
+function Stamp({ bird, tile, paper, onToggle }: { bird: LibraryBird; tile: number; paper: Paper; onToggle: (bird: LibraryBird) => void }) {
+  const { settings } = useStore();
   const on = !settings.blocked.includes(bird.id);
+  // Fills the stamp from the bottom while you hold it.
+  const [hold] = useState(() => new Animated.Value(0));
+  const fill = (to: number) => {
+    hold.stopAnimation();
+    Animated.timing(hold, { toValue: to, duration: to ? HOLD_MS - 150 : 150, delay: to ? 150 : 0, useNativeDriver: false }).start();
+  };
   const fav = settings.favourites.includes(bird.id);
   const met = settings.met.includes(bird.id);
   const star = starFor(settings.scores[bird.id]);
@@ -78,13 +86,19 @@ function Stamp({ bird, tile, paper }: { bird: LibraryBird; tile: number; paper: 
   return (
     <Press
       onPress={() => router.push({ pathname: '/', params: { bird: bird.id } })}
-      onLongPress={() => toggleBlocked(bird.id)}
-      delayLongPress={600}
+      onPressIn={() => fill(1)}
+      onPressOut={() => fill(0)}
+      onLongPress={() => {
+        tapFeedback();
+        fill(0);
+        onToggle(bird);
+      }}
+      delayLongPress={HOLD_MS}
       accessibilityRole="link"
-      accessibilityLabel={`${bird.commonName}${met ? '' : ', not met yet'}${star ? `, ${star} star` : ''}${on ? '' : ', off'}`}
-      accessibilityHint={on ? 'Hold to turn off' : 'Hold to turn back on'}
-      accessibilityActions={[{ name: 'longpress', label: on ? 'Turn off' : 'Turn on' }]}
-      onAccessibilityAction={() => toggleBlocked(bird.id)}
+      accessibilityLabel={`${bird.commonName}${met ? '' : ', not met yet'}${star ? `, ${star} star` : ''}${on ? '' : ', inactive'}`}
+      accessibilityHint={on ? 'Hold for three seconds to make it inactive' : 'Hold for three seconds to make it active'}
+      accessibilityActions={[{ name: 'longpress', label: on ? 'Make inactive' : 'Make active' }]}
+      onAccessibilityAction={() => onToggle(bird)}
       depth={0.95}
       style={{ width: tile }}>
       <View
@@ -115,6 +129,10 @@ function Stamp({ bird, tile, paper }: { bird: LibraryBird; tile: number; paper: 
             />
           )}
         </View>
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.fill, { backgroundColor: paper.dayAccent, height: hold.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]}
+        />
         {star && (
           <View pointerEvents="none" style={styles.star}>
             <StarMark star={star} size={22} />
@@ -122,7 +140,7 @@ function Stamp({ bird, tile, paper }: { bird: LibraryBird; tile: number; paper: 
         )}
         {!on && (
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center]}>
-            <RubberStamp lines={['OFF']} color={paper.dayAccent} style={{ backgroundColor: 'rgba(251,246,234,0.85)', transform: [{ rotate: '-14deg' }] }} />
+            <RubberStamp lines={['INACTIVE']} color={paper.dayAccent} style={{ backgroundColor: 'rgba(251,246,234,0.85)', transform: [{ rotate: '-14deg' }] }} />
           </View>
         )}
       </View>
@@ -135,7 +153,18 @@ function Stamp({ bird, tile, paper }: { bird: LibraryBird; tile: number; paper: 
 }
 
 export default function LibraryScreen() {
-  const { library, settings, region, update } = useStore();
+  const { library, settings, region, update, toggleBlocked } = useStore();
+  // The bird just changed, so it can be changed back.
+  const [changed, setChanged] = useState<{ id: string; name: string; inactive: boolean }>();
+  useEffect(() => {
+    if (!changed) return;
+    const timer = setTimeout(() => setChanged(undefined), 6000);
+    return () => clearTimeout(timer);
+  }, [changed]);
+  const toggle = (bird: LibraryBird) => {
+    setChanged({ id: bird.id, name: bird.commonName, inactive: !settings.blocked.includes(bird.id) });
+    toggleBlocked(bird.id);
+  };
   const paper = useDayPaper();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -151,13 +180,14 @@ export default function LibraryScreen() {
   const possible = new Set([...library.map((b) => b.id).filter((id) => !settings.blocked.includes(id)), ...settings.met]);
 
   return (
+    <View style={{ flex: 1 }}>
     <Page paper={paper} title="Birds" current="birds">
       <View style={[styles.body, { paddingBottom: insets.bottom + 20 }]}>
         <Text style={[styles.hand, { color: paper.accent }]}>
           met {settings.met.length} of {possible.size} birds {where}{gold ? ` · ${gold} gold` : ''}
         </Text>
         <Text style={[styles.note, { color: paper.ink2 }]}>
-          A bird fills in once it has woken you. Tap one to read about it, or press and hold to turn it off.
+          A bird fills in once it has woken you. Tap one to read about it, or hold it for three seconds to make it inactive.
         </Text>
         <View style={styles.quiz}>
           {recap && (
@@ -179,7 +209,7 @@ export default function LibraryScreen() {
             {section.birds.length ? (
               <View style={styles.grid}>
                 {section.birds.map((bird) => (
-                  <Stamp key={bird.id} bird={bird} tile={tile} paper={paper} />
+                  <Stamp key={bird.id} bird={bird} tile={tile} paper={paper} onToggle={toggle} />
                 ))}
               </View>
             ) : (
@@ -190,6 +220,23 @@ export default function LibraryScreen() {
         <Signature paper={paper} />
       </View>
     </Page>
+    {changed && (
+      <View accessibilityLiveRegion="polite" style={[styles.toast, { bottom: insets.bottom + 16, backgroundColor: paper.ink }]}>
+        <Text style={[styles.toastText, { color: paper.paper }]}>
+          {changed.inactive ? `${changed.name} is inactive. It won’t wake you.` : `${changed.name} is active again.`}
+        </Text>
+        <Press
+          onPress={() => {
+            toggleBlocked(changed.id);
+            setChanged(undefined);
+          }}
+          hitSlop={12}
+          accessibilityRole="button">
+          <Text style={[styles.undo, { color: paper.paper }]}>UNDO</Text>
+        </Press>
+      </View>
+    )}
+    </View>
   );
 }
 
@@ -199,6 +246,10 @@ const styles = StyleSheet.create({
   note: { marginTop: 4, marginHorizontal: 12, fontFamily: FONT.sans, fontSize: 14, lineHeight: 20, textAlign: 'center' },
   quiz: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 12, marginTop: 18 },
   star: { position: 'absolute', right: 1, top: 1 },
+  fill: { position: 'absolute', left: 0, right: 0, bottom: 0, opacity: 0.55 },
+  toast: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14 },
+  toastText: { flex: 1, fontFamily: FONT.sans, fontSize: 14, lineHeight: 19 },
+  undo: { fontFamily: FONT.monoBold, fontSize: 13, letterSpacing: 1.4 },
   sorts: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 10, marginTop: 18 },
   treeLink: { alignItems: 'center', marginTop: 14 },
   section: { marginTop: 30, textAlign: 'center' },

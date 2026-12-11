@@ -35,7 +35,7 @@ Rewrite the alarm part in Kotlin. Needs a Google Play developer account ($25, pa
    - A bird is met when its alarm goes off, counted once a day.
    - The top reads "Met n of N", where N is the birds that can still wake you plus any already met.
    - The journal starts empty.
-10. **Inactive birds.** Hold a tile for 3 seconds. It fills while you hold, then fades with an "Inactive" label and an undo message. VoiceOver users get the same thing as an action.
+10. **Inactive birds.** *(Done.)* Hold a tile for 3 seconds. It fills while you hold, then fades with an "Inactive" label and an undo message. VoiceOver users get the same thing as an action.
 11. **iCloud sync** for the journal and stars, using Apple's key-value store. No server.
 12. **Weekly recap,** *(Done: it appears on the Birds page from Sunday 5 pm through Monday.)* the main quiz, on Sunday evening. Type the names of the birds that woke you that week. If fewer than 3 did, it fills in with birds you met earlier. Suggestions come from the whole library after 2 letters. Small spelling mistakes are fine, and naming the right family gets a hint and one more try.
 13. **Practice.** *(Done.)* Rounds of 10 songs, only from birds you've met.
