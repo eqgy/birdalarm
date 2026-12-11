@@ -12,7 +12,7 @@ For each bird in app/src/data/birds.json it:
   4. with ffmpeg makes
        app/assets/sounds/<id>.caf  alarm sound: 28 s, mono 22.05 kHz IMA4, loudness-normalized
                                    (AlarmKit plays custom sounds up to 30 s)
-       app/assets/audio/<id>.m4a   in-app playback: up to 45 s, AAC 64 kbps mono
+       app/assets/audio/<id>.m4a   in-app playback: up to 30 s, AAC 64 kbps mono
 
 Then writes:
   birds.json (repo root)           the full library with audio and attribution, checked by
@@ -56,7 +56,7 @@ CREDITS_MD = ROOT / "CREDITS.md"
 
 XC_RE = re.compile(r"XC\s?(\d{3,7})", re.I)
 ALARM_SECONDS = 28
-PLAY_SECONDS = 45
+PLAY_SECONDS = 30
 
 
 def base_license(name: str) -> str | None:

@@ -17,7 +17,7 @@ Status: ready for its first iPhone build. 69 birds with real songs and photos, m
 | Android alarm module | Kotlin, AlarmManager + foreground audio service | Not started |
 | `HOW-TO-UPLOAD.md` | Building in the cloud and uploading to TestFlight (for the Apple account holder) | Done |
 | `app/targets/alarm-widget/` | Live Activity shown on the Lock Screen and Dynamic Island while ringing or snoozed | Written, not yet compiled |
-| `app/assets/sounds/`, `app/assets/audio/` | 69 `.caf` alarm sounds (28 s) and `.m4a` playback clips (45 s), from xeno-canto | Done |
+| `app/assets/sounds/`, `app/assets/audio/` | 69 `.caf` alarm sounds (28 s) and `.m4a` playback clips (up to 30 s), from xeno-canto | Done |
 | `birds.json` | The bird library with recordist, license and xeno-canto number for each song | Done, 69 birds |
 
 ## Set up
