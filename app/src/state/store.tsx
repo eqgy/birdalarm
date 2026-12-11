@@ -7,7 +7,7 @@ import { dailyBird } from '@shared/daily';
 import { emptyQueue, planTopUp, type QueueState } from '@shared/queue';
 import type { AlarmRule } from '@shared/types';
 
-import { birdsFor, detectRegion, type LibraryBird } from '@/data/birds';
+import { birdById, birdsFor, detectRegion, type LibraryBird } from '@/data/birds';
 
 import { useAlarmSync, type AlarmSyncStatus } from './alarm-sync';
 import { useWidgetSync } from './widget-sync';
@@ -96,8 +96,12 @@ function topUp(queue: QueueState, settings: Settings, library: LibraryBird[]): Q
     blocked,
     rng: Math.random,
     backupBirdId: ids[0],
-    // Everyone hears the same bird on the same date (shared/src/daily.ts).
-    birdForDate: (date) => dailyBird(date, ids, blocked),
+    // Everyone hears the same bird on the same date (shared/src/daily.ts), unless you've given
+    // an alarm a bird of its own.
+    birdForDate: (date, ruleId) => {
+      const own = settings.rules.find((r) => r.id === ruleId)?.birdId;
+      return own && birdById(own) ? own : dailyBird(date, ids, blocked);
+    },
   }).state;
 }
 

@@ -1,5 +1,6 @@
 /** Alarms: each one is a card taped into the journal, with a ticket for the next time it'll ring. */
 import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { useState } from 'react';
 import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -14,6 +15,7 @@ import { FONT, ICONS, type Paper } from '@/components/journal/paper';
 import { MARGIN } from '@/components/journal/top-bar';
 import { useDayPaper } from '@/components/journal/use-day-paper';
 import { Press, Toggle } from '@/components/ui';
+import { birdById, type LibraryBird } from '@/data/birds';
 import { useStore } from '@/state/store';
 import { Text } from '@/components/journal/text';
 
@@ -60,6 +62,66 @@ function Stepper({ value, onStep, label, paper }: { value: string; onStep: (d: n
   );
 }
 
+/** Which bird this alarm plays: the bird of the day, or one of your favourites. */
+function BirdPick({ rule, paper }: { rule: AlarmRule; paper: Paper }) {
+  const { settings, updateRule } = useStore();
+  const [open, setOpen] = useState(false);
+  // A favourite you've tapped but not yet agreed to.
+  const [asking, setAsking] = useState<LibraryBird>();
+  const own = birdById(rule.birdId);
+  // The alarm's bird stays in the list even if you've since un-favourited it.
+  const ids = own && !settings.favourites.includes(own.id) ? [own.id, ...settings.favourites] : settings.favourites;
+  const choices = ids.flatMap((id) => birdById(id) ?? []);
+  const close = () => {
+    setOpen(false);
+    setAsking(undefined);
+  };
+  const choose = (bird?: LibraryBird) => {
+    updateRule(rule.id, { birdId: bird?.id });
+    close();
+  };
+
+  return (
+    <View style={[styles.pick, { borderColor: paper.dash }]}>
+      <Press
+        onPress={() => (open ? close() : setOpen(true))}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        accessibilityLabel={`Wakes you with ${own ? `the ${own.commonName}` : 'the bird of the day'}. Change`}
+        style={styles.pickHead}>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.mono, { color: paper.ink2 }]}>WAKES YOU WITH</Text>
+          <Text style={[styles.pickName, { color: paper.ink }]}>{own?.commonName ?? 'The bird of the day'}</Text>
+        </View>
+        <Text style={[styles.mono, { color: paper.accent }]}>{open ? 'CLOSE' : 'CHANGE'}</Text>
+      </Press>
+      {open && asking && (
+        <>
+          <Hand paper={paper} style={styles.pickAsk}>your family will hear a different bird on these mornings</Hand>
+          <View style={styles.pickChoices}>
+            <Choice paper={paper} label={`USE ${asking.commonName.toUpperCase()}`} selected onPress={() => choose(asking)} />
+            <Choice paper={paper} label="NEVER MIND" selected={false} onPress={() => setAsking(undefined)} />
+          </View>
+        </>
+      )}
+      {open && !asking && (
+        <>
+          <View style={styles.pickChoices}>
+            <Choice paper={paper} label="BIRD OF THE DAY" selected={!own} onPress={() => choose(undefined)} />
+            {choices.map((b) => (
+              <Choice key={b.id} paper={paper} label={b.commonName.toUpperCase()} selected={own?.id === b.id} onPress={() => (own?.id === b.id ? close() : setAsking(b))} />
+            ))}
+          </View>
+          {!choices.length && (
+            // \uFE0E keeps the heart as plain ink; without it iPhones draw an emoji.
+            <Text style={[styles.pickHint, { color: paper.ink2 }]}>{'Tap \u2661\uFE0E favourite on a bird\u2019s page and you can pick it here.'}</Text>
+          )}
+        </>
+      )}
+    </View>
+  );
+}
+
 function AlarmCard({ rule, index, paper }: { rule: AlarmRule; index: number; paper: Paper }) {
   const { updateRule, removeRule } = useStore();
   const set = (patch: Partial<AlarmRule>) => updateRule(rule.id, patch);
@@ -98,6 +160,8 @@ function AlarmCard({ rule, index, paper }: { rule: AlarmRule; index: number; pap
         })}
       </View>
 
+      <BirdPick rule={rule} paper={paper} />
+
       <Press onPress={() => removeRule(rule.id)} hitSlop={10} accessibilityRole="button" style={styles.remove}>
         <Text style={[styles.mono, { color: paper.ink2 }]}>✕ DELETE</Text>
       </Press>
@@ -106,7 +170,7 @@ function AlarmCard({ rule, index, paper }: { rule: AlarmRule; index: number; pap
 }
 
 /** The next time you'll be woken, as a ticket. Its paper stays cream in the dark. */
-function NextTicket({ fireAt, paper, width }: { fireAt: number; paper: Paper; width: number }) {
+function NextTicket({ fireAt, bird, paper, width }: { fireAt: number; bird?: string; paper: Paper; width: number }) {
   const grey = '#655D52';
   const [clock, half] = fmtTime(fireAt).split(/\s+/);
   return (
@@ -116,7 +180,9 @@ function NextTicket({ fireAt, paper, width }: { fireAt: number; paper: Paper; wi
         <View style={styles.ticketMain}>
           <Text maxFontSizeMultiplier={1.15} style={[styles.mono, { color: grey }]}>NEXT AUBADE</Text>
           <Text maxFontSizeMultiplier={1.15} numberOfLines={1} adjustsFontSizeToFit style={styles.ticketDay}>{whenDay(fireAt)}</Text>
-          <Text maxFontSizeMultiplier={1.15} style={[styles.ticketNote, { color: paper.dayAccent }]}>which bird? wait and hear</Text>
+          <Text maxFontSizeMultiplier={1.15} numberOfLines={1} adjustsFontSizeToFit style={[styles.ticketNote, { color: paper.dayAccent }]}>
+            {bird ? `your pick: ${bird}` : 'which bird? wait and hear'}
+          </Text>
         </View>
         <View style={styles.stub}>
           <Svg width={17} height={17} viewBox="0 0 24 24">
@@ -151,7 +217,7 @@ export default function AlarmsScreen() {
 
         {next ? (
           <>
-            <NextTicket fireAt={next.fireAt} paper={paper} width={Math.min(width, 560) - 2 * MARGIN} />
+            <NextTicket fireAt={next.fireAt} bird={birdById(settings.rules.find((r) => r.id === next.ruleId)?.birdId)?.commonName} paper={paper} width={Math.min(width, 560) - 2 * MARGIN} />
             {ends !== undefined && (
               <Text style={note}>Your alarms are set through {fmtDate(ends)}. Opening the app now and then keeps them going.</Text>
             )}
@@ -223,6 +289,12 @@ const styles = StyleSheet.create({
   days: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
   day: { width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   remove: { alignSelf: 'flex-end', marginTop: 16 },
+  pick: { marginTop: 18, paddingTop: 14, borderTopWidth: 1.5, borderStyle: 'dashed' },
+  pickHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  pickName: { marginTop: 3, fontFamily: FONT.serif, fontSize: 19, lineHeight: 24 },
+  pickChoices: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14 },
+  pickAsk: { marginTop: 14 },
+  pickHint: { marginTop: 10, fontFamily: FONT.sans, fontSize: 14, lineHeight: 20 },
   mono: { fontFamily: FONT.mono, fontSize: 10, lineHeight: 13, letterSpacing: 1.4 },
   center: { alignItems: 'center', marginTop: 2 },
   ticket: { marginTop: 32, height: 92, transform: [{ rotate: '-1.4deg' }] },
