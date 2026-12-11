@@ -14,7 +14,6 @@ import { IBMPlexMono_400Regular } from '@expo-google-fonts/ibm-plex-mono/400Regu
 import { IBMPlexMono_600SemiBold } from '@expo-google-fonts/ibm-plex-mono/600SemiBold';
 import { IBMPlexSans_400Regular } from '@expo-google-fonts/ibm-plex-sans/400Regular';
 import { Lexend_400Regular } from '@expo-google-fonts/lexend/400Regular';
-import { Lexend_500Medium } from '@expo-google-fonts/lexend/500Medium';
 import { Lexend_600SemiBold } from '@expo-google-fonts/lexend/600SemiBold';
 import { Lexend_700Bold } from '@expo-google-fonts/lexend/700Bold';
 import { Nunito_900Black } from '@expo-google-fonts/nunito/900Black';
@@ -35,7 +34,6 @@ export const FONTS = {
   IBMPlexMono_600SemiBold,
   IBMPlexSans_400Regular,
   Lexend_400Regular,
-  Lexend_500Medium,
   Lexend_600SemiBold,
   Lexend_700Bold,
   Nunito_900Black,

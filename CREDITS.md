@@ -4,6 +4,8 @@ Bird recordings come from [xeno-canto](https://xeno-canto.org) and, for a few bi
 
 Bird photos come from Wikimedia Commons; their credits are in `app/src/data/photos.json` and `app/src/data/lookalike-photos.json`, and on the app's Credits screen.
 
+Range maps are drawn from the [eBird Observation Dataset](https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e) (Cornell Lab of Ornithology, via GBIF.org, CC BY 4.0), over coastlines and lakes from Natural Earth (public domain).
+
 | Bird | Recordist | License | Recording |
 |---|---|---|---|
 | American Robin | Doug Hynes | CC BY-SA 4.0 | [XC570791](https://xeno-canto.org/570791) |

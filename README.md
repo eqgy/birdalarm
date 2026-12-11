@@ -11,7 +11,7 @@ Status: ready for its first iPhone build. 69 birds with real songs and photos, m
 | Path | What | State |
 |---|---|---|
 | `shared/` | Plain TypeScript: bird of the day, schedule math, the rolling alarm queue | Done, 36 tests |
-| `pipeline/` | License checker (7 tests), photo fetchers (Wikimedia Commons), audio converter (`fetch_audio.py`), icon generator | Done |
+| `pipeline/` | License checker (7 tests), photo fetchers (Wikimedia Commons), audio converter (`fetch_audio.py`), range maps (`make_range_maps.py`), icon generator | Done |
 | `app/` | Expo (React Native) app: Today, Alarm, Birds, Settings, Credits; 69 birds with photos, lookalikes, multiple alarms with snooze | Preview works in Expo Go |
 | `app/modules/dawn-alarm/` | Swift, AlarmKit (iOS 26+) | Written, not yet compiled |
 | Android alarm module | Kotlin, AlarmManager + foreground audio service | Not started |

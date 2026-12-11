@@ -219,6 +219,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
       key="location"
       paper={paper}
       folderBg={folders[1]!.bg}
+      birdId={bird.id}
       name={bird.commonName}
       habitat={bird.habitat}
       months={bird.months}

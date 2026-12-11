@@ -57,6 +57,15 @@ export function Credits({ paper }: { paper: Paper }) {
       />
       <Group
         paper={paper}
+        title="Range maps"
+        note="Where each bird lives"
+        lines={[
+          { key: 'ebird', who: 'Sightings', rest: 'eBird Observation Dataset, Cornell Lab of Ornithology, via GBIF.org, CC BY 4.0' },
+          { key: 'ne', who: 'Coastlines and lakes', rest: 'Natural Earth, public domain' },
+        ]}
+      />
+      <Group
+        paper={paper}
         title="Fonts"
         note="Free, open-source fonts"
         lines={[

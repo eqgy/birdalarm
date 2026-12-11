@@ -31,6 +31,8 @@ export interface Settings {
   favourites: string[];
   /** Birds whose alarm has gone off for you. The Birds page fills them in. */
   met: string[];
+  /** Where you tapped on a range map to say you live: a map and a square on it. Never leaves the phone. */
+  home?: { grid: string; at: number };
   /** How things are lettered: as designed, with one-colour cut-out letters, or easy to read. */
   reading: 'journal' | 'calm' | 'easy';
 }

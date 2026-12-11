@@ -382,6 +382,8 @@ def main() -> int:
         "`pipeline/fetch_audio.py`.\n\n"
         "Bird photos come from Wikimedia Commons; their credits are in `app/src/data/photos.json` and "
         "`app/src/data/lookalike-photos.json`, and on the app's Credits screen.\n\n"
+        "Range maps are drawn from the [eBird Observation Dataset](https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e) "
+        "(Cornell Lab of Ornithology, via GBIF.org, CC BY 4.0), over coastlines and lakes from Natural Earth (public domain).\n\n"
         "| Bird | Recordist | License | Recording |\n|---|---|---|---|\n" + "\n".join(rows) + "\n",
         encoding="utf-8")
 
