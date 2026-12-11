@@ -13,7 +13,7 @@
     "source": "https://commons.wikimedia.org/wiki/File:Male_northern_cardinal_in_Central_Park_(52612).jpg",
     "file": "Male_northern_cardinal_in_Central_Park_(52612).jpg",
     "focusX": 0.48,
-    "focusY": 0.3
+    "focusY": 0.08
   },
   "black-capped-chickadee": {
     "artist": "Mdf",
@@ -365,7 +365,7 @@
     "source": "https://commons.wikimedia.org/wiki/File:Red-bellied_Woodpecker-27527.jpg",
     "file": "Red-bellied_Woodpecker-27527.jpg",
     "focusX": 0.61,
-    "focusY": 0.28
+    "focusY": 0.05
   },
   "northern-flicker": {
     "artist": "Rhododendrites",
@@ -477,7 +477,7 @@
     "source": "https://commons.wikimedia.org/wiki/File:Steller%27s_Jay_flagstaff_arizona.jpg",
     "file": "Steller's_Jay_flagstaff_arizona.jpg",
     "focusX": 0.57,
-    "focusY": 0.31
+    "focusY": 0.12
   },
   "black-headed-grosbeak": {
     "artist": "Alan Vernon",
@@ -620,7 +620,7 @@
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Gavia_immer_-Minocqua,_Wisconsin,_USA_-swimming-8.jpg",
     "file": "Gavia_immer_-Minocqua,_Wisconsin,_USA_-swimming-8.jpg",
-    "focusX": 0.37,
+    "focusX": 0.1,
     "focusY": 0.4
   },
   "red-breasted-nuthatch": {
@@ -708,7 +708,7 @@
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Yellow-Breasted-Chat-Oregon.jpg",
     "file": "Yellow-Breasted-Chat-Oregon.jpg",
-    "focusX": 0.22,
+    "focusX": 0.0,
     "focusY": 0.52
   },
   "warbling-vireo": {
@@ -829,7 +829,7 @@
     "source": "https://commons.wikimedia.org/wiki/File:Orchard_Oriole_by_Dan_Pancamo_1.jpg",
     "file": "Orchard_Oriole_by_Dan_Pancamo_1.jpg",
     "focusX": 0.4,
-    "focusY": 0.28
+    "focusY": 0.0
   },
   "bullocks-oriole": {
     "artist": "Kevin Cole from Pacific Coast, USA (en:User:Kevinlcole)",
