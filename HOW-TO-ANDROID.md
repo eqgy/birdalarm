@@ -4,17 +4,19 @@ No Mac, Apple account or fee is needed. You get a link; opening it on the phone 
 
 ## Make the app
 
-You need [Node.js](https://nodejs.org) and a free [Expo](https://expo.dev) account with access to this project. The project belongs to one Expo account, so either use that one or have its owner invite you (expo.dev → the project → Members).
+You need [Node.js](https://nodejs.org) and a free [Expo](https://expo.dev) account.
 
 ```
 npm install -g eas-cli
+eas login
 cd app
 npm install
-eas login
-eas build --platform android --profile preview
+node scripts/build-android.js
 ```
 
-If it asks to generate a new Android keystore, say yes. After about 15 minutes it prints a link.
+The last command builds from your own Expo account. (The `app.json` in this repo points at the iPhone builds' project, which only its owner can use; the script works around that and puts the file back afterward.)
+
+If it asks to generate a new Android keystore, say yes. When the build finishes, anywhere from 15 minutes to a couple of hours on the free plan, you get a link.
 
 ## Install it
 
