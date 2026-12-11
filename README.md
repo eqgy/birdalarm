@@ -4,7 +4,7 @@
 
 A free, open-source alarm that wakes you to a different real bird song every morning and tells you who was singing. No account, no tracking, no subscription.
 
-Status: ready for its first iPhone build. 69 birds with real songs and photos, multiple alarms with snooze, and a Lock Screen Live Activity. The alarm logic is tested and the app runs in Expo Go; the native iPhone parts (AlarmKit module and widget) are written but haven't been compiled yet. Android isn't started.
+Status: running on iPhone, and on an Android emulator. 114 birds with real songs, photos and range maps; multiple alarms with snooze, a bird journal, practice and a weekly recap, guess mode and a family tree. Everything works offline.
 
 ## Layout
 
@@ -14,8 +14,9 @@ Status: ready for its first iPhone build. 69 birds with real songs and photos, m
 | `pipeline/` | License checker (7 tests), photo fetchers (Wikimedia Commons), audio converter (`fetch_audio.py`), range maps (`make_range_maps.py`), icon generator | Done |
 | `app/` | Expo (React Native) app: Today, Alarm, Birds, Settings, Credits; 69 birds with photos, lookalikes, multiple alarms with snooze | Preview works in Expo Go |
 | `app/modules/dawn-alarm/` | Swift, AlarmKit (iOS 26+) | Written, not yet compiled |
-| Android alarm module | Kotlin, AlarmManager + foreground audio service | Not started |
+| `app/modules/dawn-alarm/android/` | Kotlin: AlarmManager and a foreground service that plays the bird | Tested on an emulator |
 | `HOW-TO-UPLOAD.md` | Building in the cloud and uploading to TestFlight (for the Apple account holder) | Done |
+| `HOW-TO-ANDROID.md` | Making the Android app and installing it from a link | Done |
 | `app/targets/alarm-widget/` | Live Activity shown on the Lock Screen and Dynamic Island while ringing or snoozed | Written, not yet compiled |
 | `app/assets/sounds/`, `app/assets/audio/` | 69 `.caf` alarm sounds (28 s) and `.m4a` playback clips (up to 30 s), from xeno-canto | Done |
 | `birds.json` | The bird library with recordist, license and xeno-canto number for each song | Done, 69 birds |

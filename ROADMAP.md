@@ -24,9 +24,9 @@ The current TestFlight build. It covers multiple alarms with snooze, the bird of
 7. **Favourites.** *(Done.)* Mark birds you love. Any alarm can use one of them instead of the bird of the day, after a warning that your family will hear a different bird.
 8. **Share card.** *(Done: a picture of the bird with a message saying how many times you snoozed. The guess-mode part waits for guess mode.)* A share button opens the iPhone share menu with a small card showing today's bird and how many times you snoozed ("Woke to a Wood Thrush · snoozed twice"). Wordle-style, for the family chat. In guess mode, the card also shows whether you guessed it.
 
-## Android: next
+## Android
 
-Rewrite the alarm part in Kotlin. Needs a Google Play developer account ($25, paid once) and a family member's Android phone for testing.
+*(The alarm is written in Kotlin and works on an Android emulator: it rings on a locked screen, snoozes and survives a restart. It still needs a real phone; see `HOW-TO-ANDROID.md`.)* The widgets are iPhone only for now. A Google Play developer account ($25, paid once) is only needed to list it in the store.
 
 ## v1.2: learning
 

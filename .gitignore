@@ -3,3 +3,5 @@ __pycache__/
 .expo/
 *.log
 pipeline/.cache/
+# build output of the app's own native modules
+app/modules/*/android/build/

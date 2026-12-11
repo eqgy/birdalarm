@@ -1,7 +1,7 @@
 /**
- * JS side of the Aubade alarm module. On an iPhone build it talks to AlarmKit; in Expo Go,
- * on the web and on Android (not written yet) the native module is missing and `DawnAlarm` is null,
- * so callers must check `alarmsAvailable` first.
+ * JS side of the Aubade alarm module. On an iPhone build it talks to AlarmKit (ios/), on an
+ * Android build to AlarmManager (android/). In Expo Go and on the web the native module is missing
+ * and `DawnAlarm` is null, so callers must check `alarmsAvailable` first.
  */
 import { requireOptionalNativeModule } from 'expo';
 
@@ -18,7 +18,7 @@ export interface AlarmRequest {
   birdId?: string;
   /** Minutes Snooze waits; 0 or missing = no Snooze button. */
   snoozeMinutes?: number;
-  /** Stop and the side button snooze instead, and an "I'm up" button turns the alarm off. */
+  /** Stop and the side button (volume buttons on Android) snooze, and "I'm up" turns it off. */
   stopSnoozes?: boolean;
   /** Exact bundled sound filename, or omit for the system alarm sound. */
   sound?: string;

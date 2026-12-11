@@ -53,6 +53,7 @@
       }
     },
     "android": {
+      "package": "io.github.dawnchorus.app",
       "adaptiveIcon": {
         "backgroundColor": "#A9583A",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
