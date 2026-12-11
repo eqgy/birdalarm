@@ -24,7 +24,7 @@ export function Page({ paper, title, current, children }: { paper: Paper; title:
         <NameCollage name={title} seed={title} accent={paper.dayAccent} soft={paper.daySoft} width={Math.min(width - 28, title.length * 40)} dark={paper.dark} />
       </View>
       <View style={{ flex: 1 }} onLayout={(e) => setTop(e.nativeEvent.layout.y)}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           {children}
         </ScrollView>
         <PageFade paper={paper} offset={top} />

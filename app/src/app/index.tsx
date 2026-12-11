@@ -15,6 +15,7 @@ import { AccessibilityInfo, Animated, Platform, type ScrollViewInstance, StyleSh
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { lastFired } from '@shared/queue';
+import { starFor } from '@shared/quiz';
 
 import { Signature } from '@/components/journal/aubade';
 import { LabelTape } from '@/components/journal/bits';
@@ -32,6 +33,7 @@ import { useDark } from '@/components/journal/use-dark';
 import { birdById, birdByName, birdOfDay, familyMates, localDateKey, lookalikePhoto, photoFor, recordingFor, shortArtist, type LibraryBird } from '@/data/birds';
 import { useStore } from '@/state/store';
 import { Text } from '@/components/journal/text';
+import { StarMark } from '@/components/journal/star';
 
 const NATIVE = Platform.OS !== 'web';
 
@@ -161,6 +163,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
   const caption = firstMark ? `${firstMark.charAt(0).toUpperCase()}${firstMark.slice(1)}.` : `The ${bird.commonName}.`;
 
   const fav = settings.favourites.includes(bird.id);
+  const star = starFor(settings.scores[bird.id]);
   const toggleFav = () =>
     update({ favourites: fav ? settings.favourites.filter((id) => id !== bird.id) : [...settings.favourites, bird.id] });
   // Share shows a picture of the bird to send.
@@ -281,7 +284,10 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
                 onZoom={() => setZooming(true)}
               />
             </View>
-            <Text style={[styles.latin, { color: paper.ink2 }]}>{bird.scientificName}</Text>
+            <View style={styles.latinRow}>
+              <Text style={[styles.latin, { flexShrink: 1, color: paper.ink2 }]}>{bird.scientificName}</Text>
+              {star && <StarMark star={star} size={22} />}
+            </View>
 
             <Text style={[styles.hand, { marginTop: 22, color: paper.accent }]}>did you know?</Text>
             <Text style={[styles.fact, { color: paper.ink }]}>{bird.fact}</Text>
@@ -400,7 +406,8 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
 }
 
 const styles = StyleSheet.create({
-  latin: { marginTop: 26, fontFamily: FONT.serifItalic, fontSize: 15, lineHeight: 20 },
+  latinRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 26 },
+  latin: { fontFamily: FONT.serifItalic, fontSize: 15, lineHeight: 20 },
   hand: { fontFamily: FONT.hand, fontSize: 21, lineHeight: 22 },
   fact: { marginTop: 2, fontFamily: FONT.handLight, fontSize: 21, lineHeight: 24 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 24 },

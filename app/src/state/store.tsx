@@ -5,7 +5,8 @@ import { AppState } from 'react-native';
 
 import { dailyBird } from '@shared/daily';
 import { emptyQueue, planTopUp, type QueueState } from '@shared/queue';
-import type { AlarmRule } from '@shared/types';
+import type { Morning, Score } from '@shared/quiz';
+import type { AlarmRule, ScheduledAlarm } from '@shared/types';
 
 import { birdById, birdsFor, detectRegion, type LibraryBird } from '@/data/birds';
 
@@ -31,6 +32,12 @@ export interface Settings {
   favourites: string[];
   /** Birds whose alarm has gone off for you. The Birds page fills them in. */
   met: string[];
+  /** Each morning a bird woke you, oldest first. The weekly recap reads it. */
+  mornings: Morning[];
+  /** Right quiz answers for each bird, which is what earns it a star. */
+  scores: Record<string, Score>;
+  /** The Sunday whose recap you've finished. */
+  recapDone?: string;
   /** How the Birds page is ordered: by name, met ones first, or grouped by family. */
   birdSort: 'name' | 'met' | 'family';
   /** Where you tapped on a range map to say you live: a map and a square on it. Never leaves the phone. */
@@ -49,6 +56,8 @@ const DEFAULT_SETTINGS: Settings = {
   regionConfirmed: false,
   favourites: [],
   met: [],
+  mornings: [],
+  scores: {},
   birdSort: 'name',
   reading: 'journal',
 };
@@ -83,6 +92,16 @@ function timeZone(): string {
   } catch {
     return 'UTC';
   }
+}
+
+/** You've met a bird once its alarm has gone off, and the morning goes in your journal. */
+function record(settings: Settings, rang: ScheduledAlarm[]): Settings {
+  if (!rang.length) return settings;
+  const mornings = [...settings.mornings];
+  for (const a of rang) {
+    if (!mornings.some((m) => m.date === a.localDate && m.birdId === a.birdId)) mornings.push({ date: a.localDate, birdId: a.birdId });
+  }
+  return { ...settings, met: [...new Set([...settings.met, ...rang.map((a) => a.birdId)])], mornings: mornings.slice(-400) };
 }
 
 function topUp(queue: QueueState, settings: Settings, library: LibraryBird[]): QueueState {
@@ -125,11 +144,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const commit = useCallback(
     (changed: Settings) => {
-      // You've met a bird once its alarm has gone off.
-      const rang = latest.current.queue.upcoming.filter((a) => a.fireAt <= Date.now()).map((a) => a.birdId);
-      const nextSettings = rang.every((id) => changed.met.includes(id))
-        ? changed
-        : { ...changed, met: [...new Set([...changed.met, ...rang])] };
+      const nextSettings = record(changed, latest.current.queue.upcoming.filter((a) => a.fireAt <= Date.now()));
       const lib = birdsFor(nextSettings.region === 'auto' ? detected : nextSettings.region, nextSettings.worldwide);
       const nextQueue = topUp(latest.current.queue, nextSettings, lib);
       latest.current = { settings: nextSettings, queue: nextQueue };

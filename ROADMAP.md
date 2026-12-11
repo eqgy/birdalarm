@@ -37,9 +37,9 @@ Rewrite the alarm part in Kotlin. Needs a Google Play developer account ($25, pa
    - The journal starts empty.
 10. **Inactive birds.** Hold a tile for 3 seconds. It fills while you hold, then fades with an "Inactive" label and an undo message. VoiceOver users get the same thing as an action.
 11. **iCloud sync** for the journal and stars, using Apple's key-value store. No server.
-12. **Weekly recap,** the main quiz, on Sunday evening. Type the names of the birds that woke you that week. If fewer than 3 did, it fills in with birds you met earlier. Suggestions come from the whole library after 2 letters. Small spelling mistakes are fine, and naming the right family gets a hint and one more try.
-13. **Practice.** Rounds of 10 songs, only from birds you've met.
-14. **Stars:** none, bronze, silver, gold. Bronze for a right answer anywhere, silver for 3 right in practice or recaps, gold for a right first try in a morning guess on a later morning (so gold needs guess mode). Never lost. Shown on each tile and on the bird's page, with a gold count at the top of Birds.
+12. **Weekly recap,** *(Done: it appears on the Birds page from Sunday 5 pm through Monday.)* the main quiz, on Sunday evening. Type the names of the birds that woke you that week. If fewer than 3 did, it fills in with birds you met earlier. Suggestions come from the whole library after 2 letters. Small spelling mistakes are fine, and naming the right family gets a hint and one more try.
+13. **Practice.** *(Done.)* Rounds of 10 songs, only from birds you've met.
+14. **Stars:** *(Bronze and silver done; gold arrives with guess mode.)* none, bronze, silver, gold. Bronze for a right answer anywhere, silver for 3 right in practice or recaps, gold for a right first try in a morning guess on a later morning (so gold needs guess mode). Never lost. Shown on each tile and on the bird's page, with a gold count at the top of Birds.
 
 ## v1.3: modes
 
