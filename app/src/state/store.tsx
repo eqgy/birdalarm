@@ -29,6 +29,8 @@ export interface Settings {
   regionConfirmed: boolean;
   /** Birds you've marked as favourites. */
   favourites: string[];
+  /** Birds whose alarm has gone off for you. The Birds page fills them in. */
+  met: string[];
   /** How things are lettered: as designed, with one-colour cut-out letters, or easy to read. */
   reading: 'journal' | 'calm' | 'easy';
 }
@@ -42,6 +44,7 @@ const DEFAULT_SETTINGS: Settings = {
   blocked: [],
   regionConfirmed: false,
   favourites: [],
+  met: [],
   reading: 'journal',
 };
 
@@ -116,7 +119,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const latest = useRef({ settings, queue });
 
   const commit = useCallback(
-    (nextSettings: Settings) => {
+    (changed: Settings) => {
+      // You've met a bird once its alarm has gone off.
+      const rang = latest.current.queue.upcoming.filter((a) => a.fireAt <= Date.now()).map((a) => a.birdId);
+      const nextSettings = rang.every((id) => changed.met.includes(id))
+        ? changed
+        : { ...changed, met: [...new Set([...changed.met, ...rang])] };
       const lib = birdsFor(nextSettings.region === 'auto' ? detected : nextSettings.region, nextSettings.worldwide);
       const nextQueue = topUp(latest.current.queue, nextSettings, lib);
       latest.current = { settings: nextSettings, queue: nextQueue };

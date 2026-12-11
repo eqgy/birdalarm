@@ -30,7 +30,7 @@ Rewrite the alarm part in Kotlin. Needs a Google Play developer account ($25, pa
 
 ## v1.2: learning
 
-9. **Journal on the Birds screen.**
+9. **Journal on the Birds screen.** *(Done.)*
    - Birds you haven't met show as silhouettes, with their names. Their pages still open.
    - A bird is met when its alarm goes off, counted once a day.
    - The top reads "Met n of N", where N is the birds that can still wake you plus any already met.

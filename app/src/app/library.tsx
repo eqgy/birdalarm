@@ -1,8 +1,9 @@
-/** Birds: every bird in your library as a postage stamp stuck in the journal. */
+/** Birds: a stamp album. Each bird is a silhouette until its alarm has woken you. */
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 
 import { Signature } from '@/components/journal/aubade';
 import { RubberStamp, TICKET_CREAM } from '@/components/journal/bits';
@@ -17,6 +18,21 @@ import { Text } from '@/components/journal/text';
 const SIDE = 20;
 const GAP = 14;
 
+/** A perched songbird in solid ink, for birds you haven't met. */
+function Silhouette({ flip }: { flip: boolean }) {
+  return (
+    <View style={[StyleSheet.absoluteFill, styles.center]}>
+      <Svg width="82%" height="82%" viewBox="0 0 100 100" style={{ transform: [{ scaleX: flip ? -1 : 1 }] }}>
+        <Path
+          d="M10 84 L33 60 C32 47 40 36 52 32 C54 22 62 16 71 18 C77 19 81 23 82 28 L94 32 L82 37 C83 52 74 65 60 69 C52 71 45 70 41 68 L20 88 Z"
+          fill="#5B5144"
+        />
+        <Path d="M52 68 L51 82 M62 67 L65 82 M30 83 L88 83" stroke="#5B5144" strokeWidth={3.5} strokeLinecap="round" />
+      </Svg>
+    </View>
+  );
+}
+
 export default function LibraryScreen() {
   const { library, settings, region, toggleBlocked } = useStore();
   const paper = useDayPaper();
@@ -25,20 +41,23 @@ export default function LibraryScreen() {
   // Three across, so about a dozen birds fit on one screen.
   const tile = Math.floor((Math.min(width, 560) - 2 * SIDE - 2 * GAP) / 3);
   const where = settings.worldwide || !region ? 'from around the world' : `from ${REGION_NAMES[region]}`;
+  // Out of every bird that can still wake you, plus any you've met that no longer can.
+  const possible = new Set([...library.map((b) => b.id).filter((id) => !settings.blocked.includes(id)), ...settings.met]);
 
   return (
     <Page paper={paper} title="Birds" current="birds">
       <View style={[styles.body, { paddingBottom: insets.bottom + 20 }]}>
         <Text style={[styles.hand, { color: paper.accent }]}>
-          {library.length} birds {where}
+          met {settings.met.length} of {possible.size} birds {where}
         </Text>
         <Text style={[styles.note, { color: paper.ink2 }]}>
-          Tap a bird to read about it. Press and hold one to turn it off, so it won&apos;t wake you.
+          A bird fills in once it has woken you. Tap one to read about it, or press and hold to turn it off.
         </Text>
         <View style={styles.grid}>
           {library.map((bird) => {
             const on = !settings.blocked.includes(bird.id);
             const fav = settings.favourites.includes(bird.id);
+            const met = settings.met.includes(bird.id);
             const photo = photoFor(bird.id);
             // Each stamp was stuck down a little differently.
             const tilt = ((hashStr(bird.id) % 9) - 4) * 0.7;
@@ -49,7 +68,7 @@ export default function LibraryScreen() {
                 onLongPress={() => toggleBlocked(bird.id)}
                 delayLongPress={600}
                 accessibilityRole="link"
-                accessibilityLabel={`${bird.commonName}${on ? '' : ', off'}`}
+                accessibilityLabel={`${bird.commonName}${met ? '' : ', not met yet'}${on ? '' : ', off'}`}
                 accessibilityHint={on ? 'Hold to turn off' : 'Hold to turn back on'}
                 accessibilityActions={[{ name: 'longpress', label: on ? 'Turn off' : 'Turn on' }]}
                 onAccessibilityAction={() => toggleBlocked(bird.id)}
@@ -68,7 +87,12 @@ export default function LibraryScreen() {
                     },
                   ]}>
                   <View style={styles.photo}>
-                    {photo && (
+                    {!met && (
+                      <View style={[StyleSheet.absoluteFill, { opacity: on ? 1 : 0.3 }]}>
+                        <Silhouette flip={hashStr(bird.id) % 2 === 0} />
+                      </View>
+                    )}
+                    {met && photo && (
                       <Image
                         source={photo.source}
                         style={[StyleSheet.absoluteFill, { opacity: on ? 1 : 0.3 }]}
