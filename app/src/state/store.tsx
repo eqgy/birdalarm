@@ -3,12 +3,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
-import { dailyBird } from '@shared/daily';
+import { dailyBird, isNightHour } from '@shared/daily';
 import { emptyQueue, planTopUp, type QueueState } from '@shared/queue';
 import type { Morning, Score } from '@shared/quiz';
 import type { AlarmRule, ScheduledAlarm } from '@shared/types';
 
-import { birdById, birdsFor, detectRegion, type LibraryBird } from '@/data/birds';
+import { birdById, birdsFor, detectRegion, isNightBird, type LibraryBird } from '@/data/birds';
 
 import { useAlarmSync, type AlarmSyncStatus } from './alarm-sync';
 import { useWidgetSync } from './widget-sync';
@@ -109,6 +109,7 @@ function topUp(queue: QueueState, settings: Settings, library: LibraryBird[]): Q
   // Never let "everything is skipped" leave you with no alarm.
   const blockedAll = ids.every((id) => settings.blocked.includes(id));
   const blocked = new Set(blockedAll ? [] : settings.blocked);
+  const nightIds = library.filter(isNightBird).map((b) => b.id);
   // Keep the total number of alarms on the phone around 30 however many alarms you set:
   // each alarm gets its share of the dealt mornings and of the backups.
   const active = Math.max(1, settings.rules.filter((r) => r.enabled && r.days.length).length);
@@ -124,10 +125,12 @@ function topUp(queue: QueueState, settings: Settings, library: LibraryBird[]): Q
     rng: Math.random,
     backupBirdId: ids[0],
     // Everyone hears the same bird on the same date (shared/src/daily.ts), unless you've given
-    // an alarm a bird of its own.
+    // an alarm a bird of its own. Alarms set at night share a night bird the same way.
     birdForDate: (date, ruleId) => {
-      const own = settings.rules.find((r) => r.id === ruleId)?.birdId;
-      return own && birdById(own) ? own : dailyBird(date, ids, blocked);
+      const rule = settings.rules.find((r) => r.id === ruleId);
+      if (rule?.birdId && birdById(rule.birdId)) return rule.birdId;
+      const night = rule && isNightHour(rule.hour) ? dailyBird(date, nightIds, blocked) : undefined;
+      return night ?? dailyBird(date, ids, blocked);
     },
   }).state;
 }

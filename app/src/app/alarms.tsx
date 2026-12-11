@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { isNightHour } from '@shared/daily';
 import { coverageEnds } from '@shared/queue';
 import type { AlarmRule } from '@shared/types';
 
@@ -22,6 +23,8 @@ import { Text } from '@/components/journal/text';
 const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const SNOOZE_OPTIONS = [0, 5, 9, 15];
+/** What you can hit without looking, which is different on each kind of phone. */
+const STOPPERS = Platform.OS === 'android' ? 'The volume buttons' : 'Stop and the side button';
 
 const fmtDate = (ms: number) =>
   new Date(ms).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
@@ -69,6 +72,7 @@ function BirdPick({ rule, paper }: { rule: AlarmRule; paper: Paper }) {
   // A favourite you've tapped but not yet agreed to.
   const [asking, setAsking] = useState<LibraryBird>();
   const own = birdById(rule.birdId);
+  const usual = isNightHour(rule.hour) ? 'tonight’s night bird' : 'the bird of the day';
   // The alarm's bird stays in the list even if you've since un-favourited it.
   const ids = own && !settings.favourites.includes(own.id) ? [own.id, ...settings.favourites] : settings.favourites;
   const choices = ids.flatMap((id) => birdById(id) ?? []);
@@ -87,11 +91,11 @@ function BirdPick({ rule, paper }: { rule: AlarmRule; paper: Paper }) {
         onPress={() => (open ? close() : setOpen(true))}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        accessibilityLabel={`Wakes you with ${own ? `the ${own.commonName}` : 'the bird of the day'}. Change`}
+        accessibilityLabel={`Wakes you with ${own ? `the ${own.commonName}` : usual}. Change`}
         style={styles.pickHead}>
         <View style={{ flex: 1 }}>
           <Text style={[styles.mono, { color: paper.ink2 }]}>WAKES YOU WITH</Text>
-          <Text style={[styles.pickName, { color: paper.ink }]}>{own?.commonName ?? 'The bird of the day'}</Text>
+          <Text style={[styles.pickName, { color: paper.ink }]}>{own?.commonName ?? usual.charAt(0).toUpperCase() + usual.slice(1)}</Text>
         </View>
         <Text style={[styles.mono, { color: paper.accent }]}>{open ? 'CLOSE' : 'CHANGE'}</Text>
       </Press>
@@ -107,7 +111,7 @@ function BirdPick({ rule, paper }: { rule: AlarmRule; paper: Paper }) {
       {open && !asking && (
         <>
           <View style={styles.pickChoices}>
-            <Choice paper={paper} label="BIRD OF THE DAY" selected={!own} onPress={() => choose(undefined)} />
+            <Choice paper={paper} label={isNightHour(rule.hour) ? 'NIGHT BIRD' : 'BIRD OF THE DAY'} selected={!own} onPress={() => choose(undefined)} />
             {choices.map((b) => (
               <Choice key={b.id} paper={paper} label={b.commonName.toUpperCase()} selected={own?.id === b.id} onPress={() => (own?.id === b.id ? close() : setAsking(b))} />
             ))}
@@ -228,8 +232,8 @@ export default function AlarmsScreen() {
 
         <Text style={note}>
           {alarmSync.kind === 'unavailable' &&
-            (Platform.OS === 'ios' && Constants.executionEnvironment !== ExecutionEnvironment.StoreClient
-              ? "This copy of the app can't ring. It was built without its alarm code (modules/dawn-alarm/ios)."
+            (Platform.OS !== 'web' && Constants.executionEnvironment !== ExecutionEnvironment.StoreClient
+              ? "This copy of the app can't ring. It was built without its alarm code (modules/dawn-alarm)."
               : "This is a preview, so it won't ring. The installed app will.")}
           {alarmSync.kind === 'syncing' && 'Setting your alarms…'}
           {alarmSync.kind === 'ok' && 'All set on this phone.'}
@@ -261,8 +265,10 @@ export default function AlarmsScreen() {
               <Hand paper={paper}>stop snoozes too</Hand>
               <Text style={[styles.stopNote, { color: paper.ink }]}>
                 {settings.stopSnoozes
-                  ? 'Stop and the side button snooze. Tap “I’m up” to turn the alarm off.'
-                  : 'Stop and the side button turn the alarm off.'}
+                  ? `${STOPPERS} snooze. Tap “I’m up” to turn the alarm off.`
+                  : Platform.OS === 'android'
+                    ? 'The volume buttons just change the volume. Tap “Stop” to turn the alarm off.'
+                    : `${STOPPERS} turn the alarm off.`}
               </Text>
             </View>
             <Toggle paper={paper} label="Stop snoozes too" value={settings.stopSnoozes} onChange={(stopSnoozes) => update({ stopSnoozes })} />

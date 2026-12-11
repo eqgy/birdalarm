@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dailyBird, dailyOrder, dayNumber, emptyQueue, localToUtc, planTopUp } from "../src";
+import { dailyBird, dailyOrder, dayNumber, emptyQueue, isNightHour, localToUtc, planTopUp } from "../src";
 import { NY, birds, mulberry32, rule } from "./helpers";
 
 const dates = (from: string, count: number) => {
@@ -36,6 +36,12 @@ describe("dailyBird", () => {
   it("counts days from the calendar date", () => {
     expect(dayNumber("1970-01-02")).toBe(1);
     expect(dayNumber("2026-11-21") - dayNumber("2026-11-20")).toBe(1);
+  });
+});
+
+describe("isNightHour", () => {
+  it("is 9 pm up to 4 am", () => {
+    expect([20, 21, 23, 0, 3, 4, 7].map(isNightHour)).toEqual([false, true, true, true, true, false, false]);
   });
 });
 

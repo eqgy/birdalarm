@@ -112,6 +112,10 @@ export function birdsFor(region: string | undefined, worldwide: boolean): Librar
 
 export const birdById = (id: string | undefined) => BIRDS.find((b) => b.id === id);
 
+const NIGHT_GROUPS = ['Owl', 'Night singer', 'Night caller'];
+/** Whether a bird is one you might hear after dark. Alarms set at night pick from these. */
+export const isNightBird = (b: LibraryBird) => (b.groups ?? []).some((g) => NIGHT_GROUPS.includes(g));
+
 export const birdByName = (name: string) => BIRDS.find((b) => b.commonName === name);
 
 /** Other birds from the same family, out of the given list (the birds in your region by default). */

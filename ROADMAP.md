@@ -44,7 +44,7 @@ Rewrite the alarm part in Kotlin. Needs a Google Play developer account ($25, pa
 ## v1.3: modes
 
 15. **Guess mode,** off by default. When it's on, the widget, alarm, snooze screen and Today page hide the bird until you guess it or tap "Show me". If you never open the app, the widget shows the bird at sunset.
-16. **Night mode.** Alarms set between 9 pm and 4 am play a night bird, such as an owl or nightjar. Everyone gets the same one that night.
+16. **Night mode.** *(Done.)* Alarms set between 9 pm and 4 am play a night bird, such as an owl or nightjar. Everyone gets the same one that night.
 17. **Bedtime chirp,** off by default. A quiet notification with a soft bird call at a bedtime you set.
 
 ## Later, no date
