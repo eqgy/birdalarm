@@ -16,7 +16,7 @@ The current TestFlight build. It covers multiple alarms with snooze, the bird of
 ## v1.1: quick wins
 
 1. **Photo crops.** *(Done.)* Every photo has a point marking where the bird is (`focusX` and `focusY` in `app/src/data/photos.json`), so crops keep its head in view. Change those two numbers to adjust one bird, then run `python pipeline/make_widget_photos.py`.
-2. **56 more North American birds.** *(30 added. 14 more are written up in `pipeline/pending-birds.json` and need a good song with an open license: Canyon Wren, Varied Thrush, Olive-sided Flycatcher, Bobolink, Lark Sparrow, California Scrub Jay, Red-tailed Hawk, White-winged Dove, Eastern Whip-poor-will, Chuck-will's-widow, Common Poorwill, American Barn Owl, Northern Saw-whet Owl and Western Screech Owl. 12 have nothing yet: Cactus Wren, American Redstart, Pine Warbler, Northern Parula, Brown-headed Cowbird, Orchard Oriole, Bullock's Oriole, Lazuli Bunting, Summer Tanager, Common Raven, Eastern Screech Owl and Common Nighthawk.)* The 50 already picked, plus 6 night birds: Common Nighthawk, Chuck-will's-widow, Barn Owl, Northern Saw-whet Owl, Western Screech Owl and Common Poorwill.
+2. **56 more North American birds.** *(45 added. 14 more are written up in `pipeline/pending-birds.json` and still need a good song with an open license: Canyon Wren, Varied Thrush, Olive-sided Flycatcher, Bobolink, Lark Sparrow, California Scrub Jay, Red-tailed Hawk, White-winged Dove, Eastern Whip-poor-will, Chuck-will's-widow, Common Poorwill, American Barn Owl, Northern Saw-whet Owl and Western Screech Owl. Cactus Wren and Common Nighthawk aren't written up yet.)* The 50 already picked, plus 6 night birds: Common Nighthawk, Chuck-will's-widow, Barn Owl, Northern Saw-whet Owl, Western Screech Owl and Common Poorwill.
 3. **Gentle start.** *(Done.)* Every song starts at about 15% volume and reaches full volume after 20 seconds. Always on. The fade is built into the song files, because AlarmKit can't fade the volume.
 4. **Region on first launch.** *(Done.)* Detect the region and ask the user to confirm it.
 5. **Show the bird when the alarm rings.** *(Name as title and photo in the ringing Live Activity done; the after-Stop Live Activity needs a test build.)* Unless guess mode is on, the alarm's title is the bird's name instead of "Good morning". After Stop, a Live Activity shows the bird's photo for a couple of minutes, if iOS allows the app to start one without a server. The first step is a test build to find out whether that works and how big a photo a Live Activity can show.
@@ -49,7 +49,7 @@ Rewrite the alarm part in Kotlin. Needs a Google Play developer account ($25, pa
 
 ## Later, no date
 
-- Family tree: a diagram (a phylogenetic tree) showing how closely related the birds are, so you can see, say, that two of your morning birds are close cousins.
+- Family tree: *(Done.)* a page, reached from Birds, showing how closely related the birds are.
 - App Store decision, after family use.
 - More birds, 40 to 60 at a time. Europe stays at its 14 birds.
 - Paid packs: birds from other regions or curated themes, one-time purchases only. Only after a public release.

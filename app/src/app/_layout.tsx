@@ -26,6 +26,7 @@ function Shell() {
             <TabTrigger name="today" href="/" />
             <TabTrigger name="alarms" href="/alarms" />
             <TabTrigger name="library" href="/library" />
+            <TabTrigger name="tree" href="/tree" />
             <TabTrigger name="settings" href="/settings" />
           </TabList>
         </Tabs>
