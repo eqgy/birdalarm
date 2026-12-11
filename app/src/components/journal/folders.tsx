@@ -20,7 +20,7 @@ import Svg, { Path } from 'react-native-svg';
 import { Press } from '@/components/ui';
 import { type Focus, focusOf } from '@/data/birds';
 
-import { DashedRule, DOT_GAP, Dots, Hand, MaskingTape, Postmark, RubberStamp, TICKET_CREAM, TicketShape } from './bits';
+import { DashedRule, DOT_GAP, Dots, Hand, LabelTape, MaskingTape, Postmark, RubberStamp, TICKET_CREAM, TicketShape } from './bits';
 import { FONT, ICONS, rgba, type Paper } from './paper';
 import { RangeMap } from './range-map';
 import { PaperTexture } from './texture';
@@ -146,8 +146,9 @@ export function PinnedFolder({ index, label, bg, paper, width, margin, fold, top
   });
   return (
     <>
-    {/* Straight, like the folder it fades into, and starting a little under the tab's crooked edge. */}
-    <FolderFade bg={bg} paper={paper} fold={fold} top={top + HEADER_H + 6} bodyTop={naturalY + HEADER_H} rest={rest} scrollY={scrollY} />
+    {/* Straight, like the folder it fades into. It starts up behind the tab: Android trims the
+        bottom of the tab's crooked edge, and whatever scrolls under would show in the gap. */}
+    <FolderFade bg={bg} paper={paper} fold={fold} top={top + HEADER_H - 14} bodyTop={naturalY + HEADER_H} rest={rest} scrollY={scrollY} />
     <Animated.View
       pointerEvents="box-none"
       style={{ position: 'absolute', left: 0, right: 0, top, height: HEADER_H, transform: [{ translateY }, { rotate: TILT[index]! }], transformOrigin: '50% 100%' }}>
@@ -164,10 +165,10 @@ export function PinnedFolder({ index, label, bg, paper, width, margin, fold, top
   );
 }
 
-const FADE_H = 52;
+const FADE_H = 72;
 /** The top of the fade is solid, to cover the page right up to the tab's edge. */
-const FADE_SOLID = 16;
-const DOT_STRIPS = 8;
+const FADE_SOLID = 36;
+const DOT_STRIPS = 12;
 
 /**
  * Once a tab has come to rest, its folder fades out as it slides underneath. A smooth gradient
@@ -502,9 +503,11 @@ export interface Mate {
   open: () => void;
 }
 
-export function VisualPage({ paper, name, marks, plumage, photo, focus, lookalikes, family, mates, nameNote }: {
+export function VisualPage({ paper, name, marks, plumage, photo, focus, lookalikes, family, mates, nameNote, onTree }: {
   paper: Paper; name: string; marks?: string[]; plumage?: string; photo?: number; focus?: Focus;
   lookalikes: Lookalike[]; family?: string; mates: Mate[]; nameNote?: string;
+  /** Shows this bird and its lookalikes on the family tree. */
+  onTree: () => void;
 }) {
   return (
     <>
@@ -557,6 +560,17 @@ export function VisualPage({ paper, name, marks, plumage, photo, focus, lookalik
           <Text style={{ marginTop: 12, color: paper.ink, fontFamily: FONT.sans, fontSize: 15, lineHeight: 22 }}>{l.tell}</Text>
         </View>
       ))}
+      <View style={{ marginTop: 28, alignItems: 'center' }}>
+        <LabelTape
+          color={paper.dayAccent}
+          ink="#FFFFFF"
+          height={36}
+          size={12}
+          tilt="-1deg"
+          label={lookalikes.length ? 'SEE THEM ON THE FAMILY TREE' : 'SEE IT ON THE FAMILY TREE'}
+          onPress={onTree}
+        />
+      </View>
       {family && (
         <>
           <Hand paper={paper} style={{ marginTop: 30 }}>family</Hand>

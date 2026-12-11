@@ -11,7 +11,7 @@
  */
 import { Image } from 'expo-image';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, G, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { type Focus, focusOf } from '@/data/birds';
@@ -212,6 +212,10 @@ export function Clipping({
   }, [key, still, run]);
   // With Reduce Motion it is simply flat.
   const at = still ? END : t;
+  const settled = at >= END;
+  // Android holds on to the first clip shape it's given, which left the ball's shadow mask over
+  // the flat photo. So it waits for the paper to lie flat, then draws the shadow from scratch.
+  const shadowed = settled || Platform.OS !== 'android';
 
   const shapes = useMemo(() => clippingShapes(date, W), [date, W]);
   const crease = useMemo(() => {
@@ -271,6 +275,7 @@ export function Clipping({
           {paper.dark && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: paper.paperDim }]} />}
         </View>
         <Svg
+          key={settled ? 'flat' : 'moving'}
           pointerEvents="none"
           style={{ position: 'absolute', left: -M, top: -M }}
           width={W + 2 * M}
@@ -282,11 +287,13 @@ export function Clipping({
             </ClipPath>
           </Defs>
           <Path d={`${outer(1)} ${inside}`} fill={paper.paper} fillRule="evenodd" />
-          <G clipPath={`url(#${clipId})`}>
-            <Path d={toPath(outline, 0, 7)} fill={shadow} opacity={0.5} />
-            <Path d={toPath(outline, 0, 4)} fill={shadow} opacity={0.8} />
-            <Path d={toPath(outline, 0, 1.5)} fill={shadow} />
-          </G>
+          {shadowed && (
+            <G clipPath={`url(#${clipId})`}>
+              <Path d={toPath(outline, 0, 7)} fill={shadow} opacity={0.5} />
+              <Path d={toPath(outline, 0, 4)} fill={shadow} opacity={0.8} />
+              <Path d={toPath(outline, 0, 1.5)} fill={shadow} />
+            </G>
+          )}
           {/* A hairline where the scissors went, so pale photos still have an edge. */}
           <Path d={inside} fill="none" stroke="rgba(40,30,20,0.08)" strokeWidth={0.6} />
         </Svg>

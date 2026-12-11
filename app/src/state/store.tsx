@@ -197,6 +197,38 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const mystery =
     settings.guessMode && rang && rang.localDate === localDateKey() && rang.id !== settings.revealed && birdById(rang.birdId) ? rang : undefined;
 
+  // The actions never change identity, so a screen that only uses them doesn't redraw for them.
+  const update = useCallback((patch: Partial<Settings>) => commit({ ...latest.current.settings, ...patch }), [commit]);
+  const updateRule = useCallback(
+    (id: string, patch: Partial<AlarmRule>) => {
+      const s = latest.current.settings;
+      commit({ ...s, rules: s.rules.map((r) => (r.id === id ? { ...r, ...patch } : r)) });
+    },
+    [commit],
+  );
+  const addRule = useCallback(() => {
+    const s = latest.current.settings;
+    const id = `alarm-${Date.now().toString(36)}`;
+    const rule: AlarmRule = { id, hour: 8, minute: 30, days: [0, 6], skipDates: [], enabled: true };
+    commit({ ...s, rules: [...s.rules, rule] });
+    return id;
+  }, [commit]);
+  const removeRule = useCallback(
+    (id: string) => {
+      const s = latest.current.settings;
+      commit({ ...s, rules: s.rules.filter((r) => r.id !== id) });
+    },
+    [commit],
+  );
+  const toggleBlocked = useCallback(
+    (id: string) => {
+      const s = latest.current.settings;
+      const blocked = s.blocked.includes(id) ? s.blocked.filter((b) => b !== id) : [...s.blocked, id];
+      commit({ ...s, blocked });
+    },
+    [commit],
+  );
+
   const store = useMemo<Store>(
     () => ({
       ready,
@@ -206,31 +238,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       detectedRegion: detected,
       library,
       mystery,
-      update: (patch) => commit({ ...latest.current.settings, ...patch }),
-      updateRule: (id, patch) => {
-        const s = latest.current.settings;
-        commit({ ...s, rules: s.rules.map((r) => (r.id === id ? { ...r, ...patch } : r)) });
-      },
-      addRule: () => {
-        const s = latest.current.settings;
-        const id = `alarm-${Date.now().toString(36)}`;
-        const rule: AlarmRule = { id, hour: 8, minute: 30, days: [0, 6], skipDates: [], enabled: true };
-        commit({ ...s, rules: [...s.rules, rule] });
-        return id;
-      },
-      removeRule: (id) => {
-        const s = latest.current.settings;
-        commit({ ...s, rules: s.rules.filter((r) => r.id !== id) });
-      },
+      update,
+      updateRule,
+      addRule,
+      removeRule,
+      toggleBlocked,
       alarmSync: sync.status,
       retryAlarmSync: sync.retry,
-      toggleBlocked: (id) => {
-        const s = latest.current.settings;
-        const blocked = s.blocked.includes(id) ? s.blocked.filter((b) => b !== id) : [...s.blocked, id];
-        commit({ ...s, blocked });
-      },
     }),
-    [ready, settings, queue, region, detected, library, mystery, commit, sync.status, sync.retry],
+    [ready, settings, queue, region, detected, library, mystery, update, updateRule, addRule, removeRule, toggleBlocked, sync.status, sync.retry],
   );
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;

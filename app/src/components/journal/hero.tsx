@@ -15,7 +15,7 @@ import { FONT, type Paper } from './paper';
 import { Text } from './text';
 
 /** Space the clipping area takes on the page. */
-const AREA_H = 12 + 280 + 18;
+export const AREA_H = 12 + 280 + 18;
 
 /**
  * The clipping, with the date stamp on its corner, the play button on its bottom right corner,

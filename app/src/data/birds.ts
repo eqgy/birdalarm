@@ -110,13 +110,17 @@ export function birdsFor(region: string | undefined, worldwide: boolean): Librar
   return local.length ? local : BIRDS;
 }
 
-export const birdById = (id: string | undefined) => BIRDS.find((b) => b.id === id);
+// Looked up all over the app, often for every bird on screen, so they're indexed once.
+const BY_ID = new Map(BIRDS.map((b) => [b.id, b]));
+const BY_NAME = new Map(BIRDS.map((b) => [b.commonName, b]));
+
+export const birdById = (id: string | undefined) => (id ? BY_ID.get(id) : undefined);
 
 const NIGHT_GROUPS = ['Owl', 'Night singer', 'Night caller'];
 /** Whether a bird is one you might hear after dark. Alarms set at night pick from these. */
 export const isNightBird = (b: LibraryBird) => (b.groups ?? []).some((g) => NIGHT_GROUPS.includes(g));
 
-export const birdByName = (name: string) => BIRDS.find((b) => b.commonName === name);
+export const birdByName = (name: string) => BY_NAME.get(name);
 
 /** Other birds from the same family, out of the given list (the birds in your region by default). */
 export const familyMates = (bird: LibraryBird, among: LibraryBird[] = BIRDS) =>

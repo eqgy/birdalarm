@@ -101,7 +101,17 @@ export function rgba(hex: string, alpha: number) {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
 }
 
+const made = new Map<string, Paper>();
+
+/** One object per bird and mode, so screens can tell that nothing changed and skip redrawing. */
 export function paperFor(birdId: string, dark: boolean): Paper {
+  const key = `${birdId}/${dark}`;
+  let paper = made.get(key);
+  if (!paper) made.set(key, (paper = mix(birdId, dark)));
+  return paper;
+}
+
+function mix(birdId: string, dark: boolean): Paper {
   const [dayAccent, daySoft, nightAccent, nightSoft] = HUES[BIRD_HUE[birdId] ?? 'brown'];
   const base = dark ? DARK : LIGHT;
   return {

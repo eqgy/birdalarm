@@ -24,7 +24,7 @@ import { NameCollage } from '@/components/journal/collage';
 import {
   FolderBody, FolderHeader, HEADER_H, LocationPage, PILE_STEP, PinnedFolder, pileTop, TUCK, SongPage, VisualPage, type Song,
 } from '@/components/journal/folders';
-import { ClippingArea } from '@/components/journal/hero';
+import { AREA_H, ClippingArea } from '@/components/journal/hero';
 import { FONT, paperFor } from '@/components/journal/paper';
 import { PaperTexture } from '@/components/journal/texture';
 import { PhotoZoom } from '@/components/journal/photo-zoom';
@@ -186,6 +186,15 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
   const count = folders.length;
   // The opening part of the page is tall enough that all three tabs start in the pile.
   const heroMin = pileTop(0, count, viewH, lift) - topH + 2;
+  // On a shorter screen the photo shrinks, so the tabs don't cover the buttons under it.
+  // `others` is the height of everything around the photo; the room left over is worked out
+  // fresh each time, since the name above can still be growing when this is first measured.
+  const [others, setOthers] = useState<number>();
+  const fit = others === undefined ? 1 : Math.max(0.6, Math.min(1, (heroMin - others) / AREA_H));
+  const measureHero = (height: number) => {
+    const next = height - AREA_H * fit;
+    if (others === undefined || Math.abs(next - others) > 2) setOthers(next);
+  };
   // Worked out from heights, because the web only reports a layout when something changes size, not when it moves.
   const headerY: (number | undefined)[] = [];
   let y = heroH === undefined ? undefined : topH + heroH;
@@ -250,6 +259,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
       family={bird.family}
       mates={mates}
       nameNote={bird.nameNote}
+      onTree={() => router.navigate({ pathname: '/tree', params: { bird: bird.id } })}
     />,
   ];
 
@@ -265,8 +275,9 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
         contentContainerStyle={{ paddingTop: topH }}>
         <View style={{ minHeight: heroMin }} onLayout={(e) => setHeroH(e.nativeEvent.layout.height)}>
 
-          <View style={{ paddingHorizontal: MARGIN, paddingTop: 20, paddingBottom: 32 }}>
-            <View>
+          <View onLayout={(e) => measureHero(e.nativeEvent.layout.height)} style={{ paddingHorizontal: MARGIN, paddingTop: fit < 1 ? 10 : 20, paddingBottom: fit < 1 ? 8 : 32 }}>
+            {/* Scaling doesn't change the space it takes up, so the margins take the slack. */}
+            <View style={{ transform: [{ scale: fit }], marginVertical: (-AREA_H * (1 - fit)) / 2 }}>
               <ClippingArea
                 width={cw}
                 paper={paper}
@@ -287,15 +298,15 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
                 onZoom={() => setZooming(true)}
               />
             </View>
-            <View style={styles.latinRow}>
+            <View style={[styles.latinRow, fit < 1 && { marginTop: 14 }]}>
               <Text style={[styles.latin, { flexShrink: 1, color: paper.ink2 }]}>{bird.scientificName}</Text>
               {star && <StarMark star={star} size={22} />}
             </View>
 
-            <Text style={[styles.hand, { marginTop: 22, color: paper.accent }]}>did you know?</Text>
+            <Text style={[styles.hand, { marginTop: fit < 1 ? 12 : 22, color: paper.accent }]}>did you know?</Text>
             <Text style={[styles.fact, { color: paper.ink }]}>{bird.fact}</Text>
 
-            <View style={styles.actions}>
+            <View style={[styles.actions, fit < 1 && { marginTop: 14 }]}>
               <LabelTape
                 color={paper.tapeB}
                 ink={paper.tapeBInk}

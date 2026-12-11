@@ -1,17 +1,17 @@
 /** Birds: a stamp album. Each bird is a silhouette until its alarm has woken you. */
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
 import { Animated, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
 
-import { openRecap, starFor } from '@shared/quiz';
+import { openRecap, starFor, type Star } from '@shared/quiz';
 
 import { Signature } from '@/components/journal/aubade';
 import { Hand, LabelTape, RubberStamp, TICKET_CREAM } from '@/components/journal/bits';
 import { Page } from '@/components/journal/page';
 import { FONT, hashStr, type Paper } from '@/components/journal/paper';
+import { Silhouette } from '@/components/journal/silhouette';
 import { StarMark } from '@/components/journal/star';
 import { useDayPaper } from '@/components/journal/use-day-paper';
 import { Press, tapFeedback } from '@/components/ui';
@@ -32,55 +32,69 @@ const SORTS = [
 
 const byName = (a: LibraryBird, b: LibraryBird) => a.commonName.localeCompare(b.commonName);
 
+interface Section {
+  title?: string;
+  birds: LibraryBird[];
+}
+
 /** The library in the order you picked, split under headings where that order has them. */
-function sections(library: LibraryBird[], sort: 'name' | 'met' | 'family', met: string[]): { title?: string; birds: LibraryBird[] }[] {
+function sections(library: LibraryBird[], sort: 'name' | 'met' | 'family', met: Set<string>): Section[] {
   const all = [...library].sort(byName);
   if (sort === 'met') {
-    const yes = all.filter((b) => met.includes(b.id));
-    const no = all.filter((b) => !met.includes(b.id));
+    const yes = all.filter((b) => met.has(b.id));
+    const no = all.filter((b) => !met.has(b.id));
     return [
       { title: `met · ${yes.length}`, birds: yes },
       { title: `not met yet · ${no.length}`, birds: no },
     ];
   }
   if (sort === 'family') {
-    const families = [...new Set(all.map((b) => b.family ?? 'Others'))].sort();
-    return families.map((f) => {
-      const birds = all.filter((b) => (b.family ?? 'Others') === f);
-      return { title: `${f.toLowerCase()} · ${birds.length}`, birds };
-    });
+    const families = new Map<string, LibraryBird[]>();
+    for (const b of all) {
+      const family = b.family ?? 'Others';
+      if (!families.has(family)) families.set(family, []);
+      families.get(family)!.push(b);
+    }
+    return [...families].sort(([a], [b]) => a.localeCompare(b)).map(([f, birds]) => ({ title: `${f.toLowerCase()} · ${birds.length}`, birds }));
   }
   return [{ birds: all }];
 }
 
-/** A perched songbird in solid ink, for birds you haven't met. */
-function Silhouette({ flip }: { flip: boolean }) {
-  return (
-    <View style={[StyleSheet.absoluteFill, styles.center]}>
-      <Svg width="82%" height="82%" viewBox="0 0 100 100" style={{ transform: [{ scaleX: flip ? -1 : 1 }] }}>
-        <Path
-          d="M10 84 L33 60 C32 47 40 36 52 32 C54 22 62 16 71 18 C77 19 81 23 82 28 L94 32 L82 37 C83 52 74 65 60 69 C52 71 45 70 41 68 L20 88 Z"
-          fill="#5B5144"
-        />
-        <Path d="M52 68 L51 82 M62 67 L65 82 M30 83 L88 83" stroke="#5B5144" strokeWidth={3.5} strokeLinecap="round" />
-      </Svg>
-    </View>
-  );
+/** How many stamps to put up straight away: a couple of screens' worth. */
+const FIRST = 24;
+
+/** The sections cut off after `limit` birds. */
+function upTo(list: Section[], limit: number): Section[] {
+  const out: Section[] = [];
+  let left = limit;
+  for (const section of list) {
+    if (left <= 0) break;
+    out.push({ title: section.title, birds: section.birds.slice(0, left) });
+    left -= section.birds.length;
+  }
+  return out;
 }
 
-function Stamp({ bird, tile, paper, onToggle }: { bird: LibraryBird; tile: number; paper: Paper; onToggle: (bird: LibraryBird) => void }) {
-  const { settings, mystery } = useStore();
-  const on = !settings.blocked.includes(bird.id);
+/**
+ * One bird's stamp. It takes plain values instead of reading the store, and is memoised, so
+ * changing one bird redraws one stamp rather than all of them.
+ */
+const Stamp = memo(function Stamp({ bird, tile, paper, on, fav, met, star, onToggle }: {
+  bird: LibraryBird;
+  tile: number;
+  paper: Paper;
+  on: boolean;
+  fav: boolean;
+  met: boolean;
+  star: Star | undefined;
+  onToggle: (bird: LibraryBird, wasOn: boolean) => void;
+}) {
   // Fills the stamp from the bottom while you hold it.
   const [hold] = useState(() => new Animated.Value(0));
   const fill = (to: number) => {
     hold.stopAnimation();
     Animated.timing(hold, { toValue: to, duration: to ? HOLD_MS - 150 : 150, delay: to ? 150 : 0, useNativeDriver: false }).start();
   };
-  const fav = settings.favourites.includes(bird.id);
-  // This morning's bird doesn't fill in until you've guessed it, which would give it away.
-  const met = settings.met.includes(bird.id) && mystery?.birdId !== bird.id;
-  const star = starFor(settings.scores[bird.id]);
   const photo = photoFor(bird.id);
   // Each stamp was stuck down a little differently.
   const tilt = ((hashStr(bird.id) % 9) - 4) * 0.7;
@@ -92,14 +106,14 @@ function Stamp({ bird, tile, paper, onToggle }: { bird: LibraryBird; tile: numbe
       onLongPress={() => {
         tapFeedback();
         fill(0);
-        onToggle(bird);
+        onToggle(bird, on);
       }}
       delayLongPress={HOLD_MS}
       accessibilityRole="link"
       accessibilityLabel={`${bird.commonName}${met ? '' : ', not met yet'}${star ? `, ${star} star` : ''}${on ? '' : ', inactive'}`}
       accessibilityHint={on ? 'Hold for three seconds to make it inactive' : 'Hold for three seconds to make it active'}
       accessibilityActions={[{ name: 'longpress', label: on ? 'Make inactive' : 'Make active' }]}
-      onAccessibilityAction={() => onToggle(bird)}
+      onAccessibilityAction={() => onToggle(bird, on)}
       depth={0.95}
       style={{ width: tile }}>
       <View
@@ -151,10 +165,10 @@ function Stamp({ bird, tile, paper, onToggle }: { bird: LibraryBird; tile: numbe
       </Text>
     </Press>
   );
-}
+});
 
 export default function LibraryScreen() {
-  const { library, settings, region, update, toggleBlocked } = useStore();
+  const { library, settings, region, mystery, update, toggleBlocked } = useStore();
   // The bird just changed, so it can be changed back.
   const [changed, setChanged] = useState<{ id: string; name: string; inactive: boolean }>();
   useEffect(() => {
@@ -162,10 +176,22 @@ export default function LibraryScreen() {
     const timer = setTimeout(() => setChanged(undefined), 6000);
     return () => clearTimeout(timer);
   }, [changed]);
-  const toggle = (bird: LibraryBird) => {
-    setChanged({ id: bird.id, name: bird.commonName, inactive: !settings.blocked.includes(bird.id) });
-    toggleBlocked(bird.id);
-  };
+  const toggle = useCallback(
+    (bird: LibraryBird, wasOn: boolean) => {
+      setChanged({ id: bird.id, name: bird.commonName, inactive: wasOn });
+      toggleBlocked(bird.id);
+    },
+    [toggleBlocked],
+  );
+  // The first screenful goes up at once; the rest follow a moment later.
+  const [limit, setLimit] = useState(FIRST);
+  useEffect(() => {
+    const timer = setTimeout(() => setLimit(Number.MAX_SAFE_INTEGER), 60);
+    return () => clearTimeout(timer);
+  }, []);
+  const met = new Set(settings.met);
+  const blocked = new Set(settings.blocked);
+  const favourites = new Set(settings.favourites);
   const paper = useDayPaper();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -178,7 +204,7 @@ export default function LibraryScreen() {
   const sunday = openRecap(now);
   const recap = sunday !== undefined && sunday !== settings.recapDone && settings.met.length > 0;
   // Out of every bird that can still wake you, plus any you've met that no longer can.
-  const possible = new Set([...library.map((b) => b.id).filter((id) => !settings.blocked.includes(id)), ...settings.met]);
+  const possible = new Set([...library.map((b) => b.id).filter((id) => !blocked.has(id)), ...settings.met]);
 
   return (
     <View style={{ flex: 1 }}>
@@ -220,13 +246,24 @@ export default function LibraryScreen() {
             <Hand paper={paper}>see the family tree →</Hand>
           </Press>
         )}
-        {sections(library, settings.birdSort, settings.met).map((section) => (
+        {upTo(sections(library, settings.birdSort, met), limit).map((section) => (
           <View key={section.title ?? 'all'}>
             {section.title && <Hand paper={paper} style={styles.section}>{section.title}</Hand>}
             {section.birds.length ? (
               <View style={styles.grid}>
                 {section.birds.map((bird) => (
-                  <Stamp key={bird.id} bird={bird} tile={tile} paper={paper} onToggle={toggle} />
+                  <Stamp
+                    key={bird.id}
+                    bird={bird}
+                    tile={tile}
+                    paper={paper}
+                    on={!blocked.has(bird.id)}
+                    fav={favourites.has(bird.id)}
+                    // This morning's bird doesn't fill in until you've guessed it, which would give it away.
+                    met={met.has(bird.id) && mystery?.birdId !== bird.id}
+                    star={starFor(settings.scores[bird.id])}
+                    onToggle={toggle}
+                  />
                 ))}
               </View>
             ) : (
