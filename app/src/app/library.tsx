@@ -69,7 +69,7 @@ function Silhouette({ flip }: { flip: boolean }) {
 }
 
 function Stamp({ bird, tile, paper, onToggle }: { bird: LibraryBird; tile: number; paper: Paper; onToggle: (bird: LibraryBird) => void }) {
-  const { settings } = useStore();
+  const { settings, mystery } = useStore();
   const on = !settings.blocked.includes(bird.id);
   // Fills the stamp from the bottom while you hold it.
   const [hold] = useState(() => new Animated.Value(0));
@@ -78,7 +78,8 @@ function Stamp({ bird, tile, paper, onToggle }: { bird: LibraryBird; tile: numbe
     Animated.timing(hold, { toValue: to, duration: to ? HOLD_MS - 150 : 150, delay: to ? 150 : 0, useNativeDriver: false }).start();
   };
   const fav = settings.favourites.includes(bird.id);
-  const met = settings.met.includes(bird.id);
+  // This morning's bird doesn't fill in until you've guessed it, which would give it away.
+  const met = settings.met.includes(bird.id) && mystery?.birdId !== bird.id;
   const star = starFor(settings.scores[bird.id]);
   const photo = photoFor(bird.id);
   // Each stamp was stuck down a little differently.

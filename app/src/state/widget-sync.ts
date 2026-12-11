@@ -22,7 +22,7 @@ import { clueFor } from '@/data/teasers';
 export const APP_GROUP = 'group.io.github.dawnchorus.app';
 const storage = new ExtensionStorage(APP_GROUP);
 
-function write(queue: QueueState, library: LibraryBird[], blocked: string[], region: string | undefined) {
+function write(queue: QueueState, library: LibraryBird[], blocked: string[], region: string | undefined, guess: boolean, revealed: string | undefined) {
   const alarms = [...queue.fired.slice(-5), ...queue.upcoming];
   const days = Array.from({ length: 8 }, (_, i) => {
     const date = new Date();
@@ -30,13 +30,18 @@ function write(queue: QueueState, library: LibraryBird[], blocked: string[], reg
     const key = localDateKey(date);
     const bird = birdOfDay(key, library, blocked);
     const first = alarms.filter((a) => a.localDate === key).map((a) => a.fireAt).sort((x, y) => x - y)[0];
+    const sunset = sunsetMs(date.getFullYear(), date.getMonth() + 1, date.getDate(), region);
+    // In guess mode the widget keeps quiet until you've guessed, or else until sunset: it's told
+    // the bird "arrives" then instead of when the alarm rings.
+    const guessed = alarms.some((a) => a.localDate === key && a.id === revealed);
+    const arrives = guess && !guessed ? sunset : first;
     return {
       day: key,
       id: bird.id,
       name: bird.commonName,
       clue: clueFor(dayNumber(key), bird),
-      sunset: Math.round(sunsetMs(date.getFullYear(), date.getMonth() + 1, date.getDate(), region) / 1000),
-      alarm: first ? Math.round(first / 1000) : 0,
+      sunset: Math.round(sunset / 1000),
+      alarm: arrives ? Math.round(arrives / 1000) : 0,
     };
   });
   try {
@@ -59,12 +64,14 @@ export function useWidgetSync(
   blocked: string[],
   region: string | undefined,
   ready: boolean,
+  guess: boolean,
+  revealed: string | undefined,
 ) {
-  const sig = `${library.length}|${blocked.join(',')}|${region}|${queue.upcoming.map((a) => `${a.localDate}@${a.fireAt}`).join(',')}|${queue.fired.length}`;
+  const sig = `${guess}|${revealed}|${library.length}|${blocked.join(',')}|${region}|${queue.upcoming.map((a) => `${a.localDate}@${a.fireAt}`).join(',')}|${queue.fired.length}`;
 
   // Whenever the alarms or settings change...
   useEffect(() => {
-    if (ready && library.length) write(queue, library, blocked, region);
+    if (ready && library.length) write(queue, library, blocked, region, guess, revealed);
     // `sig` captures everything the payload depends on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sig, ready]);
@@ -72,8 +79,8 @@ export function useWidgetSync(
   // ...and every time the app comes to the front, so "opened today" and the days stay fresh.
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active' && ready && library.length) write(queue, library, blocked, region);
+      if (state === 'active' && ready && library.length) write(queue, library, blocked, region, guess, revealed);
     });
     return () => sub.remove();
-  }, [queue, library, blocked, region, ready]);
+  }, [queue, library, blocked, region, ready, guess, revealed]);
 }

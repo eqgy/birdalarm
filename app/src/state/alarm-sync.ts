@@ -19,16 +19,16 @@ export type AlarmSyncStatus =
   | { kind: 'denied' }
   | { kind: 'error'; message: string };
 
-const signature = (alarms: ScheduledAlarm[], snooze: number, stopSnoozes: boolean) =>
-  `${snooze}${stopSnoozes ? 's' : ''}#` + alarms.map((a) => `${a.id}@${a.fireAt}@${a.birdId}`).join('|');
+const signature = (alarms: ScheduledAlarm[], snooze: number, stopSnoozes: boolean, guess: boolean) =>
+  `${snooze}${stopSnoozes ? 's' : ''}${guess ? 'g' : ''}#` + alarms.map((a) => `${a.id}@${a.fireAt}@${a.birdId}`).join('|');
 
-export function useAlarmSync(upcoming: ScheduledAlarm[], ready: boolean, snoozeMinutes: number, stopSnoozes: boolean) {
+export function useAlarmSync(upcoming: ScheduledAlarm[], ready: boolean, snoozeMinutes: number, stopSnoozes: boolean, guess: boolean) {
   const [status, setStatus] = useState<AlarmSyncStatus>(DawnAlarm ? { kind: 'syncing' } : { kind: 'unavailable' });
   const [auth, setAuth] = useState<AlarmAuthorization | 'unavailable'>(DawnAlarm ? 'notDetermined' : 'unavailable');
   const [attempt, setAttempt] = useState(0);
   const last = useRef<string>('');
 
-  const sig = signature(upcoming, snoozeMinutes, stopSnoozes);
+  const sig = signature(upcoming, snoozeMinutes, stopSnoozes, guess);
 
   useEffect(() => {
     if (!DawnAlarm || !ready) return;
@@ -39,10 +39,11 @@ export function useAlarmSync(upcoming: ScheduledAlarm[], ready: boolean, snoozeM
       upcoming.map((a) => ({
         id: a.id,
         fireAt: a.fireAt,
-        // The alarm's title is the bird's name, so you see who's singing when it rings.
-        title: birdById(a.birdId)?.commonName ?? 'Good morning',
-        birdName: birdById(a.birdId)?.commonName ?? 'Your bird',
-        birdId: a.birdId,
+        // The alarm's title is the bird's name, so you see who's singing when it rings. In guess
+        // mode it gives nothing away: no name, and no id to find a photo with.
+        title: guess ? 'Who is this?' : (birdById(a.birdId)?.commonName ?? 'Good morning'),
+        birdName: guess ? 'Mystery bird' : (birdById(a.birdId)?.commonName ?? 'Your bird'),
+        birdId: guess ? '' : a.birdId,
         snoozeMinutes,
         stopSnoozes,
         // The bird's own song; birds without a recording use the system alarm sound.

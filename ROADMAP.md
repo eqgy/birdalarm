@@ -39,11 +39,11 @@ Rewrite the alarm part in Kotlin. Needs a Google Play developer account ($25, pa
 11. **iCloud sync** for the journal and stars, using Apple's key-value store. No server.
 12. **Weekly recap,** *(Done: it appears on the Birds page from Sunday 5 pm through Monday.)* the main quiz, on Sunday evening. Type the names of the birds that woke you that week. If fewer than 3 did, it fills in with birds you met earlier. Suggestions come from the whole library after 2 letters. Small spelling mistakes are fine, and naming the right family gets a hint and one more try.
 13. **Practice.** *(Done.)* Rounds of 10 songs, only from birds you've met.
-14. **Stars:** *(Bronze and silver done; gold arrives with guess mode.)* none, bronze, silver, gold. Bronze for a right answer anywhere, silver for 3 right in practice or recaps, gold for a right first try in a morning guess on a later morning (so gold needs guess mode). Never lost. Shown on each tile and on the bird's page, with a gold count at the top of Birds.
+14. **Stars:** *(Done.)* none, bronze, silver, gold. Bronze for a right answer anywhere, silver for 3 right in practice or recaps, gold for a right first try in a morning guess on a later morning (so gold needs guess mode). Never lost. Shown on each tile and on the bird's page, with a gold count at the top of Birds.
 
 ## v1.3: modes
 
-15. **Guess mode,** off by default. When it's on, the widget, alarm, snooze screen and Today page hide the bird until you guess it or tap "Show me". If you never open the app, the widget shows the bird at sunset.
+15. **Guess mode,** *(Done in the app and alarm; the widget change needs checking on a phone.)* off by default. When it's on, the widget, alarm, snooze screen and Today page hide the bird until you guess it or tap "Show me". If you never open the app, the widget shows the bird at sunset.
 16. **Night mode.** *(Done.)* Alarms set between 9 pm and 4 am play a night bird, such as an owl or nightjar. Everyone gets the same one that night.
 17. **Bedtime chirp,** off by default. A quiet notification with a soft bird call at a bedtime you set.
 

@@ -34,6 +34,7 @@ import { birdById, birdByName, birdOfDay, familyMates, localDateKey, lookalikePh
 import { useStore } from '@/state/store';
 import { Text } from '@/components/journal/text';
 import { StarMark } from '@/components/journal/star';
+import { MorningGuess } from '@/components/journal/morning-guess';
 
 const NATIVE = Platform.OS !== 'web';
 
@@ -106,7 +107,7 @@ function useSong(bird: LibraryBird): Song {
 }
 
 export default function TodayScreen() {
-  const { ready, queue, library, settings } = useStore();
+  const { ready, queue, library, settings, mystery } = useStore();
   const params = useLocalSearchParams<{ bird?: string }>();
   const navigation = useNavigation();
   // Leaving the tab forgets the opened bird, so Today shows today's bird when you come back.
@@ -122,6 +123,8 @@ export default function TodayScreen() {
   const todays = woke ?? birdOfDay(today, library, settings.blocked);
   // A bird opened from the Birds list or a link on this page.
   const picked = birdById(params.bird);
+  // In guess mode, this morning's bird stays secret until you've had a go.
+  if (mystery && (!picked || picked.id === mystery.birdId)) return <MorningGuess key={mystery.id} alarm={mystery} />;
   const bird = picked ?? todays;
   const label = picked && picked.id !== todays.id ? 'from the library' : woke ? 'woke you up' : "today's bird";
   // A fresh scene per bird, so the page starts at the top.

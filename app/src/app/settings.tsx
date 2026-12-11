@@ -78,6 +78,17 @@ export default function SettingsScreen() {
             onChange={(worldwide) => update({ worldwide })}
           />
         </View>
+        <View style={[styles.row, { marginTop: 24 }]}>
+          <View style={{ flex: 1 }}>
+            <Hand paper={paper}>guess mode</Hand>
+            <Text style={[note, { marginTop: 4 }]}>
+              {settings.guessMode
+                ? 'The alarm sings without saying who. Guess before you see. Right first time can earn a gold star.'
+                : 'Off: the alarm tells you which bird is singing.'}
+            </Text>
+          </View>
+          <Toggle paper={paper} label="Guess mode" value={settings.guessMode} onChange={(guessMode) => update({ guessMode })} />
+        </View>
       </Folder>
 
       <Folder index={3} last label="credits" bg={paper.card} paper={paper}>

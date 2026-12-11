@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findBird, judge, openRecap, practiceRound, recapRound, starFor, suggest, type QuizBird } from "../src/quiz";
+import { findBird, goldEarned, judge, openRecap, practiceRound, recapRound, starFor, suggest, type QuizBird } from "../src/quiz";
 import { mulberry32 } from "./helpers";
 
 const birds: QuizBird[] = [
@@ -76,6 +76,14 @@ describe("openRecap", () => {
     expect(openRecap(new Date(2026, 11, 13, 17, 0))).toBe("2026-12-13");
     expect(openRecap(new Date(2026, 11, 14, 23, 0))).toBe("2026-12-13");
     expect(openRecap(new Date(2026, 11, 15, 8, 0))).toBeUndefined();
+  });
+});
+
+describe("goldEarned", () => {
+  const mornings = [{ date: "2026-12-01", birdId: "wren" }, { date: "2026-12-11", birdId: "wren" }, { date: "2026-12-11", birdId: "jay" }];
+  it("needs the bird to have woken you on an earlier day", () => {
+    expect(goldEarned(mornings, "wren", "2026-12-11")).toBe(true);
+    expect(goldEarned(mornings, "jay", "2026-12-11")).toBe(false);
   });
 });
 

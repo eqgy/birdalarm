@@ -4,11 +4,11 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { AppState } from 'react-native';
 
 import { dailyBird, isNightHour } from '@shared/daily';
-import { emptyQueue, planTopUp, type QueueState } from '@shared/queue';
+import { emptyQueue, lastFired, planTopUp, type QueueState } from '@shared/queue';
 import type { Morning, Score } from '@shared/quiz';
 import type { AlarmRule, ScheduledAlarm } from '@shared/types';
 
-import { birdById, birdsFor, detectRegion, isNightBird, type LibraryBird } from '@/data/birds';
+import { birdById, birdsFor, detectRegion, isNightBird, localDateKey, type LibraryBird } from '@/data/birds';
 
 import { useAlarmSync, type AlarmSyncStatus } from './alarm-sync';
 import { useWidgetSync } from './widget-sync';
@@ -38,6 +38,10 @@ export interface Settings {
   scores: Record<string, Score>;
   /** The Sunday whose recap you've finished. */
   recapDone?: string;
+  /** Hide the morning's bird until you've guessed who it was. */
+  guessMode: boolean;
+  /** The id of the last alarm whose bird you've seen revealed. */
+  revealed?: string;
   /** How the Birds page is ordered: by name, met ones first, or grouped by family. */
   birdSort: 'name' | 'met' | 'family';
   /** Where you tapped on a range map to say you live: a map and a square on it. Never leaves the phone. */
@@ -58,6 +62,7 @@ const DEFAULT_SETTINGS: Settings = {
   met: [],
   mornings: [],
   scores: {},
+  guessMode: false,
   birdSort: 'name',
   reading: 'journal',
 };
@@ -70,6 +75,8 @@ interface Store {
   /** What the phone's region setting maps to, whatever you picked. */
   detectedRegion: string | undefined;
   library: LibraryBird[];
+  /** In guess mode: this morning's alarm, while you haven't guessed or been shown its bird. */
+  mystery: ScheduledAlarm | undefined;
   update: (patch: Partial<Settings>) => void;
   updateRule: (id: string, patch: Partial<AlarmRule>) => void;
   /** Adds an alarm and returns its id. */
@@ -183,8 +190,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => sub.remove();
   }, [commit]);
 
-  const sync = useAlarmSync(queue.upcoming, ready, settings.snoozeMinutes, settings.stopSnoozes);
-  useWidgetSync(queue, library, settings.blocked, region, ready);
+  const sync = useAlarmSync(queue.upcoming, ready, settings.snoozeMinutes, settings.stopSnoozes, settings.guessMode);
+  useWidgetSync(queue, library, settings.blocked, region, ready, settings.guessMode, settings.revealed);
+
+  const rang = lastFired(queue);
+  const mystery =
+    settings.guessMode && rang && rang.localDate === localDateKey() && rang.id !== settings.revealed && birdById(rang.birdId) ? rang : undefined;
 
   const store = useMemo<Store>(
     () => ({
@@ -194,6 +205,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       region,
       detectedRegion: detected,
       library,
+      mystery,
       update: (patch) => commit({ ...latest.current.settings, ...patch }),
       updateRule: (id, patch) => {
         const s = latest.current.settings;
@@ -218,7 +230,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         commit({ ...s, blocked });
       },
     }),
-    [ready, settings, queue, region, detected, library, commit, sync.status, sync.retry],
+    [ready, settings, queue, region, detected, library, mystery, commit, sync.status, sync.retry],
   );
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;

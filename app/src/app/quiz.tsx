@@ -3,20 +3,19 @@
  * met; the recap asks about the ones that woke you this week. Right answers earn stars.
  * Everything happens on the phone.
  */
-import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { Image } from 'expo-image';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
 
-import { judge, openRecap, practiceRound, recapRound, starFor, suggest, type QuizBird } from '@shared/quiz';
+import { openRecap, practiceRound, recapRound, starFor } from '@shared/quiz';
 
 import { Signature } from '@/components/journal/aubade';
 import { Hand, LabelTape } from '@/components/journal/bits';
+import { GuessBox, Singer } from '@/components/journal/guess';
 import { Page } from '@/components/journal/page';
-import { FONT, ICONS, type Paper } from '@/components/journal/paper';
+import { FONT, type Paper } from '@/components/journal/paper';
 import { StarMark } from '@/components/journal/star';
 import { Text } from '@/components/journal/text';
 import { useDayPaper } from '@/components/journal/use-day-paper';
@@ -26,38 +25,11 @@ import { useStore } from '@/state/store';
 
 type Mode = 'practice' | 'recap';
 
-const asQuizBird = (b: LibraryBird): QuizBird => ({ id: b.id, name: b.commonName, family: b.family });
-
 function Face({ bird, size, paper }: { bird: LibraryBird; size: number; paper: Paper }) {
   const photo = photoFor(bird.id);
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', borderWidth: 3, borderColor: paper.card, backgroundColor: '#D9D1C0' }}>
       {photo && <Image source={photo.source} style={{ flex: 1 }} contentFit="cover" contentPosition={focusOf(photo.credit)} />}
-    </View>
-  );
-}
-
-/** The big button that plays the mystery bird. */
-function Singer({ birdId, asking, paper }: { birdId: string; asking: boolean; paper: Paper }) {
-  const player = useAudioPlayer(recordingFor(birdId)?.source ?? null);
-  const status = useAudioPlayerStatus(player);
-  useEffect(() => {
-    setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
-  }, []);
-  useFocusEffect(useCallback(() => () => player.pause(), [player]));
-  const toggle = () => {
-    if (status.playing) return player.pause();
-    if (status.didJustFinish || (status.duration > 0 && status.currentTime >= status.duration - 0.2)) player.seekTo(0);
-    player.play();
-  };
-  return (
-    <View style={styles.singer}>
-      <Press onPress={toggle} accessibilityRole="button" accessibilityLabel={status.playing ? 'Pause the song' : 'Play the song'} style={[styles.play, { backgroundColor: paper.dayAccent }]}>
-        <Svg width={40} height={40} viewBox="0 0 24 24">
-          <Path d={status.playing ? 'M7 5 h4 v14 h-4 Z M13 5 h4 v14 h-4 Z' : ICONS.play} fill="#FFFFFF" />
-        </Svg>
-      </Press>
-      {asking && <Hand paper={paper} style={{ marginTop: 10 }}>who is this?</Hand>}
     </View>
   );
 }
@@ -71,16 +43,11 @@ function Round({ mode, again }: { mode: Mode; again: () => void }) {
       .filter((id) => birdById(id) && recordingFor(id)),
   );
   const [at, setAt] = useState(0);
-  const [typed, setTyped] = useState('');
-  const [hinted, setHinted] = useState(false);
   /** Set once the current bird is answered. */
   const [answer, setAnswer] = useState<boolean>();
   const [results, setResults] = useState<{ id: string; right: boolean }[]>([]);
 
   const bird = birdById(round[at]);
-
-  // Suggestions come from your whole library, plus the answer if it's from somewhere else.
-  const choices = (bird && !library.some((b) => b.id === bird.id) ? [...library, bird] : library).map(asQuizBird);
 
   if (!round.length) {
     return (
@@ -130,25 +97,12 @@ function Round({ mode, again }: { mode: Mode; again: () => void }) {
     }
   };
 
-  const submit = (guess: string) => {
-    if (!guess.trim()) return;
-    const verdict = judge(guess, asQuizBird(bird), choices);
-    if (verdict === 'family' && !hinted) {
-      setHinted(true);
-      setTyped('');
-      return;
-    }
-    settle(verdict === 'right');
-  };
-
   const next = () => {
     if (at === round.length - 1 && mode === 'recap') {
       const sunday = openRecap(new Date());
       if (sunday) update({ recapDone: sunday });
     }
     setAt(at + 1);
-    setTyped('');
-    setHinted(false);
     setAnswer(undefined);
   };
 
@@ -163,34 +117,7 @@ function Round({ mode, again }: { mode: Mode; again: () => void }) {
       <Singer key={bird.id} birdId={bird.id} asking={answer === undefined} paper={paper} />
 
       {answer === undefined ? (
-        <>
-          {hinted && (
-            <Text accessibilityLiveRegion="polite" style={[styles.hint, { color: paper.accent }]}>
-              Right family! It’s one of the {bird.family?.toLowerCase()}. One more try.
-            </Text>
-          )}
-          <TextInput
-            value={typed}
-            onChangeText={setTyped}
-            onSubmitEditing={() => submit(typed)}
-            placeholder="Type the bird’s name"
-            placeholderTextColor={paper.ink2}
-            autoCorrect={false}
-            autoCapitalize="words"
-            returnKeyType="done"
-            accessibilityLabel="Bird’s name"
-            style={[styles.input, { color: paper.ink, backgroundColor: paper.card, borderColor: paper.dash }]}
-          />
-          {suggest(typed, choices).map((s) => (
-            <Press key={s.id} onPress={() => submit(s.name)} accessibilityRole="button" style={[styles.suggestion, { borderColor: paper.dash }]}>
-              <Text style={[styles.suggestionText, { color: paper.ink }]}>{s.name}</Text>
-            </Press>
-          ))}
-          <View style={styles.buttons}>
-            <LabelTape color={paper.dayAccent} ink="#FFFFFF" height={36} size={13} label="THAT’S MY GUESS" onPress={() => submit(typed)} />
-            <LabelTape color={paper.tapeB} ink={paper.tapeBInk} light height={36} size={13} label="NO IDEA" onPress={() => settle(false)} />
-          </View>
-        </>
+        <GuessBox key={bird.id} bird={bird} library={library} paper={paper} giveUp="NO IDEA" onAnswer={settle} />
       ) : (
         <View style={styles.reveal} accessibilityLiveRegion="polite">
           <Hand paper={paper}>{answer ? 'that’s it!' : 'it was the'}</Hand>
@@ -235,12 +162,6 @@ const styles = StyleSheet.create({
   page: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 28 },
   centre: { alignItems: 'center' },
   count: { fontFamily: FONT.mono, fontSize: 11, letterSpacing: 1.6 },
-  singer: { alignItems: 'center', marginTop: 16, marginBottom: 12 },
-  play: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center' },
-  hint: { marginBottom: 10, fontFamily: FONT.serif, fontSize: 17, lineHeight: 24, textAlign: 'center' },
-  input: { alignSelf: 'stretch', borderWidth: 1.5, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, fontFamily: FONT.sans, fontSize: 18 },
-  suggestion: { alignSelf: 'stretch', borderBottomWidth: 1, paddingVertical: 12, paddingHorizontal: 6 },
-  suggestionText: { fontFamily: FONT.sans, fontSize: 16 },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12, marginTop: 20 },
   reveal: { alignItems: 'center', gap: 10, alignSelf: 'stretch' },
   name: { fontFamily: FONT.serif, fontSize: 26, lineHeight: 32, textAlign: 'center' },

@@ -107,6 +107,10 @@ export const RECAP_MINIMUM = 3;
 /** Up to ten of the birds you've met, in a fresh order. */
 export const practiceRound = (met: readonly string[], rng: Rng): string[] => shuffle(met, rng).slice(0, PRACTICE_SIZE);
 
+/** A morning guess can earn gold only for a bird that had already woken you on an earlier day. */
+export const goldEarned = (mornings: readonly Morning[], birdId: string, today: string) =>
+  mornings.some((m) => m.birdId === birdId && m.date < today);
+
 const DAY = 86_400_000;
 const dayOf = (date: string) => Date.parse(`${date}T00:00:00Z`) / DAY;
 
