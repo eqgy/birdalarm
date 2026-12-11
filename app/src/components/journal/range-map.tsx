@@ -29,7 +29,7 @@ function nearby(n: number) {
   if ((n & 3) === 3) return 'Where you live, you can find it all year.';
   if (n & 1) return 'Where you live, it’s a summer bird. Listen for it in June and July.';
   if (n & 2) return 'Where you live, it’s a winter visitor. Look from December to February.';
-  if (n) return 'Where you live, it only passes through, in spring or autumn.';
+  if (n) return 'Where you live, it only passes through, in spring or fall.';
   return 'It isn’t usually found where you live.';
 }
 

@@ -7,7 +7,7 @@ Aubade is a nicer alarm clock that's also something to share: everyone in a regi
 - **All key features stay free.** No ads, no subscriptions, no account, nothing collected. Paid packs are an idea for much later. Bird data carries a pack tag so packs can be added without reworking it.
 - **Avoid servers wherever possible.** Data lives on the phone. Apple services people already have (iCloud, the share menu) are fine.
 - **Songs come from xeno-canto or Wikimedia Commons only,** licensed CC0, CC BY or CC BY-SA, and credited.
-- **Anything that changes your bird warns you first,** for example "Your family will hear a different bird." That covers changing region and using a favourite as your alarm.
+- **Anything that changes your bird warns you first,** for example "Your family will hear a different bird." That covers changing region and using a favorite as your alarm.
 
 ## v1: done
 
@@ -21,7 +21,7 @@ The current TestFlight build. It covers multiple alarms with snooze, the bird of
 4. **Region on first launch.** *(Done.)* Detect the region and ask the user to confirm it.
 5. **Show the bird when the alarm rings.** *(Name as title and photo in the ringing Live Activity done; the after-Stop Live Activity needs a test build.)* Unless guess mode is on, the alarm's title is the bird's name instead of "Good morning". After Stop, a Live Activity shows the bird's photo for a couple of minutes, if iOS allows the app to start one without a server. The first step is a test build to find out whether that works and how big a photo a Live Activity can show.
 6. **Overnight Live Activity.** It starts just under 8 hours before the next alarm (Apple's limit) and simply says a new bird is coming in the morning, then hands over to the alarm. No countdown or ticking clock: that feels stressful at bedtime.
-7. **Favourites.** *(Done.)* Mark birds you love. Any alarm can use one of them instead of the bird of the day, after a warning that your family will hear a different bird.
+7. **Favorites.** *(Done.)* Mark birds you love. Any alarm can use one of them instead of the bird of the day, after a warning that your family will hear a different bird.
 8. **Share card.** *(Done: a picture of the bird with a message saying how many times you snoozed. The guess-mode part waits for guess mode.)* A share button opens the iPhone share menu with a small card showing today's bird and how many times you snoozed ("Woke to a Wood Thrush · snoozed twice"). Wordle-style, for the family chat. In guess mode, the card also shows whether you guessed it.
 
 ## Android

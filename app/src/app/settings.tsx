@@ -15,8 +15,8 @@ import { useStore } from '@/state/store';
 import { Text } from '@/components/journal/text';
 
 const READING = [
-  { id: 'journal', label: 'JOURNAL', note: 'Cut-out letters in every colour, with handwriting.' },
-  { id: 'calm', label: 'ONE COLOUR', note: 'The cut-out letters are all black on cream.' },
+  { id: 'journal', label: 'JOURNAL', note: 'Cut-out letters in every color, with handwriting.' },
+  { id: 'calm', label: 'ONE COLOR', note: 'The cut-out letters are all black on cream.' },
   { id: 'easy', label: 'EASY READ', note: 'One clear font everywhere, called Lexend, and no handwriting.' },
 ] as const;
 

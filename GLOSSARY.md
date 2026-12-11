@@ -49,7 +49,7 @@ _Avoid_: quiz, test, challenge
 The bird that plays for an alarm set between 9 pm and 4 am, chosen from owls, nightjars and other birds that sing at night. Like the bird of the day, it's the same for everyone.
 _Avoid_: night mode bird, nocturnal bird
 
-**Favourite**:
+**Favorite**:
 A bird you've marked because you like it. You can choose one as an alarm's song, which puts you out of sync with your family for that alarm.
 _Avoid_: saved, liked, starred
 

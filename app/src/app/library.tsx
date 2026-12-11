@@ -194,7 +194,7 @@ export default function LibraryScreen() {
           {recap && (
             <LabelTape color={paper.dayAccent} ink="#FFFFFF" tilt="-1.2deg" height={40} size={13} label="THIS WEEK’S RECAP" onPress={() => router.navigate({ pathname: '/quiz', params: { mode: 'recap' } })} />
           )}
-          <LabelTape color={recap ? paper.tapeB : paper.dayAccent} ink={recap ? paper.tapeBInk : '#FFFFFF'} light={recap} tilt="1deg" height={40} size={13} label="PRACTISE THEIR SONGS" onPress={() => router.navigate({ pathname: '/quiz', params: { mode: 'practice' } })} />
+          <LabelTape color={recap ? paper.tapeB : paper.dayAccent} ink={recap ? paper.tapeBInk : '#FFFFFF'} light={recap} tilt="1deg" height={40} size={13} label="PRACTICE THEIR SONGS" onPress={() => router.navigate({ pathname: '/quiz', params: { mode: 'practice' } })} />
         </View>
         <View style={styles.sorts}>
           {SORTS.map((o, i) => (

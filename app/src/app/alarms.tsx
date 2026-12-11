@@ -65,7 +65,7 @@ function Stepper({ value, onStep, label, paper }: { value: string; onStep: (d: n
   );
 }
 
-/** Which bird this alarm plays: the bird of the day, or one of your favourites. */
+/** Which bird this alarm plays: the bird of the day, or one of your favorites. */
 function BirdPick({ rule, paper }: { rule: AlarmRule; paper: Paper }) {
   const { settings, updateRule } = useStore();
   const [open, setOpen] = useState(false);
@@ -118,7 +118,7 @@ function BirdPick({ rule, paper }: { rule: AlarmRule; paper: Paper }) {
           </View>
           {!choices.length && (
             // \uFE0E keeps the heart as plain ink; without it iPhones draw an emoji.
-            <Text style={[styles.pickHint, { color: paper.ink2 }]}>{'Tap \u2661\uFE0E favourite on a bird\u2019s page and you can pick it here.'}</Text>
+            <Text style={[styles.pickHint, { color: paper.ink2 }]}>{'Tap \u2661\uFE0E favorite on a bird\u2019s page and you can pick it here.'}</Text>
           )}
         </>
       )}

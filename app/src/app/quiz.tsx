@@ -52,7 +52,7 @@ function Round({ mode, again }: { mode: Mode; again: () => void }) {
   if (!round.length) {
     return (
       <View style={styles.centre}>
-        <Hand paper={paper}>nothing to practise yet</Hand>
+        <Hand paper={paper}>nothing to practice yet</Hand>
         <Text style={[styles.body, { color: paper.ink }]}>A bird joins the quiz once its alarm has woken you.</Text>
       </View>
     );
