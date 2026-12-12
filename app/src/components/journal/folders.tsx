@@ -387,9 +387,9 @@ function SizeScale({ size, source, focus, paper }: { size: string; source?: numb
   );
 }
 
-export function LocationPage({ paper, folderBg, birdId, name, habitat, months, monthsLabel, season, size, photo, focus, postmark, stampDay, stampMonth }: {
+export function LocationPage({ paper, folderBg, birdId, name, habitat, months, monthsLabel, season, size, photo, focus, postmark, stampDay, stampMonth, scrollY }: {
   paper: Paper; folderBg: string; birdId: string; name: string; habitat?: string; months?: string; monthsLabel: string; season?: string;
-  size?: string; photo?: number; focus?: Focus; postmark: string; stampDay: string; stampMonth: string;
+  size?: string; photo?: number; focus?: Focus; postmark: string; stampDay: string; stampMonth: string; scrollY?: Animated.Value;
 }) {
   return (
     <>
@@ -424,7 +424,7 @@ export function LocationPage({ paper, folderBg, birdId, name, habitat, months, m
             style={{ position: 'absolute', left: -36, top: 54, opacity: 0.85, transform: [{ rotate: '-8deg' }] }} />
         </View>
       </View>
-      <RangeMap birdId={birdId} name={name} paper={paper} />
+      <RangeMap birdId={birdId} name={name} paper={paper} scrollY={scrollY} />
       {months && (
         <>
           <Hand paper={paper} style={{ marginTop: 22 }}>when</Hand>

@@ -245,6 +245,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
       postmark={`${bird.months ? seasonSummary(bird.months).toUpperCase() : 'SEEN'} · ${regionWords.toUpperCase()} · `}
       stampDay={stampDay}
       stampMonth={stampMonth}
+      scrollY={scrollY}
     />,
     <VisualPage
       key="visual"
