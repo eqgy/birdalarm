@@ -12,7 +12,7 @@ import { Hand, LabelTape, RubberStamp, TICKET_CREAM } from '@/components/journal
 import { Page } from '@/components/journal/page';
 import { FONT, hashStr, type Paper } from '@/components/journal/paper';
 import { Silhouette } from '@/components/journal/silhouette';
-import { StarMark } from '@/components/journal/star';
+import { STAMP_PAPER } from '@/components/journal/star';
 import { useDayPaper } from '@/components/journal/use-day-paper';
 import { Press, tapFeedback } from '@/components/ui';
 import { REGION_NAMES, focusOf, photoFor, type LibraryBird } from '@/data/birds';
@@ -22,6 +22,32 @@ import { useScreen } from '@/components/journal/screen';
 
 const SIDE = 20;
 const GAP = 14;
+/** A stamp's paper: cream, or bronze, silver or gold once the bird's song has been named. */
+const stampPaper = (paper: Paper, star: Star | undefined) =>
+  star ? STAMP_PAPER[star][paper.dark ? 'dark' : 'light'] : paper.dark ? '#E2DDD3' : TICKET_CREAM;
+
+/** What each color of stamp means, shown under the intro. */
+const KEY: { star?: Star; label: string }[] = [
+  { label: 'not named yet' },
+  { star: 'bronze', label: 'named by song' },
+  { star: 'silver', label: 'named 3 times' },
+  { star: 'gold', label: 'first try at dawn' },
+];
+
+/** A tiny stamp in one of the colors, with what it means beside it. */
+function Key({ paper }: { paper: Paper }) {
+  return (
+    <View style={styles.key} accessible accessibilityLabel="Stamp colors. Cream: not named yet. Bronze: named by song. Silver: named three times. Gold: named first try at dawn.">
+      {KEY.map((k) => (
+        <View key={k.label} style={styles.keyItem}>
+          <View style={[styles.swatch, { borderColor: paper.paper, backgroundColor: stampPaper(paper, k.star), boxShadow: `0 1px 2px ${paper.shadow}` }]} />
+          <Text maxFontSizeMultiplier={1.3} style={[styles.keyText, { color: paper.ink2 }]}>{k.label}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 /** How long you hold a bird to make it inactive, or active again. */
 const HOLD_MS = 3000;
 
@@ -111,7 +137,7 @@ const Stamp = memo(function Stamp({ bird, tile, paper, on, fav, met, star, onTog
       }}
       delayLongPress={HOLD_MS}
       accessibilityRole="link"
-      accessibilityLabel={`${bird.commonName}${met ? '' : ', not met yet'}${star ? `, ${star} star` : ''}${on ? '' : ', inactive'}`}
+      accessibilityLabel={`${bird.commonName}${met ? '' : ', not met yet'}${star ? `, ${star} stamp` : ''}${on ? '' : ', inactive'}`}
       accessibilityHint={on ? 'Hold for three seconds to make it inactive' : 'Hold for three seconds to make it active'}
       accessibilityActions={[{ name: 'longpress', label: on ? 'Make inactive' : 'Make active' }]}
       onAccessibilityAction={() => onToggle(bird, on)}
@@ -124,7 +150,7 @@ const Stamp = memo(function Stamp({ bird, tile, paper, on, fav, met, star, onTog
             height: tile,
             // Dots of page colour along the edge make the perforations.
             borderColor: paper.paper,
-            backgroundColor: paper.dark ? '#E2DDD3' : TICKET_CREAM,
+            backgroundColor: stampPaper(paper, star),
             boxShadow: `0 2px 5px ${paper.shadow}`,
             transform: [{ rotate: `${tilt}deg` }],
           },
@@ -149,11 +175,6 @@ const Stamp = memo(function Stamp({ bird, tile, paper, on, fav, met, star, onTog
           pointerEvents="none"
           style={[styles.fill, { backgroundColor: paper.dayAccent, height: hold.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]}
         />
-        {star && (
-          <View pointerEvents="none" style={styles.star}>
-            <StarMark star={star} size={22} />
-          </View>
-        )}
         {!on && (
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center]}>
             <RubberStamp lines={['INACTIVE']} color={paper.dayAccent} style={{ backgroundColor: 'rgba(251,246,234,0.85)', transform: [{ rotate: '-14deg' }] }} />
@@ -217,6 +238,7 @@ export default function LibraryScreen() {
         <Text style={[styles.note, { color: paper.ink2 }]}>
           A bird fills in once it has woken you. Tap one to read about it, or hold it for three seconds to make it inactive.
         </Text>
+        <Key paper={paper} />
         {/* Just the one button. It turns into the recap on Sunday evening. */}
         <View style={styles.quiz}>
           <LabelTape
@@ -300,7 +322,10 @@ const styles = StyleSheet.create({
   hand: { fontFamily: FONT.hand, fontSize: 26, lineHeight: 28, textAlign: 'center' },
   note: { marginTop: 4, marginHorizontal: 12, fontFamily: FONT.sans, fontSize: 14, lineHeight: 20, textAlign: 'center' },
   quiz: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 12, marginTop: 18 },
-  star: { position: 'absolute', right: 1, top: 1 },
+  key: { flexDirection: 'row', flexWrap: 'wrap', alignSelf: 'center', width: 310, maxWidth: '100%', rowGap: 6, marginTop: 14 },
+  keyItem: { width: '50%', flexDirection: 'row', alignItems: 'center', gap: 6 },
+  swatch: { width: 17, height: 17, borderWidth: 3, borderStyle: 'dotted' },
+  keyText: { fontFamily: FONT.hand, fontSize: 17, lineHeight: 18 },
   fill: { position: 'absolute', left: 0, right: 0, bottom: 0, opacity: 0.55 },
   toast: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14 },
   toastText: { flex: 1, fontFamily: FONT.sans, fontSize: 14, lineHeight: 19 },

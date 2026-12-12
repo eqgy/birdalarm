@@ -5,6 +5,13 @@ import type { Star } from '@shared/quiz';
 
 const COLOUR: Record<Star, string> = { bronze: '#B8733A', silver: '#9AA5B1', gold: '#E3A81B' };
 
+/** The paper a stamp is printed on, once its bird has earned a level. Plain cream until then. */
+export const STAMP_PAPER: Record<Star, { light: string; dark: string }> = {
+  bronze: { light: '#D9A06B', dark: '#C48D5B' },
+  silver: { light: '#C6CDD4', dark: '#AEB6BE' },
+  gold: { light: '#F0C95A', dark: '#D9B04A' },
+};
+
 export function StarMark({ star, size = 20 }: { star: Star; size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityLabel={`${star} star`}>
