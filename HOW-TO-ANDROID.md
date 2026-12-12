@@ -39,7 +39,7 @@ Set an alarm a few minutes ahead each time.
 - [ ] It still rings after you restart the phone without opening the app.
 - [ ] It rings overnight. Some makers (Xiaomi, Huawei, OnePlus) stop apps to save battery. If it doesn't ring, set Aubade's battery use to "Unrestricted" in the phone's settings.
 
-## What Android doesn't have yet
+## Widgets, and the bird after Stop
 
 **Widgets.** Hold an empty spot on the home screen, tap **Widgets**, then **Aubade**. There are three looks of the same widget: a full photo, a print taped to paper, and a postage stamp. Android phones have no lock screen widgets, so those are on iPhone only.
 
