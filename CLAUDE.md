@@ -11,3 +11,5 @@ Before showing any screen or change, look at it the way someone opening the app 
 - **Fit.** New elements should look like they belong with the rest of the app (paper, tape, stamps, handwriting), not like standard controls dropped in.
 
 Before handing UI back, look at it (screenshot or preview), write down what is still weak from a first-time user's point of view, and fix that first. Report the weak spots you could not fix. Say plainly what was not checked on a real phone.
+
+**When there's a UI question, show options, don't pick one.** Three rough options to compare beat one. Build at least three different versions the owner can see (mockups, or variants switchable in the preview), judge each as a first-time user would, say which you'd pick and why, and keep iterating. Don't stop to ask which way to go, and don't settle on a single version.

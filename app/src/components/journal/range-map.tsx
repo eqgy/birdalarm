@@ -1,14 +1,12 @@
 /**
- * Where a bird lives, as one small map drawn the way you'd sketch it. The data is a coarse grid
- * of land squares (pipeline/make_range_maps.py, shipped with the app, so no connection is
- * needed), but nobody thinks of a continent as squares. So the grid is only used to find the
- * edges: each region is blurred a little, an outline is traced through it, and that outline is
- * drawn with a slightly shaky pen, twice, like ink that didn't quite land in the same place.
+ * Where a bird lives, as one small map. The land underneath is a real coastline (pipeline/
+ * make_coastlines.py, one shared outline per region), so it reads as a place: Florida, Hudson
+ * Bay and Baja are where you expect. It is always there; only the color moves.
  *
- * Summer and winter are two washes of the bird's color on the same map. Where only one is
- * lit it's a lighter wash; where both overlap, the washes add up and it's darker. The summer
- * outline is solid and the winter one is dashed. The coast is drawn first, then the ranges,
- * each as if a pen were tracing it, when the map scrolls into view.
+ * Summer and winter are two highlighter washes laid over it. Summer is the bird's own color,
+ * winter is the same blue for every bird, and where both are lit they mix. The sightings are
+ * a coarse grid (pipeline/make_range_maps.py, shipped with the app, so no connection is needed);
+ * each wash is that grid blurred a little and cut to the coast, with no outline.
  *
  * Tap the map to mark where you live (an X, like treasure maps).
  */
@@ -16,6 +14,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } 
 import { Animated, Easing, Pressable, StyleSheet, useWindowDimensions, View, type GestureResponderEvent } from 'react-native';
 import Svg, { ClipPath, Defs, G, Path } from 'react-native-svg';
 
+import COASTS from '@/data/coastlines.json';
 import MAPS from '@/data/range-maps.json';
 import { useStore } from '@/state/store';
 
@@ -158,51 +157,52 @@ function round(loop: Pt[]): Pt[] {
   return p;
 }
 
-interface Stroke { d: string; len: number }
-
-/** A loop as a pen line: scaled to the screen, nudged off true by a wandering amount, and left not quite closed. */
-function inked(loop: Pt[], s: number, wander: number, seed: number): Stroke {
+/** A loop as a hand-laid edge of highlighter: scaled to the screen and nudged a little off true, so it drifts instead of jittering. */
+function wash(loop: Pt[], s: number, wander: number, seed: number): string {
   const rand = seeded(seed);
-  // Two slow waves of different lengths push the line sideways, so it drifts rather than jitters.
   const [p1, p2, p3, p4] = [rand() * 6.28, rand() * 6.28, rand() * 6.28, rand() * 6.28];
   const f1 = 0.11 + rand() * 0.05, f2 = 0.27 + rand() * 0.1;
-  const pts = round(loop).map(([x, y], i): Pt => [
-    x * s + wander * (Math.sin(i * f1 + p1) * 0.7 + Math.sin(i * f2 + p2) * 0.3),
-    y * s + wander * (Math.sin(i * f1 + p3) * 0.7 + Math.sin(i * f2 + p4) * 0.3),
-  ]);
-  const cut = Math.max(1, Math.floor(pts.length * 0.012)); // lift the pen just before it meets itself
-  const drawn = pts.slice(0, pts.length - cut);
-  let len = 0;
-  let d = '';
-  drawn.forEach(([x, y], i) => {
-    d += `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
-    if (i) { const q = drawn[i - 1]!; len += Math.hypot(x - q[0], y - q[1]); }
-  });
-  return { d, len: Math.ceil(len) + 2 };
+  return round(loop).map(([x, y], i) => {
+    const px = x * s + wander * (Math.sin(i * f1 + p1) * 0.7 + Math.sin(i * f2 + p2) * 0.3);
+    const py = y * s + wander * (Math.sin(i * f1 + p3) * 0.7 + Math.sin(i * f2 + p4) * 0.3);
+    return `${i ? 'L' : 'M'}${px.toFixed(1)} ${py.toFixed(1)}`;
+  }).join('') + 'Z';
 }
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
+/** The color halfway between two #rrggbb colors. */
+function average(a: string, b: string): string {
+  const n = (hex: string) => parseInt(hex.replace('#', ''), 16);
+  const mix = (shift: number) => Math.round((((n(a) >> shift) & 255) + ((n(b) >> shift) & 255)) / 2);
+  return `rgb(${mix(16)},${mix(8)},${mix(0)})`;
+}
+
+/** A coastline path made in grid squares, moved to the screen. */
+function onScreen(d: string, s: number): string {
+  return d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_m, x: string, y: string) => `${((Number(x) + PAD) * s).toFixed(1)} ${((Number(y) + PAD) * s).toFixed(1)}`);
+}
+
 /** Everything drawn for one bird at one size. */
-function drawing(birdId: string, s: number) {
+function drawing(birdId: string, grid: string, s: number) {
   const f = fieldsFor(birdId);
   const seed = hashStr(birdId);
-  const land = trace(blur(f.land, f.cols, f.rows), f.cols, f.rows, 0.35);
-  const sum = trace(soften(f.summer, f.land, f.cols, f.rows, 3), f.cols, f.rows, 0.5);
-  const win = trace(soften(f.winter, f.land, f.cols, f.rows, 3), f.cols, f.rows, 0.5);
-  const same = f.land.every((_, i) => f.summer[i] === f.winter[i]) || sum.length + win.length === 0
-    ? true
-    : sameShape(sum, win);
-  const strokes = (loops: Pt[][], wander: number, salt: number) => loops.map((l, i) => inked(l, s, wander, seed + salt + i * 17));
-  const clip = land.map((l) => inked(l, s, 0, 1).d + 'Z').join('');
+  const sumField = soften(f.summer, f.land, f.cols, f.rows, 3);
+  const winField = soften(f.winter, f.land, f.cols, f.rows, 3);
+  const sum = trace(sumField, f.cols, f.rows, 0.5);
+  const win = trace(winField, f.cols, f.rows, 0.5);
+  const both = trace(sumField.map((v, i) => Math.min(v, winField[i]!)), f.cols, f.rows, 0.5);
+  const same = sum.length + win.length === 0 || sameShape(sum, win);
+  const coast = COASTS[grid as keyof typeof COASTS];
   return {
-    cols: f.cols, rows: f.rows, same, clip,
-    coast: [...strokes(land, 0.5, 1), ...strokes(land, 0.7, 2)],
-    summer: [...strokes(sum, 0.7, 3), ...strokes(sum, 1.1, 4)],
-    winter: [...strokes(win, 0.7, 5), ...strokes(win, 1.1, 6)],
-    sumFill: sum.map((l) => inked(l, s, 0.4, seed + 9).d + 'Z').join(''),
-    winFill: win.map((l) => inked(l, s, 0.4, seed + 10).d + 'Z').join(''),
-    seed,
+    same,
+    land: onScreen(coast.land, s),
+    coast: onScreen(coast.coast, s),
+    lakes: onScreen(coast.lakes, s),
+    shore: onScreen(coast.shore, s),
+    summer: sum.map((l, i) => wash(l, s, 0.5, seed + 9 + i)).join(''),
+    winter: win.map((l, i) => wash(l, s, 0.5, seed + 10 + i * 3)).join(''),
+    both: both.map((l, i) => wash(l, s, 0.5, seed + 11 + i * 5)).join(''),
   };
 }
 
@@ -225,8 +225,8 @@ export function RangeMap({ birdId, name, paper, scrollY }: { birdId: string; nam
   const [room, setRoom] = useState(0);
   const range = RANGES[birdId];
   const box = useRef<ComponentRef<typeof View>>(null);
-  const [coast] = useState(() => new Animated.Value(0));
-  const [ranges] = useState(() => new Animated.Value(0));
+  const [summerIn] = useState(() => new Animated.Value(0));
+  const [winterIn] = useState(() => new Animated.Value(0));
   const [started, setStarted] = useState(!scrollY);
 
   const grid = range ? MAPS.grids[range.grid as GridName] : undefined;
@@ -236,18 +236,19 @@ export function RangeMap({ birdId, name, paper, scrollY }: { birdId: string; nam
   const scale = Math.min(s, MAX_H / rows);
   const mapW = cols * scale;
   const mapH = rows * scale;
-  const art = useMemo(() => (range && room > 0 ? drawing(birdId, scale) : undefined), [birdId, scale, room, range]);
+  const art = useMemo(() => (range && room > 0 ? drawing(birdId, range.grid, scale) : undefined), [birdId, scale, room, range]);
 
-  // Draw it when it comes into view; with Reduce Motion on, it's just there.
+  // The land is always there. When the map comes into view the summer color is laid down, then
+  // the winter color. With Reduce Motion on, both are just there.
   const begin = useCallback(() => setStarted(true), []);
   useEffect(() => {
     if (!started) return;
-    if (reduce) { coast.setValue(1); ranges.setValue(1); return; }
+    if (reduce) { summerIn.setValue(1); winterIn.setValue(1); return; }
     Animated.sequence([
-      Animated.timing(coast, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
-      Animated.timing(ranges, { toValue: 1, duration: 1300, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
+      Animated.timing(summerIn, { toValue: 1, duration: 1000, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
+      Animated.timing(winterIn, { toValue: 1, duration: 1000, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
     ]).start();
-  }, [started, reduce, coast, ranges]);
+  }, [started, reduce, summerIn, winterIn]);
 
   const check = useCallback(() => {
     box.current?.measureInWindow((_x, y, _w, hh) => {
@@ -281,27 +282,14 @@ export function RangeMap({ birdId, name, paper, scrollY }: { birdId: string; nam
   };
 
   const ink = paper.ink;
-  const wash = paper.accent;
-  const water = paper.dark ? 'rgba(255,240,220,0.07)' : 'rgba(59,42,26,0.05)';
-  const draw = (strokes: Stroke[], progress: Animated.Value, color: string, width: number, dashed?: boolean) =>
-    strokes.map((st, i) => (
-      <AnimatedPath
-        key={i}
-        d={st.d}
-        fill="none"
-        stroke={color}
-        strokeWidth={i % 2 ? width * 0.6 : width}
-        strokeOpacity={i % 2 ? 0.6 : 1}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeDasharray={dashed ? `${5} ${4}` : [st.len, st.len]}
-        strokeDashoffset={dashed ? undefined : progress.interpolate({ inputRange: [0, 1], outputRange: [st.len, 0] })}
-        opacity={dashed ? progress.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 1, 1] }) : 1}
-      />
-    ));
-
+  // Summer is the bird's color; winter is one blue for every bird. Where they overlap they mix.
+  const summerColor = paper.accent;
+  const winterColor = paper.dark ? '#5FA2E8' : '#2F7FD6';
+  const bothColor = average(summerColor, winterColor);
+  const land = paper.dark ? 'rgba(255,240,220,0.08)' : 'rgba(59,42,26,0.07)';
+  const lake = paper.dark ? 'rgba(0,0,0,0.28)' : 'rgba(255,255,255,0.6)';
   const words = art?.same ? 'the same all year' : 'summer and winter';
-  const washIn = ranges.interpolate({ inputRange: [0, 1], outputRange: [0, 1] });
+  const strength = paper.dark ? 0.55 : 0.5;
 
   return (
     <View style={{ marginTop: 22 }}>
@@ -317,23 +305,21 @@ export function RangeMap({ birdId, name, paper, scrollY }: { birdId: string; nam
               <Svg width={mapW} height={mapH}>
                 <Defs>
                   <ClipPath id={`land-${birdId}`}>
-                    <Path d={art.clip} />
+                    <Path d={art.land} />
                   </ClipPath>
                 </Defs>
-                <Path d={art.clip} fill={water} />
+                <Path d={art.land} fill={land} />
                 <G clipPath={`url(#land-${birdId})`}>
-                  {/* Two washes of one color: lighter where only one season is lit, darker where they overlap. */}
-                  <AnimatedPath d={art.sumFill} fill={wash} fillOpacity={washIn.interpolate({ inputRange: [0, 1], outputRange: [0, art.same ? 0.5 : 0.3] })} />
-                  {!art.same && <AnimatedPath d={art.winFill} fill={wash} fillOpacity={washIn.interpolate({ inputRange: [0, 1], outputRange: [0, 0.3] })} />}
+                  {/* Two highlighter washes: they mix where both seasons are lit. */}
+                  <AnimatedPath d={art.summer} fill={summerColor} fillOpacity={summerIn.interpolate({ inputRange: [0, 1], outputRange: [0, strength] })} />
+                  <AnimatedPath d={art.winter} fill={winterColor} fillOpacity={winterIn.interpolate({ inputRange: [0, 1], outputRange: [0, strength] })} />
+                  <AnimatedPath d={art.both} fill={bothColor} fillOpacity={winterIn.interpolate({ inputRange: [0, 1], outputRange: [0, 0.6] })} />
                 </G>
-                {/* A range never runs out over the sea; the coast line is drawn over its edge. */}
-                <G clipPath={`url(#land-${birdId})`}>
-                  {draw(art.summer, ranges, wash, 2)}
-                  {!art.same && draw(art.winter, ranges, wash, 2, true)}
-                </G>
-                {draw(art.coast, coast, ink, 1.4)}
+                <Path d={art.lakes} fill={lake} />
+                <Path d={art.shore} fill="none" stroke={ink} strokeWidth={0.8} strokeOpacity={0.5} strokeLinejoin="round" strokeLinecap="round" />
+                <Path d={art.coast} fill="none" stroke={ink} strokeWidth={1.3} strokeLinejoin="round" strokeLinecap="round" />
                 {home && (
-                  <G opacity={1}>
+                  <G>
                     <Path d={`M${home[0] - 5} ${home[1] - 5}L${home[0] + 5} ${home[1] + 5}M${home[0] + 5} ${home[1] - 5}L${home[0] - 5} ${home[1] + 5}`} stroke={paper.card} strokeWidth={6} strokeLinecap="round" />
                     <Path d={`M${home[0] - 5} ${home[1] - 4.6}L${home[0] + 4.8} ${home[1] + 5}M${home[0] + 4.6} ${home[1] - 5}L${home[0] - 5} ${home[1] + 4.4}`} stroke={ink} strokeWidth={2.6} strokeLinecap="round" />
                   </G>
@@ -343,19 +329,22 @@ export function RangeMap({ birdId, name, paper, scrollY }: { birdId: string; nam
           </Pressable>
         )}
       </View>
-      {!art?.same && (
-        <View style={styles.key}>
-          <View style={[styles.swatch, { backgroundColor: wash, opacity: 0.35 }]} />
-          <Text maxFontSizeMultiplier={1.3} style={[styles.keyText, { color: paper.ink }]}>summer</Text>
-          <View style={[styles.swatch, { borderColor: wash, borderWidth: 2, borderStyle: 'dashed' }]} />
-          <Text maxFontSizeMultiplier={1.3} style={[styles.keyText, { color: paper.ink }]}>winter</Text>
-          <View style={[styles.swatch, { backgroundColor: wash, opacity: 0.65 }]} />
-          <Text maxFontSizeMultiplier={1.3} style={[styles.keyText, { color: paper.ink }]}>both</Text>
+      <View style={styles.key}>
+        {!art?.same && (
+          <>
+            <View style={[styles.swatch, { backgroundColor: summerColor, opacity: 0.55 }]} />
+            <Text maxFontSizeMultiplier={1.3} style={[styles.keyText, { color: paper.ink }]}>summer</Text>
+            <View style={[styles.swatch, { backgroundColor: winterColor, opacity: 0.55 }]} />
+            <Text maxFontSizeMultiplier={1.3} style={[styles.keyText, { color: paper.ink }]}>winter</Text>
+          </>
+        )}
+        <View style={styles.swatch}>
+          <View style={[styles.half, { backgroundColor: summerColor, left: 0 }]} />
+          <View style={[styles.half, { backgroundColor: winterColor, left: 9 }]} />
+          <View style={[styles.half, { backgroundColor: bothColor, left: 5, width: 8, opacity: 0.7 }]} />
         </View>
-      )}
-      {art?.same && (
-        <Text maxFontSizeMultiplier={1.3} style={[styles.keyText, { color: paper.ink, textAlign: 'center', marginTop: 8 }]}>all year</Text>
-      )}
+        <Text maxFontSizeMultiplier={1.3} style={[styles.keyText, { color: paper.ink }]}>{art?.same ? 'all year' : 'both'}</Text>
+      </View>
       <Text style={[styles.hint, { color: paper.ink2 }]}>{home ? 'X is you. tap to move it' : 'tap the map to mark where you live'}</Text>
       <Text style={[styles.credit, { color: paper.ink2 }]}>Sightings from eBird via GBIF, CC BY 4.0</Text>
     </View>
@@ -364,7 +353,8 @@ export function RangeMap({ birdId, name, paper, scrollY }: { birdId: string; nam
 
 const styles = StyleSheet.create({
   key: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 8 },
-  swatch: { width: 18, height: 12, borderRadius: 3 },
+  swatch: { width: 18, height: 12, borderRadius: 3, overflow: 'hidden' },
+  half: { position: 'absolute', top: 0, bottom: 0, width: 13, opacity: 0.55 },
   keyText: { fontFamily: FONT.handLight, fontSize: 19, lineHeight: 22, marginRight: 8 },
   hint: { marginTop: 6, fontFamily: FONT.handLight, fontSize: 18, lineHeight: 22, textAlign: 'center' },
   credit: { marginTop: 8, fontFamily: FONT.sans, fontSize: 11, lineHeight: 15, textAlign: 'center' },
