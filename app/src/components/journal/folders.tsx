@@ -447,7 +447,7 @@ export function LocationPage({ paper, folderBg, birdId, name, habitat, months, m
             style={{ position: 'absolute', left: -36, top: 54, opacity: 0.85, transform: [{ rotate: '-8deg' }] }} />
         </View>
       </View>
-      <RangeMap birdId={birdId} name={name} paper={paper} />
+      <RangeMap birdId={birdId} name={name} paper={paper} bg={folderBg} />
       {months && (
         <>
           <Hand paper={paper} style={{ marginTop: 22 }}>when</Hand>
