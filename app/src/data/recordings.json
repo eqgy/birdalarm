@@ -1149,5 +1149,115 @@
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Prothonotary_Warbler.ogg",
     "commonsUrl": "https://commons.wikimedia.org/wiki/File:Prothonotary_Warbler.ogg",
     "sourceLabel": "Wikimedia Commons"
+  },
+  "canyon-wren": {
+    "alarmFile": "canyon-wren.caf",
+    "playbackFile": "canyon-wren.m4a",
+    "recordist": "Ana Rebeca Martinez Martinez",
+    "license": "CC0",
+    "licenseFull": "CC0",
+    "xcNumber": "XC860596",
+    "sourceUrl": "https://xeno-canto.org/860596",
+    "commonsUrl": ""
+  },
+  "olive-sided-flycatcher": {
+    "alarmFile": "olive-sided-flycatcher.caf",
+    "playbackFile": "olive-sided-flycatcher.m4a",
+    "recordist": "Rosa Elena Albornoz",
+    "license": "CC0",
+    "licenseFull": "CC0",
+    "xcNumber": "XC935026",
+    "sourceUrl": "https://xeno-canto.org/935026",
+    "commonsUrl": ""
+  },
+  "bobolink": {
+    "alarmFile": "bobolink.caf",
+    "playbackFile": "bobolink.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 4.0",
+    "xcNumber": "XC1001758",
+    "sourceUrl": "https://xeno-canto.org/1001758",
+    "commonsUrl": ""
+  },
+  "lark-sparrow": {
+    "alarmFile": "lark-sparrow.caf",
+    "playbackFile": "lark-sparrow.m4a",
+    "recordist": "steve",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 4.0",
+    "xcNumber": "XC892364",
+    "sourceUrl": "https://xeno-canto.org/892364",
+    "commonsUrl": ""
+  },
+  "eastern-whip-poor-will": {
+    "alarmFile": "eastern-whip-poor-will.caf",
+    "playbackFile": "eastern-whip-poor-will.m4a",
+    "recordist": "steve",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 4.0",
+    "xcNumber": "XC905500",
+    "sourceUrl": "https://xeno-canto.org/905500",
+    "commonsUrl": ""
+  },
+  "chuck-wills-widow": {
+    "alarmFile": "chuck-wills-widow.caf",
+    "playbackFile": "chuck-wills-widow.m4a",
+    "recordist": "steve",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 4.0",
+    "xcNumber": "XC1000236",
+    "sourceUrl": "https://xeno-canto.org/1000236",
+    "commonsUrl": ""
+  },
+  "common-poorwill": {
+    "alarmFile": "common-poorwill.caf",
+    "playbackFile": "common-poorwill.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 4.0",
+    "xcNumber": "XC254485",
+    "sourceUrl": "https://xeno-canto.org/254485",
+    "commonsUrl": ""
+  },
+  "american-barn-owl": {
+    "alarmFile": "american-barn-owl.caf",
+    "playbackFile": "american-barn-owl.m4a",
+    "recordist": "Alexandra Liberato",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 4.0",
+    "xcNumber": "XC611957",
+    "sourceUrl": "https://xeno-canto.org/611957",
+    "commonsUrl": ""
+  },
+  "northern-saw-whet-owl": {
+    "alarmFile": "northern-saw-whet-owl.caf",
+    "playbackFile": "northern-saw-whet-owl.m4a",
+    "recordist": "Diana Doyle",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 4.0",
+    "xcNumber": "XC707582",
+    "sourceUrl": "https://xeno-canto.org/707582",
+    "commonsUrl": ""
+  },
+  "western-screech-owl": {
+    "alarmFile": "western-screech-owl.caf",
+    "playbackFile": "western-screech-owl.m4a",
+    "recordist": "FR",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 4.0",
+    "xcNumber": "XC429070",
+    "sourceUrl": "https://xeno-canto.org/429070",
+    "commonsUrl": ""
+  },
+  "common-nighthawk": {
+    "alarmFile": "common-nighthawk.caf",
+    "playbackFile": "common-nighthawk.m4a",
+    "recordist": "Doug Hynes",
+    "license": "CC BY-SA",
+    "licenseFull": "CC BY-SA 4.0",
+    "xcNumber": "XC1195486",
+    "sourceUrl": "https://xeno-canto.org/1195486",
+    "commonsUrl": ""
   }
 }

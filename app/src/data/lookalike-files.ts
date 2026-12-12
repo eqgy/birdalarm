@@ -45,6 +45,7 @@ export const LOOKALIKE_FILES: Record<string, number> = {
   'kentucky-warbler': require('../../assets/lookalikes/kentucky-warbler.jpg'),
   'lark-bunting': require('../../assets/lookalikes/lark-bunting.jpg'),
   'lesser-goldfinch': require('../../assets/lookalikes/lesser-goldfinch.jpg'),
+  'lesser-nighthawk': require('../../assets/lookalikes/lesser-nighthawk.jpg'),
   'lincolns-sparrow': require('../../assets/lookalikes/lincolns-sparrow.jpg'),
   'loggerhead-shrike': require('../../assets/lookalikes/loggerhead-shrike.jpg'),
   'long-billed-thrasher': require('../../assets/lookalikes/long-billed-thrasher.jpg'),

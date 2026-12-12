@@ -1710,5 +1710,170 @@
     "license": "CC0",
     "xcNumber": "",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Prothonotary_Warbler.ogg"
+  },
+  {
+    "id": "canyon-wren",
+    "commonName": "Canyon Wren",
+    "scientificName": "Catherpes mexicanus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Its flat head and body let it squeeze into narrow cracks in rock to hunt spiders and insects.",
+    "alarmFile": "canyon-wren.caf",
+    "playbackFile": "canyon-wren.m4a",
+    "recordist": "Ana Rebeca Martinez Martinez",
+    "license": "CC0",
+    "xcNumber": "XC860596",
+    "sourceUrl": "https://xeno-canto.org/860596"
+  },
+  {
+    "id": "olive-sided-flycatcher",
+    "commonName": "Olive-sided Flycatcher",
+    "scientificName": "Contopus cooperi",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It makes one of the longest migrations of any North American flycatcher, from Alaska to South America.",
+    "alarmFile": "olive-sided-flycatcher.caf",
+    "playbackFile": "olive-sided-flycatcher.m4a",
+    "recordist": "Rosa Elena Albornoz",
+    "license": "CC0",
+    "xcNumber": "XC935026",
+    "sourceUrl": "https://xeno-canto.org/935026"
+  },
+  {
+    "id": "bobolink",
+    "commonName": "Bobolink",
+    "scientificName": "Dolichonyx oryzivorus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It flies about 12,000 miles every year, to Argentina and back.",
+    "alarmFile": "bobolink.caf",
+    "playbackFile": "bobolink.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC1001758",
+    "sourceUrl": "https://xeno-canto.org/1001758"
+  },
+  {
+    "id": "lark-sparrow",
+    "commonName": "Lark Sparrow",
+    "scientificName": "Chondestes grammacus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Males court females with a strut like a tiny turkey, tail spread wide.",
+    "alarmFile": "lark-sparrow.caf",
+    "playbackFile": "lark-sparrow.m4a",
+    "recordist": "steve",
+    "license": "CC BY-SA",
+    "xcNumber": "XC892364",
+    "sourceUrl": "https://xeno-canto.org/892364"
+  },
+  {
+    "id": "eastern-whip-poor-will",
+    "commonName": "Eastern Whip-poor-will",
+    "scientificName": "Antrostomus vociferus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It sings most on moonlit nights, and it times its nesting so chicks hatch shortly before a full moon.",
+    "alarmFile": "eastern-whip-poor-will.caf",
+    "playbackFile": "eastern-whip-poor-will.m4a",
+    "recordist": "steve",
+    "license": "CC BY-SA",
+    "xcNumber": "XC905500",
+    "sourceUrl": "https://xeno-canto.org/905500"
+  },
+  {
+    "id": "chuck-wills-widow",
+    "commonName": "Chuck-will's-widow",
+    "scientificName": "Antrostomus carolinensis",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It's big enough to sometimes swallow small birds and bats whole.",
+    "alarmFile": "chuck-wills-widow.caf",
+    "playbackFile": "chuck-wills-widow.m4a",
+    "recordist": "steve",
+    "license": "CC BY-SA",
+    "xcNumber": "XC1000236",
+    "sourceUrl": "https://xeno-canto.org/1000236"
+  },
+  {
+    "id": "common-poorwill",
+    "commonName": "Common Poorwill",
+    "scientificName": "Phalaenoptilus nuttallii",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It's the only bird known to hibernate: in cold spells it can go torpid for weeks.",
+    "alarmFile": "common-poorwill.caf",
+    "playbackFile": "common-poorwill.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC254485",
+    "sourceUrl": "https://xeno-canto.org/254485"
+  },
+  {
+    "id": "american-barn-owl",
+    "commonName": "American Barn Owl",
+    "scientificName": "Tyto furcata",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It can catch a mouse in total darkness by sound alone.",
+    "alarmFile": "american-barn-owl.caf",
+    "playbackFile": "american-barn-owl.m4a",
+    "recordist": "Alexandra Liberato",
+    "license": "CC BY-SA",
+    "xcNumber": "XC611957",
+    "sourceUrl": "https://xeno-canto.org/611957"
+  },
+  {
+    "id": "northern-saw-whet-owl",
+    "commonName": "Northern Saw-whet Owl",
+    "scientificName": "Aegolius acadicus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It's barely bigger than a robin, and so tame that people sometimes walk right up to it on its daytime perch.",
+    "alarmFile": "northern-saw-whet-owl.caf",
+    "playbackFile": "northern-saw-whet-owl.m4a",
+    "recordist": "Diana Doyle",
+    "license": "CC BY-SA",
+    "xcNumber": "XC707582",
+    "sourceUrl": "https://xeno-canto.org/707582"
+  },
+  {
+    "id": "western-screech-owl",
+    "commonName": "Western Screech Owl",
+    "scientificName": "Megascops kennicottii",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It spends the day tucked into a tree hole, its gray feathers blending into the bark.",
+    "alarmFile": "western-screech-owl.caf",
+    "playbackFile": "western-screech-owl.m4a",
+    "recordist": "FR",
+    "license": "CC BY-SA",
+    "xcNumber": "XC429070",
+    "sourceUrl": "https://xeno-canto.org/429070"
+  },
+  {
+    "id": "common-nighthawk",
+    "commonName": "Common Nighthawk",
+    "scientificName": "Chordeiles minor",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "The booming sound it makes at dusk isn't a call: it's air rushing through its wings at the bottom of a steep dive.",
+    "alarmFile": "common-nighthawk.caf",
+    "playbackFile": "common-nighthawk.m4a",
+    "recordist": "Doug Hynes",
+    "license": "CC BY-SA",
+    "xcNumber": "XC1195486",
+    "sourceUrl": "https://xeno-canto.org/1195486"
   }
 ]

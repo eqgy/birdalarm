@@ -910,5 +910,93 @@
     "file": "Protonotaria-citrea-002_edit.jpg",
     "focusX": 0.65,
     "focusY": 0.34
+  },
+  "canyon-wren": {
+    "artist": "Gary L. Clark",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Canyon_Wren.jpg",
+    "file": "Canyon_Wren.jpg",
+    "focusX": 0.6,
+    "focusY": 0.26
+  },
+  "olive-sided-flycatcher": {
+    "artist": "Dominic Sherony",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Olive-sided_Flycatcher.jpg",
+    "file": "Olive-sided_Flycatcher.jpg",
+    "focusX": 0.36,
+    "focusY": 0.25
+  },
+  "bobolink": {
+    "artist": "Paul Danese",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:20250702_adult_male_bobolink_glastonbury_meadows_squre_PD206841.jpg",
+    "file": "20250702_adult_male_bobolink_glastonbury_meadows_squre_PD206841.jpg",
+    "focusX": 0.5,
+    "focusY": 0.27
+  },
+  "lark-sparrow": {
+    "artist": "www.naturespicsonline.com",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:LarkSparrow.jpg",
+    "file": "LarkSparrow.jpg",
+    "focusX": 0.78,
+    "focusY": 0.25
+  },
+  "eastern-whip-poor-will": {
+    "artist": "Mikeschafer.wildlife",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Eastern_Whip-poor-will_in_Central_Park.jpg",
+    "file": "Eastern_Whip-poor-will_in_Central_Park.jpg",
+    "focusX": 0.22,
+    "focusY": 0.35
+  },
+  "chuck-wills-widow": {
+    "artist": "DickDaniels (http://theworldbirds.org/)",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Chuck-wills-widow_RWD7.jpg",
+    "file": "Chuck-wills-widow_RWD7.jpg",
+    "focusX": 0.77,
+    "focusY": 0.25
+  },
+  "common-poorwill": {
+    "artist": "Connor Long",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Common_Poorwill.jpg",
+    "file": "Common_Poorwill.jpg",
+    "focusX": 0.71,
+    "focusY": 0.33
+  },
+  "american-barn-owl": {
+    "artist": "USFWS Mountain-Prairie",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:American_Barn_Owl,_Bear_River,_Utah_(9637780911).jpg",
+    "file": "American_Barn_Owl,_Bear_River,_Utah_(9637780911).jpg",
+    "focusX": 0.42,
+    "focusY": 0.42
+  },
+  "northern-saw-whet-owl": {
+    "artist": "Kameron Perensovich",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Male_Northern_Saw-whet_Owl_(7364047820).jpg",
+    "file": "Male_Northern_Saw-whet_Owl_(7364047820).jpg",
+    "focusX": 0.22,
+    "focusY": 0.24
+  },
+  "western-screech-owl": {
+    "artist": "Randy R. Magnuson",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Western_Screech_Owl.jpg",
+    "file": "Western_Screech_Owl.jpg",
+    "focusX": 0.6,
+    "focusY": 0.3
+  },
+  "common-nighthawk": {
+    "artist": "Andy Reago & Chrissy McClarren",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Common_Nighthawk_(14428313550).jpg",
+    "file": "Common_Nighthawk_(14428313550).jpg",
+    "focusX": 0.72,
+    "focusY": 0.28
   }
 }

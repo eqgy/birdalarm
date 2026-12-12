@@ -122,3 +122,14 @@ Range maps are drawn from the [eBird Observation Dataset](https://www.gbif.org/d
 | Yellow-bellied Sapsucker | Jonathon Jongsma | CC BY-SA 3.0 | [XC132869](https://xeno-canto.org/132869) |
 | Wood Duck | Jonathon Jongsma | CC BY-SA 3.0 | [XC177728](https://xeno-canto.org/177728) |
 | Prothonotary Warbler | G. McGrane | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Prothonotary_Warbler.ogg) |
+| Canyon Wren | Ana Rebeca Martinez Martinez | CC0 | [XC860596](https://xeno-canto.org/860596) |
+| Olive-sided Flycatcher | Rosa Elena Albornoz | CC0 | [XC935026](https://xeno-canto.org/935026) |
+| Bobolink | Jonathon Jongsma | CC BY-SA 4.0 | [XC1001758](https://xeno-canto.org/1001758) |
+| Lark Sparrow | steve | CC BY-SA 4.0 | [XC892364](https://xeno-canto.org/892364) |
+| Eastern Whip-poor-will | steve | CC BY-SA 4.0 | [XC905500](https://xeno-canto.org/905500) |
+| Chuck-will's-widow | steve | CC BY-SA 4.0 | [XC1000236](https://xeno-canto.org/1000236) |
+| Common Poorwill | Jonathon Jongsma | CC BY-SA 4.0 | [XC254485](https://xeno-canto.org/254485) |
+| American Barn Owl | Alexandra Liberato | CC BY-SA 4.0 | [XC611957](https://xeno-canto.org/611957) |
+| Northern Saw-whet Owl | Diana Doyle | CC BY-SA 4.0 | [XC707582](https://xeno-canto.org/707582) |
+| Western Screech Owl | FR | CC BY-SA 4.0 | [XC429070](https://xeno-canto.org/429070) |
+| Common Nighthawk | Doug Hynes | CC BY-SA 4.0 | [XC1195486](https://xeno-canto.org/1195486) |
