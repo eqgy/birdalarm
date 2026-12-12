@@ -4,6 +4,10 @@
 // exactly like the Stop button, so the only way to make the side button snooze is to make Stop
 // snooze too. "I'm up" is the button that really turns it off.
 //
+// Snoozing stops after three hours, so a phone left at home doesn't ring all day. It's decided
+// when each ring is set: the last one's button says Stop (see DawnScheduler), so a button that
+// says Snooze always snoozes.
+//
 // These are App Intents, which iOS runs inside the app even when it isn't open. They can live in
 // this pod because Xcode 26 collects App Intents from static libraries.
 
@@ -22,6 +26,12 @@ struct AlarmPlan: Codable {
   var snoozeSeconds: Double
   /// Whether Stop (and the side button) snooze instead of stopping.
   var stopSnoozes: Bool
+  /// When this morning's alarm first rang, in seconds since 1970. Optional so that an alarm set
+  /// by an older version of the app can still be read.
+  var firstRing: Double?
+
+  /// How long after the first ring you can keep snoozing.
+  static let snoozeWindow: Double = 3 * 60 * 60
 
   var json: String {
     (try? JSONEncoder().encode(self)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
@@ -34,9 +44,6 @@ struct AlarmPlan: Codable {
 
 /// How many times the latest morning was snoozed, for the app's share message.
 enum SnoozeCount {
-  /// After this many, Stop really stops, so a phone left at home doesn't ring all day.
-  static let limit = 10
-
   private static let morningKey = "dawn.snooze.morning"
   private static let countKey = "dawn.snooze.count"
 
@@ -90,7 +97,6 @@ public struct SnoozeOnStopIntent: LiveActivityIntent {
   public func perform() async throws -> some IntentResult {
     if ImUp.take(alarmID) { return .result() }
     guard let details = AlarmPlan.from(json: plan) else { return .result() }
-    if SnoozeCount.count(for: details.morning) >= SnoozeCount.limit { return .result() }
     // The stopped alarm is already gone by now, so the snooze is a new one.
     try await DawnScheduler.schedule(id: UUID(), plan: details, at: nil)
     SnoozeCount.add(to: details.morning)

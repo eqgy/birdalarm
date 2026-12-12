@@ -45,7 +45,7 @@ class RingingService : Service() {
   /** Nobody answered: snooze if that's on, otherwise give up. */
   private val unanswered = Runnable {
     val plan = ringing
-    if (plan != null && plan.snoozeMinutes > 0 && AlarmStore.snoozesFor(this, plan.morning) < AlarmStore.SNOOZE_LIMIT) {
+    if (plan != null && plan.maySnooze) {
       snooze()
     } else {
       finish()
@@ -141,7 +141,7 @@ class RingingService : Service() {
 
   private fun snooze() {
     val plan = ringing
-    if (plan == null || plan.snoozeMinutes <= 0) return finish()
+    if (plan == null || !plan.maySnooze) return finish()
     val again = plan.copy(fireAt = System.currentTimeMillis() + plan.snoozeMinutes * 60_000L, isSnooze = true)
     AlarmScheduler.schedule(this, again)
     AlarmStore.addSnooze(this, plan.morning)
@@ -191,12 +191,11 @@ class RingingService : Service() {
       .setOngoing(true)
       .setContentIntent(screen)
       .setFullScreenIntent(screen, true)
-    if (plan.snoozeMinutes > 0) {
+    if (plan.maySnooze) {
       builder.addAction(action("Snooze", PendingIntent.getService(this, 2, intent(this, ACTION_SNOOZE), FLAGS)))
-      builder.addAction(action(if (plan.stopSnoozes) "I'm up" else "Stop", imUp(this, plan.morning, plan.stopSnoozes)))
-    } else {
-      builder.addAction(action("Stop", imUp(this, plan.morning, false)))
     }
+    val openApp = plan.snoozeMinutes > 0 && plan.stopSnoozes
+    builder.addAction(action(if (openApp) "I'm up" else "Stop", imUp(this, plan.morning, openApp)))
     return builder.build()
   }
 
