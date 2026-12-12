@@ -64,6 +64,8 @@ class RingingActivity : Activity() {
   /** Stops the ringing, drops any snooze still waiting for this morning, and maybe opens the app. */
   private fun turnOff(morning: String?, openApp: Boolean) {
     val id = morning ?: RingingService.ringing?.morning
+    // Ringing, or waiting out a snooze: either way this is the bird to say goodbye to.
+    val plan = RingingService.ringing ?: id?.let { AlarmStore.get(this, AlarmPlan.snoozeKey(it)) }
     if (id != null) AlarmScheduler.cancel(this, AlarmPlan.snoozeKey(id))
     RingingService.notifications(this).cancel(RingingService.SNOOZE_NOTIFICATION)
     if (RingingService.ringing != null) startService(RingingService.intent(this, RingingService.ACTION_STOP))
@@ -72,6 +74,7 @@ class RingingActivity : Activity() {
       getSystemService(KeyguardManager::class.java).requestDismissKeyguard(this, null)
       startActivity(AlarmScheduler.appIntent(this))
     }
+    if (plan != null) AfterStop.show(this, plan)
     finish()
   }
 

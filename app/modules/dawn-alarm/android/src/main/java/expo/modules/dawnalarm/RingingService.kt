@@ -86,6 +86,8 @@ class RingingService : Service() {
     vibrate()
     handler.postDelayed(unanswered, GIVE_UP_AFTER)
     changed?.invoke()
+    // The widgets may show this morning's bird now.
+    BirdWidgets.update(this)
   }
 
   private fun play(plan: AlarmPlan) {

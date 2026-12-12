@@ -76,6 +76,12 @@ class DawnAlarmModule : Module() {
       mapOf("alarmId" to AlarmStore.snoozedMorning(context), "count" to AlarmStore.snoozeCount(context))
     }
 
+    // What the home screen widgets show.
+    AsyncFunction("setWidget") { json: String ->
+      WidgetData.save(context, json)
+      BirdWidgets.update(context)
+    }
+
     // Everything waiting to ring, for debugging.
     AsyncFunction("listAlarms") { ->
       AlarmStore.all(context).sortedBy { it.fireAt }.map { mapOf("uuid" to it.key, "fireAt" to it.fireAt.toDouble()) }

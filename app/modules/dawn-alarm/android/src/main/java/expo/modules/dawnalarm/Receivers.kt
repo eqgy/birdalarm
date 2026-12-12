@@ -20,6 +20,7 @@ class AlarmReceiver : BroadcastReceiver() {
  */
 class BootReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
+    BirdWidgets.update(context)
     if (!AlarmScheduler.canScheduleExact(context)) return
     val now = System.currentTimeMillis()
     for (plan in AlarmStore.all(context)) {

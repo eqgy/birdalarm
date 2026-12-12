@@ -50,5 +50,42 @@
       android:taskAffinity=""
       android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
       android:turnScreenOn="true" />
+
+    <!-- Three looks for the home screen widget. -->
+    <receiver
+      android:name="expo.modules.dawnalarm.PhotoWidget"
+      android:exported="false"
+      android:label="@string/bird_widget_photo">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/bird_widget_photo" />
+    </receiver>
+
+    <receiver
+      android:name="expo.modules.dawnalarm.PrintWidget"
+      android:exported="false"
+      android:label="@string/bird_widget_print">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/bird_widget_print" />
+    </receiver>
+
+    <receiver
+      android:name="expo.modules.dawnalarm.StampWidget"
+      android:exported="false"
+      android:label="@string/bird_widget_stamp">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/bird_widget_stamp" />
+    </receiver>
   </application>
 </manifest>

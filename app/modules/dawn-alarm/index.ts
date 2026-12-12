@@ -32,6 +32,8 @@ interface DawnAlarmNative {
   cancelAll(): Promise<void>;
   /** The latest morning that was snoozed (its alarm id), and how many times. */
   snoozes(): Promise<{ alarmId: string; count: number }>;
+  /** Android only: what the home screen widgets show (see src/state/widget-sync.ts). */
+  setWidget?(json: string): Promise<void>;
 }
 
 export const DawnAlarm = requireOptionalNativeModule<DawnAlarmNative>('DawnAlarm');

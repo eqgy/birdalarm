@@ -41,7 +41,9 @@ Set an alarm a few minutes ahead each time.
 
 ## What Android doesn't have yet
 
-The home screen and lock screen widgets are written for iPhone only.
+**Widgets.** Hold an empty spot on the home screen, tap **Widgets**, then **Aubade**. There are three looks of the same widget: a full photo, a print taped to paper, and a postage stamp. Android phones have no lock screen widgets, so those are on iPhone only.
+
+**After Stop,** the bird that woke you stays on the lock screen for two minutes, without a sound. In guess mode nothing is shown.
 
 ## Building on your own computer
 
