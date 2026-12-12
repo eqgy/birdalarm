@@ -49,6 +49,7 @@ The current TestFlight build. It covers multiple alarms with snooze, the bird of
 
 ## Later, no date
 
+- **Stamp map** (a friend's idea): a map you fill with the bird stamps you've collected. Still to work out: whether a stamp goes where that bird lives or where you were when you met it. The second would need your location, kept on the phone.
 - Family tree: *(Done.)* a page, reached from Birds, showing how closely related the birds are.
 - App Store decision, after family use.
 - More birds, 40 to 60 at a time. Europe stays at its 14 birds.
