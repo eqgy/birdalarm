@@ -48,6 +48,8 @@ export interface Settings {
   home?: { grid: string; at: number };
   /** How things are lettered: as designed, with one-colour cut-out letters, or easy to read. */
   reading: 'journal' | 'calm' | 'easy';
+  /** Whether the share message says how often you snoozed. On until you turn it off. */
+  shareSnoozes?: boolean;
 }
 
 const DEFAULT_SETTINGS: Settings = {
