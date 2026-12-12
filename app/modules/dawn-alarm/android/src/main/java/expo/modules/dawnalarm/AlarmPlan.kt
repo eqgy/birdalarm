@@ -19,15 +19,7 @@ data class AlarmPlan(
   /** Whether the volume buttons snooze and "I'm up" is how you turn it off. */
   val stopSnoozes: Boolean,
   val isSnooze: Boolean = false,
-  /** When this morning's alarm was first due, in epoch milliseconds. */
-  val firstRing: Long = fireAt,
 ) {
-  /**
-   * Whether this ring offers a snooze: one that would still come within three hours of the first
-   * ring, so a phone left at home doesn't ring all day. The last ring shows no Snooze button.
-   */
-  val maySnooze: Boolean get() = snoozeMinutes > 0 && fireAt + snoozeMinutes * 60_000L <= firstRing + AlarmStore.SNOOZE_WINDOW
-
   /** A snooze is kept apart from the morning it came from, so re-setting alarms leaves it alone. */
   val key: String get() = if (isSnooze) snoozeKey(morning) else morning
 
@@ -41,7 +33,6 @@ data class AlarmPlan(
     .put("snoozeMinutes", snoozeMinutes)
     .put("stopSnoozes", stopSnoozes)
     .put("isSnooze", isSnooze)
-    .put("firstRing", firstRing)
 
   companion object {
     fun snoozeKey(morning: String) = "$morning#snooze"
@@ -56,7 +47,6 @@ data class AlarmPlan(
       snoozeMinutes = o.optInt("snoozeMinutes"),
       stopSnoozes = o.optBoolean("stopSnoozes"),
       isSnooze = o.optBoolean("isSnooze"),
-      firstRing = o.optLong("firstRing", o.getLong("fireAt")),
     )
   }
 }
@@ -66,9 +56,6 @@ data class AlarmPlan(
  * storage so it can be read after a restart, before anyone has unlocked the phone.
  */
 object AlarmStore {
-  /** How long after the first ring you can keep snoozing. */
-  const val SNOOZE_WINDOW = 3 * 60 * 60_000L
-
   private fun prefs(context: Context, name: String) =
     context.createDeviceProtectedStorageContext().getSharedPreferences(name, Context.MODE_PRIVATE)
 

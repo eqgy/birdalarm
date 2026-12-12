@@ -42,15 +42,11 @@ class RingingService : Service() {
     }
   }
 
-  /** Nobody answered: snooze if that's on, otherwise give up. */
-  private val unanswered = Runnable {
-    val plan = ringing
-    if (plan != null && plan.maySnooze) {
-      snooze()
-    } else {
-      finish()
-    }
-  }
+  /**
+   * Nobody has touched it, so the phone has probably been left somewhere: stop. There's no limit
+   * on snoozes someone presses.
+   */
+  private val unanswered = Runnable { finish() }
 
   override fun onBind(intent: Intent?): IBinder? = null
 
@@ -141,7 +137,7 @@ class RingingService : Service() {
 
   private fun snooze() {
     val plan = ringing
-    if (plan == null || !plan.maySnooze) return finish()
+    if (plan == null || plan.snoozeMinutes <= 0) return finish()
     val again = plan.copy(fireAt = System.currentTimeMillis() + plan.snoozeMinutes * 60_000L, isSnooze = true)
     AlarmScheduler.schedule(this, again)
     AlarmStore.addSnooze(this, plan.morning)
@@ -191,11 +187,12 @@ class RingingService : Service() {
       .setOngoing(true)
       .setContentIntent(screen)
       .setFullScreenIntent(screen, true)
-    if (plan.maySnooze) {
+    if (plan.snoozeMinutes > 0) {
       builder.addAction(action("Snooze", PendingIntent.getService(this, 2, intent(this, ACTION_SNOOZE), FLAGS)))
+      builder.addAction(action(if (plan.stopSnoozes) "I'm up" else "Stop", imUp(this, plan.morning, plan.stopSnoozes)))
+    } else {
+      builder.addAction(action("Stop", imUp(this, plan.morning, false)))
     }
-    val openApp = plan.snoozeMinutes > 0 && plan.stopSnoozes
-    builder.addAction(action(if (openApp) "I'm up" else "Stop", imUp(this, plan.morning, openApp)))
     return builder.build()
   }
 
@@ -224,7 +221,7 @@ class RingingService : Service() {
     private const val SNOOZE_CHANNEL = "snoozing"
     private const val RINGING_NOTIFICATION = 1
     const val SNOOZE_NOTIFICATION = 2
-    private const val GIVE_UP_AFTER = 10 * 60_000L
+    private const val GIVE_UP_AFTER = 15 * 60_000L
     private const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
     /** The alarm ringing right now, if one is. */

@@ -84,7 +84,7 @@ class RingingActivity : Activity() {
   override fun dispatchKeyEvent(event: KeyEvent): Boolean {
     val plan = RingingService.ringing
     val volume = event.keyCode == KeyEvent.KEYCODE_VOLUME_UP || event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
-    if (volume && plan != null && plan.maySnooze && plan.stopSnoozes) {
+    if (volume && plan != null && plan.snoozeMinutes > 0 && plan.stopSnoozes) {
       if (event.action == KeyEvent.ACTION_UP) snooze()
       return true
     }
@@ -163,13 +163,12 @@ class RingingActivity : Activity() {
     })
     column.addView(middle, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
 
-    val openApp = plan.snoozeMinutes > 0 && plan.stopSnoozes
-    val off = if (openApp) "I'm up" else "Stop"
-    if (plan.maySnooze) {
+    if (plan.snoozeMinutes > 0) {
       column.addView(button("Snooze ${plan.snoozeMinutes} min", filled = true) { snooze() }, wide(0))
-      column.addView(button(off, filled = false) { turnOff(plan.morning, openApp) }, wide(14))
+      val off = if (plan.stopSnoozes) "I'm up" else "Stop"
+      column.addView(button(off, filled = false) { turnOff(plan.morning, openApp = plan.stopSnoozes) }, wide(14))
     } else {
-      column.addView(button(off, filled = true) { turnOff(plan.morning, openApp) }, wide(0))
+      column.addView(button("Stop", filled = true) { turnOff(plan.morning, openApp = false) }, wide(0))
     }
     return column
   }

@@ -4,9 +4,7 @@
 // exactly like the Stop button, so the only way to make the side button snooze is to make Stop
 // snooze too. "I'm up" is the button that really turns it off.
 //
-// Snoozing stops after three hours, so a phone left at home doesn't ring all day. It's decided
-// when each ring is set: the last one's button says Stop (see DawnScheduler), so a button that
-// says Snooze always snoozes.
+// There's no limit on snoozing: every snooze is someone pressing a button, so someone is there.
 //
 // These are App Intents, which iOS runs inside the app even when it isn't open. They can live in
 // this pod because Xcode 26 collects App Intents from static libraries.
@@ -26,12 +24,6 @@ struct AlarmPlan: Codable {
   var snoozeSeconds: Double
   /// Whether Stop (and the side button) snooze instead of stopping.
   var stopSnoozes: Bool
-  /// When this morning's alarm first rang, in seconds since 1970. Optional so that an alarm set
-  /// by an older version of the app can still be read.
-  var firstRing: Double?
-
-  /// How long after the first ring you can keep snoozing.
-  static let snoozeWindow: Double = 3 * 60 * 60
 
   var json: String {
     (try? JSONEncoder().encode(self)).flatMap { String(data: $0, encoding: .utf8) } ?? ""

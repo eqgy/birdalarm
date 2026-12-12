@@ -135,8 +135,7 @@ public class DawnAlarmModule: Module {
       birdName: request.birdName,
       birdId: request.birdId,
       snoozeSeconds: max(0, request.snoozeMinutes) * 60,
-      stopSnoozes: request.stopSnoozes,
-      firstRing: date.timeIntervalSince1970)
+      stopSnoozes: request.stopSnoozes)
     try await DawnScheduler.schedule(id: uuid(for: request.id), plan: plan, at: date)
   }
 
