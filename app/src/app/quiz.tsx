@@ -113,11 +113,11 @@ function Round({ mode, again }: { mode: Mode; again: () => void }) {
       <Text style={[styles.count, { color: paper.ink2 }]}>
         BIRD {at + 1} OF {round.length}
       </Text>
-      {/* Keyed by the bird, so each one gets a fresh player. */}
-      <Singer key={bird.id} birdId={bird.id} asking={answer === undefined} paper={paper} />
+      {/* Keyed by the bird, so each one gets a fresh player and a fresh guess box. */}
+      <Singer key={`song-${bird.id}`} birdId={bird.id} asking={answer === undefined} paper={paper} />
 
       {answer === undefined ? (
-        <GuessBox key={bird.id} bird={bird} library={library} paper={paper} giveUp="NO IDEA" onAnswer={settle} />
+        <GuessBox key={`guess-${bird.id}`} bird={bird} library={library} paper={paper} giveUp="NO IDEA" onAnswer={settle} />
       ) : (
         <View style={styles.reveal} accessibilityLiveRegion="polite">
           <Hand paper={paper}>{answer ? 'that’s it!' : 'it was the'}</Hand>

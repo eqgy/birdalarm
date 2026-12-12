@@ -13,7 +13,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode } from 'react';
-import { Animated, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Animated, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -26,6 +26,7 @@ import { RangeMap } from './range-map';
 import { PaperTexture } from './texture';
 import { FOLD, MARGIN } from './top-bar';
 import { Text } from './text';
+import { useScreen } from '@/components/journal/screen';
 
 export const HEADER_H = 64;
 export const PILE_STEP = 22;
@@ -234,7 +235,7 @@ export function FolderBody({ last, bg, paper, fold, pad, label, onHeight, childr
 export function Folder({ index, last = false, label, bg, paper, children }: {
   index: number; last?: boolean; label: string; bg: string; paper: Paper; children: ReactNode;
 }) {
-  const { width } = useWindowDimensions();
+  const { width } = useScreen();
   // There are three tab places; a fourth folder starts over at the left.
   const place = index % 3;
   return (

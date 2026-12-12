@@ -7,7 +7,7 @@
 import { Image } from 'expo-image';
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -22,6 +22,7 @@ import { Press } from '@/components/ui';
 import { birdById, birdByName, focusOf, lookalikePhoto, photoFor, type LibraryBird } from '@/data/birds';
 import { FAMILY_TREE, LOOKALIKE_FAMILY, pathTo, type Branch } from '@/data/family-tree';
 import { useStore } from '@/state/store';
+import { useScreen } from '@/components/journal/screen';
 
 const openBird = (id: string) => router.push({ pathname: '/', params: { bird: id } });
 
@@ -299,7 +300,7 @@ function kinship(me: Relative, other: Relative): string {
 }
 
 function Related({ bird, paper }: { bird: LibraryBird; paper: Paper }) {
-  const { width } = useWindowDimensions();
+  const { width } = useScreen();
   const me = relative(bird.commonName);
   if (!me) return null;
   const others = (bird.lookalikes ?? []).flatMap((l) => relative(l.name) ?? []).slice(0, 3);

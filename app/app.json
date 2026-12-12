@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "io.github.dawnchorus.app",
-      "supportsTablet": false,
+      "supportsTablet": true,
       "infoPlist": {
         "NSAlarmKitUsageDescription": "Aubade uses alarms to wake you with a different bird each morning.",
         "ITSAppUsesNonExemptEncryption": false,

@@ -2,7 +2,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { memo, useCallback, useEffect, useState } from 'react';
-import { Animated, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { openRecap, starFor, type Star } from '@shared/quiz';
@@ -18,6 +18,7 @@ import { Press, tapFeedback } from '@/components/ui';
 import { REGION_NAMES, focusOf, photoFor, type LibraryBird } from '@/data/birds';
 import { useStore } from '@/state/store';
 import { Text } from '@/components/journal/text';
+import { useScreen } from '@/components/journal/screen';
 
 const SIDE = 20;
 const GAP = 14;
@@ -193,7 +194,7 @@ export default function LibraryScreen() {
   const blocked = new Set(settings.blocked);
   const favourites = new Set(settings.favourites);
   const paper = useDayPaper();
-  const { width } = useWindowDimensions();
+  const { width } = useScreen();
   const insets = useSafeAreaInsets();
   // Three across, so about a dozen birds fit on one screen.
   const tile = Math.floor((Math.min(width, 560) - 2 * SIDE - 2 * GAP) / 3);

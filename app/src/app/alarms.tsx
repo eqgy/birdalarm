@@ -1,7 +1,7 @@
 /** Alarms: each one is a card taped into the journal, with a ticket for the next time it'll ring. */
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { useState } from 'react';
-import { Linking, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Linking, Platform, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { isNightHour } from '@shared/daily';
@@ -20,6 +20,7 @@ import { birdById, type LibraryBird } from '@/data/birds';
 import { alarmsBroken } from '@/state/alarm-sync';
 import { useStore } from '@/state/store';
 import { Text } from '@/components/journal/text';
+import { useScreen } from '@/components/journal/screen';
 
 const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -204,7 +205,7 @@ function NextTicket({ fireAt, bird, paper, width }: { fireAt: number; bird?: str
 export default function AlarmsScreen() {
   const { settings, queue, addRule, update, alarmSync, retryAlarmSync } = useStore();
   const paper = useDayPaper();
-  const { width } = useWindowDimensions();
+  const { width } = useScreen();
   const next = queue.upcoming[0];
   const ends = coverageEnds(queue);
   const note = [styles.note, { color: paper.ink2 }];

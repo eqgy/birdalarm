@@ -11,7 +11,7 @@
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Platform, type ScrollViewInstance, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Animated, Platform, type ScrollViewInstance, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { lastFired } from '@shared/queue';
@@ -35,6 +35,7 @@ import { useStore } from '@/state/store';
 import { Text } from '@/components/journal/text';
 import { StarMark } from '@/components/journal/star';
 import { MorningGuess } from '@/components/journal/morning-guess';
+import { useScreen } from '@/components/journal/screen';
 
 const NATIVE = Platform.OS !== 'web';
 
@@ -133,7 +134,7 @@ export default function TodayScreen() {
 
 function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: string; date: string; wokeAt?: number }) {
   const { library, settings, update } = useStore();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useScreen();
   const insets = useSafeAreaInsets();
   const still = useReduceMotion();
   const dark = useDark();
