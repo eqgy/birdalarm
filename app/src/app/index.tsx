@@ -41,8 +41,8 @@ import { useScreen } from '@/components/journal/screen';
 const NATIVE = Platform.OS !== 'web';
 
 /** The space around the photo and the gaps under it: roomy on a tall screen, tight on a short one. */
-const ROOMY = { pad: 20 + 32, gaps: 26 + 22 + 24 };
-const COMPACT = { pad: 10 + 8, gaps: 14 + 12 + 14 };
+const ROOMY = { pad: 20 + 32, gaps: 30 + 24 };
+const COMPACT = { pad: 10 + 8, gaps: 14 + 14 };
 
 /** The first quoted song phrase in the "Listen for" text, e.g. drink-your-tea!. */
 function songQuote(listen: string): string | undefined {
@@ -298,12 +298,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
               />
             </View>
             <View onLayout={(e) => measureLower(e.nativeEvent.layout.height)}>
-            <View style={[styles.latinRow, tight && { marginTop: 14 }]}>
-              <Text style={[styles.latin, { flexShrink: 1, color: paper.ink2 }]}>{bird.scientificName}</Text>
-              {star && <StarMark star={star} size={22} />}
-            </View>
-
-            <Text style={[styles.hand, { marginTop: tight ? 12 : 22, color: paper.accent }]}>did you know?</Text>
+            <Text style={[styles.hand, { marginTop: tight ? 14 : 30, color: paper.accent }]}>did you know?</Text>
             <Text style={[styles.fact, { color: paper.ink }]}>{bird.fact}</Text>
 
             <View style={[styles.actions, tight && { marginTop: 14 }]}>
@@ -387,6 +382,11 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
         style={{ position: 'absolute', left: 0, right: 0, top: barH, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 8, backgroundColor: paper.paper }}>
         <PaperTexture paper={paper} offset={barH} />
         <NameCollage name={bird.commonName} seed={bird.id} accent={paper.dayAccent} soft={paper.daySoft} width={width - 28} dark={dark} />
+        {/* The Latin name, written under the cut-out letters like a note on the page. */}
+        <View style={styles.latinRow}>
+          <Text maxFontSizeMultiplier={1.2} style={[styles.latin, { color: paper.accent }]}>{bird.scientificName}</Text>
+          {star && <StarMark star={star} size={20} />}
+        </View>
       </View>
 
       {zooming && photo && (
@@ -421,8 +421,8 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
 }
 
 const styles = StyleSheet.create({
-  latinRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 26 },
-  latin: { fontFamily: FONT.serifItalic, fontSize: 15, lineHeight: 20 },
+  latinRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 2, transform: [{ rotate: '-1.5deg' }] },
+  latin: { fontFamily: FONT.hand, fontSize: 23, lineHeight: 26 },
   hand: { fontFamily: FONT.hand, fontSize: 21, lineHeight: 22 },
   fact: { marginTop: 2, fontFamily: FONT.handLight, fontSize: 21, lineHeight: 24 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 24 },
