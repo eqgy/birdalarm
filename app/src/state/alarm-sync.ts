@@ -15,9 +15,13 @@ import { DawnAlarm, type AlarmAuthorization } from '../../modules/dawn-alarm';
 export type AlarmSyncStatus =
   | { kind: 'unavailable' }
   | { kind: 'syncing' }
-  | { kind: 'ok'; count: number }
+  | { kind: 'ok'; count: number; held?: number; first?: number }
   | { kind: 'denied' }
   | { kind: 'error'; message: string };
+
+/** Whether the phone is missing alarms, or was never allowed to ring them. */
+export const alarmsBroken = (s: AlarmSyncStatus) =>
+  s.kind === 'denied' || s.kind === 'error' || (s.kind === 'ok' && s.held !== undefined && s.held < s.count);
 
 const signature = (alarms: ScheduledAlarm[], snooze: number, stopSnoozes: boolean, guess: boolean) =>
   `${snooze}${stopSnoozes ? 's' : ''}${guess ? 'g' : ''}#` + alarms.map((a) => `${a.id}@${a.fireAt}@${a.birdId}`).join('|');
@@ -50,10 +54,14 @@ export function useAlarmSync(upcoming: ScheduledAlarm[], ready: boolean, snoozeM
         sound: recordingFor(a.birdId)?.alarmFile,
       })),
     )
-      .then((count) => {
+      .then(async (count) => {
         if (cancelled) return;
+        // Ask the phone what it really has, so the Alarms page can show it and warn if it's short.
+        const held = await DawnAlarm!.listAlarms().catch(() => undefined);
+        if (cancelled) return;
+        const times = held?.flatMap((a) => (a.fireAt ? [a.fireAt] : [])) ?? [];
         last.current = sig;
-        setStatus({ kind: 'ok', count });
+        setStatus({ kind: 'ok', count, held: held?.length, first: times.length ? Math.min(...times) : undefined });
         setAuth('authorized');
       })
       .catch(async (e: unknown) => {

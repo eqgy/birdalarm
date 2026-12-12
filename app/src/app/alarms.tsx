@@ -1,7 +1,7 @@
 /** Alarms: each one is a card taped into the journal, with a ticket for the next time it'll ring. */
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { useState } from 'react';
-import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Linking, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { isNightHour } from '@shared/daily';
@@ -17,6 +17,7 @@ import { MARGIN } from '@/components/journal/top-bar';
 import { useDayPaper } from '@/components/journal/use-day-paper';
 import { Press, Toggle } from '@/components/ui';
 import { birdById, type LibraryBird } from '@/data/birds';
+import { alarmsBroken } from '@/state/alarm-sync';
 import { useStore } from '@/state/store';
 import { Text } from '@/components/journal/text';
 
@@ -236,14 +237,25 @@ export default function AlarmsScreen() {
               ? "This copy of the app can't ring. It was built without its alarm code (modules/dawn-alarm)."
               : "This is a preview, so it won't ring. The installed app will.")}
           {alarmSync.kind === 'syncing' && 'Setting your alarms…'}
-          {alarmSync.kind === 'ok' && 'All set on this phone.'}
+          {alarmSync.kind === 'ok' &&
+            (alarmsBroken(alarmSync)
+              ? `The app set ${alarmSync.count} alarms, but the phone only has ${alarmSync.held}.`
+              : 'All set on this phone.')}
           {alarmSync.kind === 'denied' &&
             'Alarms are turned off for Aubade. You can turn them on in Settings › Apps › Aubade.'}
           {alarmSync.kind === 'error' && `Something went wrong setting your alarms (${alarmSync.message}).`}
         </Text>
-        {(alarmSync.kind === 'denied' || alarmSync.kind === 'error') && (
-          <View style={styles.center}>
+        {alarmSync.kind === 'ok' && alarmSync.held !== undefined && alarmSync.first !== undefined && (
+          <Text style={[note, { marginTop: 6 }]}>
+            On the phone: {alarmSync.held} {alarmSync.held === 1 ? 'alarm' : 'alarms'}. The first is {whenDay(alarmSync.first)} at {fmtTime(alarmSync.first)}.
+          </Text>
+        )}
+        {alarmsBroken(alarmSync) && (
+          <View style={[styles.center, { flexDirection: 'row', justifyContent: 'center', gap: 12, marginTop: 12 }]}>
             <LabelTape color={paper.dayAccent} ink="#FFFFFF" height={34} size={13} label="TRY AGAIN" onPress={retryAlarmSync} />
+            {alarmSync.kind === 'denied' && (
+              <LabelTape color={paper.tapeB} ink={paper.tapeBInk} light height={34} size={13} label="OPEN SETTINGS" onPress={() => Linking.openSettings()} />
+            )}
           </View>
         )}
       </View>
