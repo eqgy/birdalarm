@@ -20,7 +20,7 @@ import Svg, { Path } from 'react-native-svg';
 import { Press } from '@/components/ui';
 import { type Focus, focusOf } from '@/data/birds';
 
-import { DashedRule, DOT_GAP, Dots, Hand, LabelTape, MaskingTape, Postmark, RubberStamp, TICKET_CREAM, TicketShape } from './bits';
+import { DashedRule, Dots, Hand, LabelTape, MaskingTape, Postmark, RubberStamp, TICKET_CREAM, TicketShape } from './bits';
 import { FONT, ICONS, rgba, type Paper } from './paper';
 import { RangeMap } from './range-map';
 import { PaperTexture } from './texture';
@@ -100,19 +100,12 @@ function FolderTop({ index, label, bg, paper, width, margin, fold, lipBottom, on
   const tab = { borderTopLeftRadius: tl, borderTopRightRadius: tr };
   const words = (
     <>
-      <View style={[StyleSheet.absoluteFill, tab, { overflow: 'hidden' }]}>
-        <Dots color={paper.dot} />
-      </View>
       <Text maxFontSizeMultiplier={1.15} numberOfLines={1} style={{ alignSelf: 'stretch', textAlign: 'center', color: paper.ink, fontFamily: FONT.hand, fontSize: 24, lineHeight: 28, transform: [{ rotate: LABEL_TILT[index]! }] }}>{label}</Text>
     </>
   );
   return (
     <>
-      <View style={[styles.lip, lip, { left: fold, right: fold, bottom: lipBottom, backgroundColor: bg }]}>
-        <View style={[StyleSheet.absoluteFill, lip, { overflow: 'hidden' }]}>
-          <Dots color={paper.dot} />
-        </View>
-      </View>
+      <View style={[styles.lip, lip, { left: fold, right: fold, bottom: lipBottom, backgroundColor: bg }]} />
       <View style={[styles.tab, tab, { left: tabLefts(width, margin)[index], width: TAB_W[index], backgroundColor: bg }]}>
         {onPress ? (
           <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? `${label} folder`} hitSlop={6} style={[StyleSheet.absoluteFill, tab, styles.tabInner]}>
@@ -149,7 +142,7 @@ export function PinnedFolder({ index, label, bg, paper, width, margin, fold, top
     <>
     {/* Straight, like the folder it fades into. It starts up behind the tab: Android trims the
         bottom of the tab's crooked edge, and whatever scrolls under would show in the gap. */}
-    <FolderFade bg={bg} paper={paper} fold={fold} top={top + HEADER_H - 14} bodyTop={naturalY + HEADER_H} rest={rest} scrollY={scrollY} />
+    <FolderFade bg={bg} fold={fold} top={top + HEADER_H - 14} rest={rest} scrollY={scrollY} />
     <Animated.View
       pointerEvents="box-none"
       style={{ position: 'absolute', left: 0, right: 0, top, height: HEADER_H, transform: [{ translateY }, { rotate: TILT[index]! }], transformOrigin: '50% 100%' }}>
@@ -169,37 +162,21 @@ export function PinnedFolder({ index, label, bg, paper, width, margin, fold, top
 const FADE_H = 72;
 /** The top of the fade is solid, to cover the page right up to the tab's edge. */
 const FADE_SOLID = 36;
-const DOT_STRIPS = 12;
 
 /**
- * Once a tab has come to rest, its folder fades out as it slides underneath. A smooth gradient
- * of the folder's colour does the fading, and since that would wipe out the dots too, they're
- * drawn back on top, in thin strips that get fainter as the gradient does.
+ * Once a tab has come to rest, its folder fades out as it slides underneath: a smooth gradient
+ * of the folder's color, solid up against the tab. The folder's dots fade out with the page.
  */
-function FolderFade({ bg, paper, fold, top, bodyTop, rest, scrollY }: {
-  bg: string; paper: Paper; fold: number;
-  /** Where the fade starts on screen, and where the folder's body starts in the page. */
-  top: number; bodyTop: number;
+function FolderFade({ bg, fold, top, rest, scrollY }: {
+  bg: string; fold: number;
+  /** Where the fade starts on screen. */
+  top: number;
   rest: number; scrollY: Animated.Value;
 }) {
   const shown = scrollY.interpolate({ inputRange: [rest, rest + 24], outputRange: [0, 1], extrapolate: 'clamp' });
-  const h = FADE_H / DOT_STRIPS;
   return (
     <Animated.View pointerEvents="none" style={{ position: 'absolute', left: fold, right: fold, top, height: FADE_H, opacity: shown }}>
       <LinearGradient colors={[bg, bg, rgba(bg, 0)]} locations={[0, FADE_SOLID / FADE_H, 1]} style={StyleSheet.absoluteFill} />
-      {Array.from({ length: DOT_STRIPS }, (_, i) => {
-        // The folder's dots are scrolling; these move with them so the two stay lined up.
-        const from = bodyTop - (top + i * h);
-        const shift = Animated.modulo(scrollY.interpolate({ inputRange: [0, 1], outputRange: [from, from - 1] }), DOT_GAP);
-        const opacity = Math.min(1, (FADE_H - (i + 0.5) * h) / (FADE_H - FADE_SOLID));
-        return (
-          <View key={i} style={{ position: 'absolute', left: 0, right: 0, top: i * h, height: h, overflow: 'hidden', opacity }}>
-            <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: -DOT_GAP, height: h + 2 * DOT_GAP, transform: [{ translateY: shift }] }}>
-              <Dots color={paper.dot} />
-            </Animated.View>
-          </View>
-        );
-      })}
     </Animated.View>
   );
 }
@@ -447,7 +424,7 @@ export function LocationPage({ paper, folderBg, birdId, name, habitat, months, m
             style={{ position: 'absolute', left: -36, top: 54, opacity: 0.85, transform: [{ rotate: '-8deg' }] }} />
         </View>
       </View>
-      <RangeMap birdId={birdId} name={name} paper={paper} bg={folderBg} />
+      <RangeMap birdId={birdId} name={name} paper={paper} />
       {months && (
         <>
           <Hand paper={paper} style={{ marginTop: 22 }}>when</Hand>
