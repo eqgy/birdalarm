@@ -1,335 +1,398 @@
 /**
- * The family tree, read from the top down. On its own it's something to climb: start at all birds
- * and tap your way down a branch. Birds are silhouettes until they've woken you, so it fills in
- * over time. Opened from a bird's page, it shows just that bird and its lookalikes, and where
- * their branches part.
+ * The family tree, drawn the way someone might sketch it on a page of the journal: labels cut out
+ * of paper, branches in wobbly pen, and every bird a stamp. It starts small and you grow it.
+ * Tap a closed label to open that branch. Tap the label at the very top to climb one branch higher.
+ * Opened from a bird's page, it starts on that bird and its lookalikes, at the branch where they part.
+ * Birds are silhouettes until they've woken you, so it fills in over time.
  */
-import { Image } from 'expo-image';
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { LayoutAnimation, Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
+import { starFor } from '@shared/quiz';
+
 import { Signature } from '@/components/journal/aubade';
-import { Hand, LabelTape } from '@/components/journal/bits';
+import { Hand, MaskingTape } from '@/components/journal/bits';
+import { useReduceMotion } from '@/components/journal/motion';
 import { Page } from '@/components/journal/page';
-import { FONT, hashStr, type Paper } from '@/components/journal/paper';
-import { Silhouette } from '@/components/journal/silhouette';
+import { FONT, hashStr, rgba, seeded, type Paper } from '@/components/journal/paper';
+import { useScreen } from '@/components/journal/screen';
+import { MiniStamp } from '@/components/journal/stamp';
 import { Text } from '@/components/journal/text';
 import { useDayPaper } from '@/components/journal/use-day-paper';
 import { Press } from '@/components/ui';
-import { birdById, birdByName, focusOf, lookalikePhoto, photoFor, type LibraryBird } from '@/data/birds';
+import { birdById, birdByName, lookalikePhoto, photoFor, type Focus, type LibraryBird } from '@/data/birds';
 import { FAMILY_TREE, LOOKALIKE_FAMILY, pathTo, type Branch } from '@/data/family-tree';
 import { useStore } from '@/state/store';
-import { useScreen } from '@/components/journal/screen';
 
 const openBird = (id: string) => router.push({ pathname: '/', params: { bird: id } });
 
-/** A round portrait, or a silhouette for a bird you haven't met. */
-function Face({ bird, met, size, paper, ring }: { bird: LibraryBird; met: boolean; size: number; paper: Paper; ring?: string }) {
-  const photo = photoFor(bird.id);
-  return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', borderWidth: ring ? 3 : 2, borderColor: ring ?? paper.card, backgroundColor: '#D9D1C0' }}>
-      {met && photo ? (
-        <Image source={photo.source} style={{ flex: 1 }} contentFit="cover" contentPosition={focusOf(photo.credit)} />
-      ) : (
-        <Silhouette flip={hashStr(bird.id) % 2 === 0} />
-      )}
-    </View>
-  );
+/* ---------- the tree, cut down to your birds ---------- */
+
+/** A bird to put a stamp on: one from your library, or a lookalike that only shows up here. */
+interface Kin {
+  name: string;
+  id?: string;
+  /** In your library, so it counts and can still be a silhouette. */
+  lib: boolean;
+  photo?: number;
+  focus?: Focus;
 }
 
-/* ---------- climbing the whole tree ---------- */
-
-/** A branch with the birds from your library that are on it. */
+/** A branch, with the birds on it and under it. */
 interface Limb {
   name: string;
   note?: string;
-  birds: LibraryBird[];
+  /** Birds on this branch itself; only a family has any. */
+  kin: Kin[];
   branches: Limb[];
+  /** Every library bird at or below this branch. */
+  ids: string[];
 }
 
-/** Your birds in alphabetical order, sorted into their families in one pass. */
-function byFamily(library: LibraryBird[]) {
-  const families = new Map<string, LibraryBird[]>();
-  for (const bird of [...library].sort((a, b) => a.commonName.localeCompare(b.commonName))) {
-    if (!bird.family) continue;
-    const kin = families.get(bird.family);
-    if (kin) kin.push(bird);
-    else families.set(bird.family, [bird]);
-  }
-  return families;
-}
+const byName = (a: Kin, b: Kin) => a.name.localeCompare(b.name);
 
 /** Cuts off branches with none of your birds, and joins up forks that are left with one way to go. */
-function prune(branch: Branch, families: Map<string, LibraryBird[]>): Limb | undefined {
+function prune(branch: Branch, families: Map<string, Kin[]>): Limb | undefined {
   if (!branch.branches) {
-    const birds = families.get(branch.name);
-    return birds ? { name: branch.name, birds, branches: [] } : undefined;
+    const kin = families.get(branch.name);
+    return kin ? { name: branch.name, kin, branches: [], ids: kin.flatMap((k) => (k.lib && k.id ? [k.id] : [])) } : undefined;
   }
   const branches = branch.branches.flatMap((b) => prune(b, families) ?? []);
   if (!branches.length) return undefined;
   if (branches.length === 1) return branches[0];
-  return { name: branch.name, note: branch.note, branches, birds: branches.flatMap((b) => b.birds) };
+  return { name: branch.name, note: branch.note, kin: [], branches, ids: branches.flatMap((b) => b.ids) };
 }
 
-/** One branch to tap: its name, a few of its birds, and how many you've met. */
-function Twig({ limb, met, paper, onPress }: { limb: Limb; met: Set<string>; paper: Paper; onPress: () => void }) {
-  const have = limb.birds.filter((b) => met.has(b.id));
-  // Birds you've met go first, so the card shows them off.
-  const faces = [...have, ...limb.birds.filter((b) => !met.has(b.id))].slice(0, 3);
+/** The names of the branches from `limb` down to a family. */
+function pathNames(limb: Limb, family: string): string[] | undefined {
+  if (!limb.branches.length) return limb.name === family ? [limb.name] : undefined;
+  for (const b of limb.branches) {
+    const below = pathNames(b, family);
+    if (below) return [limb.name, ...below];
+  }
+  return undefined;
+}
+
+interface Model {
+  root: Limb;
+  /** Each branch's parent, by name. */
+  parent: Map<string, string>;
+  /** The bird the page was opened from, and its lookalikes. */
+  spot: Set<string>;
+  mine?: string;
+  /** Where the tree starts: the highest branch showing, and the branches that are open. */
+  top: string;
+  open: string[];
+}
+
+/** The tree for your library, plus (opened from a bird) that bird's lookalikes as guests. */
+function build(library: LibraryBird[], bird: LibraryBird | undefined): Model | undefined {
+  const families = new Map<string, Kin[]>();
+  const add = (family: string, kin: Kin) => {
+    const list = families.get(family);
+    if (list) list.push(kin);
+    else families.set(family, [kin]);
+  };
+  const have = new Set<string>();
+  for (const b of library) {
+    if (!b.family) continue;
+    const photo = photoFor(b.id);
+    add(b.family, { name: b.commonName, id: b.id, lib: true, photo: photo?.source, focus: photo?.credit });
+    have.add(b.commonName);
+  }
+
+  // The bird and the lookalikes that can be placed on the tree.
+  const spot = new Set<string>();
+  const spotFamilies = new Set<string>();
+  if (bird?.family && pathTo(bird.family)) {
+    spot.add(bird.commonName);
+    spotFamilies.add(bird.family);
+    for (const l of bird.lookalikes ?? []) {
+      const own = birdByName(l.name);
+      const family = own?.family ?? LOOKALIKE_FAMILY[l.name];
+      if (!family || !pathTo(family)) continue;
+      spot.add(l.name);
+      spotFamilies.add(family);
+      if (!have.has(l.name)) {
+        const photo = lookalikePhoto(l.name);
+        add(family, { name: l.name, id: own?.id, lib: false, photo: photo?.source, focus: photo?.credit });
+        have.add(l.name);
+      }
+    }
+  }
+  for (const list of families.values()) list.sort(byName);
+
+  const root = prune(FAMILY_TREE, families);
+  if (!root) return undefined;
+  const parent = new Map<string, string>();
+  const link = (l: Limb) => l.branches.forEach((b) => (parent.set(b.name, l.name), link(b)));
+  link(root);
+
+  // Everything between the bird and its lookalikes starts open, and nothing else.
+  const each = [...spotFamilies].flatMap((f) => {
+    const path = pathNames(root, f);
+    return path ? [path] : [];
+  });
+  if (!each.length) return { root, parent, spot: new Set(), top: root.name, open: [root.name] };
+  let at = 0;
+  while (each.every((p) => p[at] !== undefined && p[at] === each[0]![at])) at++;
+  const top = each[0]![at - 1]!;
+  const open = [...new Set(each.flatMap((p) => p.slice(at - 1)))];
+  return { root, parent, spot, mine: bird?.commonName, top, open };
+}
+
+/* ---------- drawing ---------- */
+
+const TRUNK_W = 16;
+/** How far each level sits to the right of the one above it. */
+const INDENT = TRUNK_W + 4;
+/** Where a label's middle is, measured from the top of its row. */
+const TWIG_Y = 21;
+
+/** A pen stroke that isn't quite straight. */
+const trunkPath = (seed: number) => {
+  const r = seeded(seed);
+  const x = () => 6 + (r() - 0.5) * 3;
+  // Both ends sit on the same line, so one branch's stretch of trunk meets the next one's.
+  const [b, c, d] = [x(), x(), x()];
+  return `M6 0 C6 15 ${b} 15 ${b} 30 S${c} 45 ${c} 60 S${d} 75 ${d} 90 S6 105 6 120`;
+};
+const twigPath = (seed: number) => {
+  const r = seeded(seed + 1);
+  return `M6 0 C${5 + r() * 2} ${6 + r() * 4} ${8 + r() * 3} ${15 + r() * 3} ${TRUNK_W} ${TWIG_Y - 1}`;
+};
+
+/** One branch off the trunk: a wobbly line down the side, and a short twig to the label. */
+function Twig({ seed, last, paper, children }: { seed: number; last: boolean; paper: Paper; children: ReactNode }) {
+  const stroke = rgba(paper.dark ? '#F2EBE0' : '#3B2A1A', 0.62);
+  return (
+    <View style={{ paddingLeft: TRUNK_W }}>
+      <Svg
+        width={TRUNK_W}
+        height={last ? TWIG_Y : '100%'}
+        viewBox="0 0 16 120"
+        preserveAspectRatio="none"
+        style={{ position: 'absolute', left: 0, top: 0, bottom: last ? undefined : 0 }}>
+        <Path d={trunkPath(seed)} fill="none" stroke={stroke} strokeWidth={2.2} strokeLinecap="round" />
+      </Svg>
+      <Svg width={TRUNK_W} height={TWIG_Y} style={{ position: 'absolute', left: 0, top: 0 }}>
+        <Path d={twigPath(seed)} fill="none" stroke={stroke} strokeWidth={2.2} strokeLinecap="round" />
+      </Svg>
+      {children}
+    </View>
+  );
+}
+
+/** A small hand-drawn arrow, pointing up. */
+function Up({ color }: { color: string }) {
+  return (
+    <Svg width={14} height={18} viewBox="0 0 14 18">
+      <Path d="M7 17 C6 12 8 7 7 2 M2 7 C4 5 6 3 7 2 C8 3 10 5 12 7" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+/** A label cut from paper: kraft when it's closed, cream when it's open. */
+function Scrap({ limb, state, have, paper, maxWidth, onPress }: {
+  limb: Limb;
+  state: 'closed' | 'open' | 'top';
+  have: number;
+  paper: Paper;
+  maxWidth: number;
+  onPress?: () => void;
+}) {
+  const closed = state === 'closed';
+  const tilt = ((hashStr(limb.name) % 7) - 3) * 0.6;
+  const total = limb.ids.length;
+  const label = `${limb.name}, ${have} of ${total} met`;
+  const body = (
+    <View
+      style={[
+        styles.scrap,
+        {
+          maxWidth,
+          backgroundColor: closed ? (hashStr(limb.name) % 2 ? paper.kraft : paper.soft) : paper.card,
+          borderColor: closed ? paper.dash : rgba(paper.accent, 0.55),
+          borderStyle: closed ? 'dashed' : 'solid',
+          boxShadow: `0 2px 6px ${paper.shadow}`,
+          transform: [{ rotate: `${tilt}deg` }],
+        },
+      ]}>
+      <View style={{ flexShrink: 1 }}>
+        <Text maxFontSizeMultiplier={1.25} style={[styles.scrapName, { color: closed ? paper.ink : paper.accent }]}>{limb.name.toLowerCase()}</Text>
+        <Text maxFontSizeMultiplier={1.15} style={[styles.count, { color: have ? paper.accent : paper.ink2 }]}>{have} OF {total} MET</Text>
+      </View>
+      {!closed && <MaskingTape color={paper.tape} width={38} tilt={`${tilt * 4 - 4}deg`} style={{ top: -17, left: 8 + (hashStr(limb.name) % 30) }} />}
+      {closed && <Text style={[styles.plus, { color: paper.accent }]}>+</Text>}
+      {state === 'top' && onPress && <Up color={paper.accent} />}
+    </View>
+  );
+  if (!onPress) return <View accessible accessibilityLabel={label}>{body}</View>;
   return (
     <Press
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${limb.name}, ${have.length} of ${limb.birds.length} met`}
-      style={[styles.twig, { backgroundColor: paper.card, boxShadow: `0 3px 8px ${paper.shadow}` }]}>
-      <Text maxFontSizeMultiplier={1.3} style={[styles.twigName, { color: paper.ink }]}>{limb.name}</Text>
-      <View style={styles.twigFaces}>
-        {faces.map((b) => (
-          <Face key={b.id} bird={b} met={met.has(b.id)} size={30} paper={paper} />
-        ))}
-      </View>
-      <Text maxFontSizeMultiplier={1.3} style={[styles.count, { color: have.length ? paper.accent : paper.ink2 }]}>
-        {have.length} OF {limb.birds.length} MET
-      </Text>
+      accessibilityLabel={label}
+      accessibilityHint={closed ? 'Opens this branch' : state === 'top' ? 'Shows the branch above' : 'Closes this branch'}
+      style={{ alignSelf: 'flex-start' }}>
+      {body}
     </Press>
   );
 }
 
-function Climb({ paper, met }: { paper: Paper; met: Set<string> }) {
-  const { library } = useStore();
-  // The names of the branches you've climbed down, top first.
-  const [trail, setTrail] = useState<string[]>([]);
-  // Only rebuilt when your birds change, not on every tap.
-  const root = useMemo(() => prune(FAMILY_TREE, byFamily(library)), [library]);
-  if (!root) return null;
+interface Ctx {
+  paper: Paper;
+  met: Set<string>;
+  scores: ReturnType<typeof useStore>['settings']['scores'];
+  model: Model;
+  top: string;
+  open: Set<string>;
+  /** Families showing all of their birds, not just the bird you came for and its lookalikes. */
+  full: Set<string>;
+  width: number;
+  press: (limb: Limb) => void;
+  showAll: (family: string) => void;
+}
 
-  const climbed: Limb[] = [root];
-  for (const name of trail) {
-    const next = climbed[climbed.length - 1]!.branches.find((b) => b.name === name);
-    if (!next) break;
-    climbed.push(next);
-  }
-  const here = climbed[climbed.length - 1]!;
-  const line = paper.accent;
-  const rows: Limb[][] = [];
-  for (let i = 0; i < here.branches.length; i += 2) rows.push(here.branches.slice(i, i + 2));
+function Node({ limb, depth, c }: { limb: Limb; depth: number; c: Ctx }) {
+  const { paper } = c;
+  const isTop = limb.name === c.top;
+  const opened = isTop || c.open.has(limb.name);
+  const room = c.width - depth * INDENT;
+  const have = limb.ids.filter((id) => c.met.has(id)).length;
+  const climbs = isTop && c.model.parent.has(limb.name);
+  // The very top of the whole tree has nowhere to go; anything else you can tap.
+  const tappable = !isTop || climbs;
 
   return (
     <View>
-      {/* The way you came, from the top. Tap any of it to climb back up. */}
-      {climbed.slice(0, -1).map((limb, i) => (
-        <View key={limb.name} style={styles.centre}>
-          <Press onPress={() => setTrail(trail.slice(0, i))} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Back up to ${limb.name}`}>
-            <Hand paper={paper} style={{ color: paper.ink2 }}>{limb.name.toLowerCase()}</Hand>
-          </Press>
-          <View style={[styles.stem, { height: 18, backgroundColor: line }]} />
+      <Scrap limb={limb} state={!opened ? 'closed' : isTop ? 'top' : 'open'} have={have} paper={paper} maxWidth={room - 8} onPress={tappable ? () => c.press(limb) : undefined} />
+      {opened && limb.note && (
+        <View style={[styles.noteRow, { maxWidth: room - 8 }]}>
+          <Svg width={26} height={20} viewBox="0 0 26 20" style={{ marginTop: 2 }}>
+            <Path d="M24 16 C14 18 6 12 4 3 M4 3 L1 8 M4 3 L9 6" fill="none" stroke={paper.ink2} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+          </Svg>
+          <Text maxFontSizeMultiplier={1.25} style={[styles.note, { color: paper.ink2 }]}>{limb.note}</Text>
         </View>
-      ))}
-
-      <View style={styles.centre}>
-        <View style={[styles.here, { borderColor: line }]}>
-          <Text style={[styles.hereName, { color: paper.ink }]}>{here.name}</Text>
-          <Text style={[styles.count, { color: paper.accent }]}>
-            {here.birds.filter((b) => met.has(b.id)).length} OF {here.birds.length} MET
-          </Text>
-        </View>
-        {here.note && <Text style={[styles.note, { color: paper.ink2 }]}>{here.note}</Text>}
-        <View style={[styles.stem, { height: 20, backgroundColor: line }]} />
-      </View>
-
-      {rows.map((row, i) => (
-        <View key={row[0]!.name} style={styles.row}>
-          {/* The trunk runs down the middle and stops at the last pair of branches. */}
-          <View style={[styles.trunk, { backgroundColor: line }, i === rows.length - 1 ? (row.length === 2 ? { height: '50%' } : { height: 12 }) : { bottom: 0 }]} />
-          {row.length === 2 ? (
-            <>
-              <View style={styles.side}>
-                <Twig limb={row[0]!} met={met} paper={paper} onPress={() => setTrail([...trail, row[0]!.name])} />
+      )}
+      {opened && limb.branches.length > 0 && (
+        <View style={{ marginLeft: 4, marginTop: 6 }}>
+          {limb.branches.map((b, i) => (
+            <Twig key={b.name} seed={hashStr(b.name)} last={i === limb.branches.length - 1} paper={paper}>
+              <View style={{ paddingBottom: i === limb.branches.length - 1 ? 0 : 10 }}>
+                <Node limb={b} depth={depth + 1} c={c} />
               </View>
-              <View style={[styles.arm, { backgroundColor: line }]} />
-              <View style={styles.side}>
-                <Twig limb={row[1]!} met={met} paper={paper} onPress={() => setTrail([...trail, row[1]!.name])} />
-              </View>
-            </>
-          ) : (
-            <View style={styles.alone}>
-              <Twig limb={row[0]!} met={met} paper={paper} onPress={() => setTrail([...trail, row[0]!.name])} />
-            </View>
-          )}
-        </View>
-      ))}
-
-      {!here.branches.length && (
-        <View style={styles.leaves}>
-          {here.birds.map((b) => (
-            <Press key={b.id} onPress={() => openBird(b.id)} accessibilityRole="link" accessibilityLabel={`${b.commonName}${met.has(b.id) ? '' : ', not met yet'}`} style={styles.leaf}>
-              <Face bird={b} met={met.has(b.id)} size={78} paper={paper} />
-              <Text maxFontSizeMultiplier={1.3} numberOfLines={2} style={[styles.leafName, { color: paper.ink }]}>{b.commonName}</Text>
-            </Press>
+            </Twig>
           ))}
         </View>
+      )}
+      {opened && limb.branches.length === 0 && <Stamps limb={limb} room={room} c={c} />}
+    </View>
+  );
+}
+
+/** A family's birds as stamps. Opened from a bird's page, just that bird and its lookalikes, with a way to see the rest. */
+function Stamps({ limb, room, c }: { limb: Limb; room: number; c: Ctx }) {
+  const { paper, model } = c;
+  const picked = limb.kin.filter((k) => model.spot.has(k.name));
+  const trim = picked.length > 0 && model.spot.size > 1 && !c.full.has(limb.name);
+  const list = trim ? picked : limb.kin;
+  const hidden = limb.kin.length - list.length;
+  const gap = 12;
+  const cols = room > 330 ? 4 : 3;
+  const size = Math.max(44, Math.min(92, Math.floor((room - 14 - gap * (cols - 1)) / cols)));
+  return (
+    <View style={{ marginLeft: 6, marginTop: 14 }}>
+      <View style={styles.stamps}>
+        {list.map((k) => {
+          const met = k.lib && k.id ? c.met.has(k.id) : true;
+          return (
+            <MiniStamp
+              key={k.name}
+              name={k.name}
+              photo={k.photo}
+              focus={k.focus}
+              silhouette={!met}
+              star={k.lib && k.id ? starFor(c.scores[k.id]) : undefined}
+              size={size}
+              paper={paper}
+              mine={k.name === model.mine}
+              onPress={k.id ? () => openBird(k.id!) : undefined}
+            />
+          );
+        })}
+      </View>
+      {hidden > 0 && (
+        <Press onPress={() => c.showAll(limb.name)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Show ${hidden} more ${hidden === 1 ? 'bird' : 'birds'} in ${limb.name}`} style={{ alignSelf: 'flex-start', marginTop: 10 }}>
+          <Hand paper={paper}>+ {hidden} more</Hand>
+        </Press>
       )}
     </View>
   );
 }
 
-/* ---------- one bird and its lookalikes ---------- */
-
-interface Relative {
-  name: string;
-  /** The bird in the app, if it has a page. */
-  id?: string;
-  photo?: number;
-  focus?: { focusX?: number; focusY?: number };
-  /** Names of the branches from the top of the tree down to its family. */
-  path: string[];
-}
-
-function relative(name: string): Relative | undefined {
-  const own = birdByName(name);
-  const family = own?.family ?? LOOKALIKE_FAMILY[name];
-  const path = family ? pathTo(family)?.map((b) => b.name) : undefined;
-  if (!path) return undefined;
-  const photo = lookalikePhoto(name);
-  return { name, id: own?.id, photo: photo?.source, focus: photo?.credit, path };
-}
-
-/** A fork in the little diagram: either it splits further, or it's one bird at the bottom. */
-interface Node {
-  label: string;
-  bird?: Relative;
-  children: Node[];
-}
-
-/** Joins the birds' paths into a tree that only has the forks where they actually part. */
-function join(birds: Relative[], depth: number): Node {
-  const label = birds[0]!.path[depth]!;
-  if (birds.length === 1) return { label: birds[0]!.name, bird: birds[0], children: [] };
-  // Everyone's still on the same branch: keep going down.
-  if (birds.every((b) => b.path[depth + 1] !== undefined && b.path[depth + 1] === birds[0]!.path[depth + 1])) return join(birds, depth + 1);
-  // Birds of one family split apart at the family itself.
-  if (birds.every((b) => depth === b.path.length - 1)) return { label, children: birds.map((b) => ({ label: b.name, bird: b, children: [] })) };
-  const groups = new Map<string, Relative[]>();
-  for (const b of birds) {
-    const key = b.path[depth + 1] ?? b.name;
-    groups.set(key, [...(groups.get(key) ?? []), b]);
-  }
-  return { label, children: [...groups.values()].map((g) => join(g, depth + 1)) };
-}
-
-const height = (n: Node): number => (n.children.length ? 1 + Math.max(...n.children.map(height)) : 0);
-
-const LEVEL = 74;
-const TOP = 30;
-
-function Diagram({ root, mine, width, paper }: { root: Node; mine: string; width: number; paper: Paper }) {
-  const bottom = TOP + height(root) * LEVEL;
-  const leaves: Node[] = [];
-  const collect = (n: Node) => (n.children.length ? n.children.forEach(collect) : leaves.push(n));
-  collect(root);
-  const slot = width / leaves.length;
-  const face = Math.min(78, slot - 10);
-
-  // Where each fork and bird goes: birds spread along the bottom, forks centred over theirs.
-  const placed: { node: Node; x: number; y: number }[] = [];
-  let lines = '';
-  const place = (n: Node): { x: number; y: number } => {
-    if (!n.children.length) {
-      const at = { x: (leaves.indexOf(n) + 0.5) * slot, y: bottom };
-      placed.push({ node: n, ...at });
-      return at;
-    }
-    const below = n.children.map(place);
-    const at = { x: (below[0]!.x + below[below.length - 1]!.x) / 2, y: bottom - height(n) * LEVEL };
-    placed.push({ node: n, ...at });
-    for (const child of below) lines += `M${at.x} ${at.y + 14} V${at.y + 32} H${child.x} V${child.y} `;
-    return at;
-  };
-  place(root);
-
-  return (
-    <View style={{ width, height: bottom + face + 56 }}>
-      <Svg width={width} height={bottom + 2} style={StyleSheet.absoluteFill}>
-        <Path d={lines} fill="none" stroke={paper.accent} strokeWidth={2.4} strokeLinejoin="round" />
-      </Svg>
-      {placed.map(({ node, x, y }) => {
-        const bird = node.bird;
-        if (!bird) {
-          const w = Math.min(width, 220);
-          return (
-            <View key={node.label} style={{ position: 'absolute', left: Math.max(0, Math.min(width - w, x - w / 2)), top: y - 16, width: w, alignItems: 'center' }}>
-              <View style={{ backgroundColor: paper.paper, paddingHorizontal: 8 }}>
-                <Text maxFontSizeMultiplier={1.15} numberOfLines={1} style={[styles.forkName, { color: paper.accent }]}>{node.label.toLowerCase()}</Text>
-              </View>
-            </View>
-          );
-        }
-        const own = bird.name === mine;
-        const body = (
-          <>
-            <View style={{ width: face, height: face, borderRadius: face / 2, overflow: 'hidden', borderWidth: own ? 4 : 2, borderColor: own ? paper.accent : paper.card, backgroundColor: '#D9D1C0' }}>
-              {bird.photo ? <Image source={bird.photo} style={{ flex: 1 }} contentFit="cover" contentPosition={focusOf(bird.focus)} /> : <Silhouette flip={false} />}
-            </View>
-            <Text maxFontSizeMultiplier={1.15} numberOfLines={3} style={[styles.diagramName, { color: paper.ink, fontFamily: own ? FONT.serif : FONT.sans, textDecorationLine: bird.id && !own ? 'underline' : 'none' }]}>
-              {bird.name}
-            </Text>
-          </>
-        );
-        const style = { position: 'absolute' as const, left: x - slot / 2, top: y, width: slot, alignItems: 'center' as const };
-        return bird.id && !own ? (
-          <Press key={bird.name} onPress={() => openBird(bird.id!)} accessibilityRole="link" accessibilityLabel={`Open the ${bird.name}`} style={style}>{body}</Press>
-        ) : (
-          <View key={bird.name} style={style}>{body}</View>
-        );
-      })}
-    </View>
-  );
-}
-
-/** Where two birds' branches last share a name, said in a sentence. */
-function kinship(me: Relative, other: Relative): string {
-  let i = 0;
-  while (i < me.path.length && me.path[i] === other.path[i]) i++;
-  const shared = me.path[i - 1]!;
-  if (i === me.path.length) return `The ${other.name} is a close cousin. Both are in the same family: ${shared.toLowerCase()}.`;
-  if (i <= 2) return `The ${other.name} looks similar but is only a very distant relative.`;
-  return `The ${other.name} is further off. Their branches part at “${shared.toLowerCase()}”.`;
-}
-
-function Related({ bird, paper }: { bird: LibraryBird; paper: Paper }) {
+function TreeView({ model, paper, met }: { model: Model; paper: Paper; met: Set<string> }) {
+  const { settings } = useStore();
   const { width } = useScreen();
-  const me = relative(bird.commonName);
-  if (!me) return null;
-  const others = (bird.lookalikes ?? []).flatMap((l) => relative(l.name) ?? []).slice(0, 3);
-  // A bird with no lookalikes is shown next to a relative from the same family.
-  const all = [me, ...others];
+  const still = useReduceMotion();
+  const [top, setTop] = useState(model.top);
+  const [open, setOpen] = useState(() => new Set(model.open));
+  const [full, setFull] = useState<Set<string>>(() => new Set());
 
+  const byName = useMemo(() => {
+    const all = new Map<string, Limb>();
+    const walk = (l: Limb) => (all.set(l.name, l), l.branches.forEach(walk));
+    walk(model.root);
+    return all;
+  }, [model]);
+
+  // Branches grow in rather than jumping, unless the phone is set to reduce motion.
+  const ease = () => {
+    if (Platform.OS !== 'web' && !still) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+  };
+  const press = (limb: Limb) => {
+    ease();
+    if (limb.name === top) {
+      const up = model.parent.get(top);
+      if (!up) return;
+      setTop(up);
+      setOpen((o) => new Set(o).add(up));
+      return;
+    }
+    setOpen((o) => {
+      const next = new Set(o);
+      if (!next.delete(limb.name)) next.add(limb.name);
+      return next;
+    });
+  };
+  const showAll = (family: string) => {
+    ease();
+    setFull((f) => new Set(f).add(family));
+  };
+
+  const start = byName.get(top)!;
+  const climbs = model.parent.has(top);
+  const ctx: Ctx = { paper, met, scores: settings.scores, model, top, open, full, width: Math.min(width, 560) - 24, press, showAll };
   return (
-    <View style={styles.centre}>
-      <Text style={[styles.intro, { color: paper.ink }]}>
-        {others.length
-          ? `How the ${bird.commonName} is related to the birds it gets mistaken for. The lower down two lines join, the closer they are.`
-          : `The ${bird.commonName} is one of the ${bird.family?.toLowerCase()}.`}
-      </Text>
-      <Diagram root={join(all, 0)} mine={me.name} width={Math.min(width, 560) - 24} paper={paper} />
-      {others.map((o) => (
-        <Text key={o.name} style={[styles.kin, { color: paper.ink2 }]}>{kinship(me, o)}</Text>
-      ))}
-      <View style={styles.buttons}>
-        <LabelTape color={paper.dayAccent} ink="#FFFFFF" height={36} size={13} label="SEE THE WHOLE TREE" onPress={() => router.setParams({ bird: undefined })} />
+    <View>
+      {/* A dotted line trails off the top while there's more tree above. */}
+      {climbs && (
+        <Svg width={24} height={28} viewBox="0 0 24 28" style={{ marginLeft: 14 }}>
+          <Path d="M12 28 C9 20 15 12 11 2" fill="none" stroke={rgba(paper.dark ? '#F2EBE0' : '#3B2A1A', 0.5)} strokeWidth={2.2} strokeLinecap="round" strokeDasharray="1 7" />
+        </Svg>
+      )}
+      <View style={{ marginLeft: 4 }}>
+        <Node limb={start} depth={0} c={ctx} />
       </View>
-      <Press onPress={() => openBird(bird.id)} accessibilityRole="link" style={{ marginTop: 16 }}>
-        <Hand paper={paper}>← back to the {bird.commonName}</Hand>
-      </Press>
     </View>
   );
 }
 
 export default function TreeScreen() {
-  const { settings, mystery } = useStore();
+  const { library, settings, mystery } = useStore();
   const paper = useDayPaper();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ bird?: string }>();
@@ -338,20 +401,19 @@ export default function TreeScreen() {
   useFocusEffect(useCallback(() => () => navigation.setParams({ bird: undefined } as never), [navigation]));
   const bird = birdById(params.bird);
   // This morning's mystery bird stays a silhouette until it's been guessed.
-  const met = new Set(settings.met.filter((id) => id !== mystery?.birdId));
+  const met = useMemo(() => new Set(settings.met.filter((id) => id !== mystery?.birdId)), [settings.met, mystery?.birdId]);
+  const model = useMemo(() => build(library, bird), [library, bird]);
 
   return (
     <Page paper={paper} title="Family tree" current="birds">
       <View style={[styles.body, { paddingBottom: insets.bottom + 20 }]}>
-        {bird ? (
-          <Related bird={bird} paper={paper} />
-        ) : (
-          <>
-            <Text style={[styles.intro, { color: paper.ink }]}>Tap a branch to climb down it. Birds fill in once they’ve woken you.</Text>
-            <Climb paper={paper} met={met} />
-          </>
+        {bird && (
+          <Press onPress={() => openBird(bird.id)} accessibilityRole="link" style={styles.back}>
+            <Hand paper={paper}>← back to the {bird.commonName}</Hand>
+          </Press>
         )}
-        <Text style={[styles.credit, { color: paper.ink2 }]}>Simplified from DNA studies of how birds are related.</Text>
+        {/* A fresh tree for each bird, so it starts where that bird is. */}
+        {model && <TreeView key={bird?.id ?? 'all'} model={model} paper={paper} met={met} />}
         <Signature paper={paper} />
       </View>
     </Page>
@@ -360,27 +422,12 @@ export default function TreeScreen() {
 
 const styles = StyleSheet.create({
   body: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 12 },
-  intro: { marginBottom: 22, marginHorizontal: 12, fontFamily: FONT.sans, fontSize: 15, lineHeight: 22, textAlign: 'center' },
-  centre: { alignItems: 'center' },
-  stem: { width: 2 },
-  here: { alignItems: 'center', borderWidth: 2, borderRadius: 14, paddingHorizontal: 20, paddingVertical: 10 },
-  hereName: { fontFamily: FONT.serif, fontSize: 21, lineHeight: 27, textAlign: 'center' },
-  note: { marginTop: 8, marginHorizontal: 20, fontFamily: FONT.sans, fontSize: 13, lineHeight: 18, textAlign: 'center' },
-  count: { marginTop: 4, fontFamily: FONT.mono, fontSize: 9, letterSpacing: 1.2 },
-  row: { flexDirection: 'row', alignItems: 'center', paddingBottom: 0, minHeight: 130 },
-  trunk: { position: 'absolute', left: '50%', marginLeft: -1, top: 0, width: 2 },
-  side: { flex: 1, paddingVertical: 8 },
-  arm: { width: 28, height: 2 },
-  alone: { flex: 1, alignItems: 'center', paddingTop: 12, paddingBottom: 8 },
-  twig: { alignItems: 'center', alignSelf: 'stretch', minWidth: 150, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 10 },
-  twigName: { fontFamily: FONT.serif, fontSize: 15, lineHeight: 20, textAlign: 'center' },
-  twigFaces: { flexDirection: 'row', gap: 4, marginTop: 8, marginBottom: 2 },
-  leaves: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 14 },
-  leaf: { width: 96, alignItems: 'center' },
-  leafName: { marginTop: 6, fontFamily: FONT.sans, fontSize: 13, lineHeight: 17, textAlign: 'center' },
-  forkName: { fontFamily: FONT.hand, fontSize: 20, lineHeight: 24 },
-  diagramName: { marginTop: 6, paddingHorizontal: 2, fontSize: 12, lineHeight: 15, textAlign: 'center' },
-  kin: { marginTop: 10, marginHorizontal: 16, fontFamily: FONT.sans, fontSize: 14, lineHeight: 20, textAlign: 'center' },
-  buttons: { marginTop: 20 },
-  credit: { marginTop: 24, fontFamily: FONT.sans, fontSize: 12, lineHeight: 17, textAlign: 'center' },
+  back: { alignSelf: 'flex-start', marginLeft: 8, marginBottom: 16 },
+  scrap: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 10, borderWidth: 1.5, borderRadius: 3, paddingHorizontal: 12, paddingVertical: 6, minHeight: 42 },
+  scrapName: { fontFamily: FONT.hand, fontSize: 22, lineHeight: 24 },
+  count: { fontFamily: FONT.mono, fontSize: 8.5, letterSpacing: 1.2, marginTop: 1 },
+  plus: { fontFamily: FONT.hand, fontSize: 28, lineHeight: 28 },
+  noteRow: { flexDirection: 'row', gap: 6, marginTop: 8, marginLeft: 14, transform: [{ rotate: '-1deg' }] },
+  note: { flexShrink: 1, fontFamily: FONT.handLight, fontSize: 18, lineHeight: 20 },
+  stamps: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 14 },
 });

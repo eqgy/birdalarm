@@ -8,11 +8,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { openRecap, starFor, type Star } from '@shared/quiz';
 
 import { Signature } from '@/components/journal/aubade';
-import { Hand, LabelTape, RubberStamp, TICKET_CREAM } from '@/components/journal/bits';
+import { Hand, LabelTape, RubberStamp } from '@/components/journal/bits';
 import { Page } from '@/components/journal/page';
 import { FONT, hashStr, type Paper } from '@/components/journal/paper';
 import { Silhouette } from '@/components/journal/silhouette';
-import { STAMP_PAPER } from '@/components/journal/star';
+import { stampPaper } from '@/components/journal/stamp';
 import { useDayPaper } from '@/components/journal/use-day-paper';
 import { Press, tapFeedback } from '@/components/ui';
 import { REGION_NAMES, focusOf, photoFor, type LibraryBird } from '@/data/birds';
@@ -22,10 +22,6 @@ import { useScreen } from '@/components/journal/screen';
 
 const SIDE = 20;
 const GAP = 14;
-/** A stamp's paper: cream, or bronze, silver or gold once the bird's song has been named. */
-const stampPaper = (paper: Paper, star: Star | undefined) =>
-  star ? STAMP_PAPER[star][paper.dark ? 'dark' : 'light'] : paper.dark ? '#E2DDD3' : TICKET_CREAM;
-
 /** What each color of stamp means, shown under the intro. */
 const KEY: { star?: Star; label: string }[] = [
   { label: 'not named yet' },

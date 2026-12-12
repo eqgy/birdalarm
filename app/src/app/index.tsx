@@ -11,7 +11,7 @@
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Platform, type ScrollViewInstance, StyleSheet, View } from 'react-native';
+import { Animated, Platform, type ScrollViewInstance, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { lastFired } from '@shared/queue';
@@ -35,19 +35,10 @@ import { useStore } from '@/state/store';
 import { Text } from '@/components/journal/text';
 import { StarMark } from '@/components/journal/star';
 import { MorningGuess } from '@/components/journal/morning-guess';
+import { useReduceMotion } from '@/components/journal/motion';
 import { useScreen } from '@/components/journal/screen';
 
 const NATIVE = Platform.OS !== 'web';
-
-function useReduceMotion() {
-  const [reduce, setReduce] = useState(false);
-  useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled().then(setReduce).catch(() => {});
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
-    return () => sub.remove();
-  }, []);
-  return reduce;
-}
 
 /** The first quoted song phrase in the "Listen for" text, e.g. drink-your-tea!. */
 function songQuote(listen: string): string | undefined {
