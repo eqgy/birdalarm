@@ -1,6 +1,6 @@
-# Aubade
+# Warble Awake
 
-*Say it "oh-BAHD". An aubade is a song that greets the dawn.*
+*A different bird sings you awake each morning.*
 
 A free, open-source alarm that wakes you to a different real bird song every morning and tells you who was singing. No account, no tracking, no subscription.
 

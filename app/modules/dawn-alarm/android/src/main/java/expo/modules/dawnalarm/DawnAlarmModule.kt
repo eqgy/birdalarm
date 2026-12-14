@@ -1,4 +1,4 @@
-// Aubade alarm module for Android, with the same functions as the iPhone one.
+// Warble Awake alarm module for Android, with the same functions as the iPhone one.
 //
 // The app's shared TypeScript queue decides which alarms should exist. Each time it changes, JS
 // calls replaceAll() with the full list, and this cancels the ones still waiting and sets the list
@@ -33,7 +33,7 @@ class AlarmRequest : Record {
 }
 
 private class AlarmsDeniedException :
-  CodedException("Alarms aren't allowed. Turn them on in Settings > Apps > Aubade > Notifications.")
+  CodedException("Alarms aren't allowed. Turn them on in Settings > Apps > Warble Awake > Notifications.")
 
 class DawnAlarmModule : Module() {
   private val context: Context

@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BIRDS = ROOT / "app/src/data/birds.json"
 OUT = ROOT / "app/src/data/range-maps.json"
 CACHE = ROOT / "pipeline/.cache/ranges"
-UA = {"User-Agent": "AubadeRangeMaps/1.0 (open-source birdsong alarm)"}
+UA = {"User-Agent": "WarbleAwakeRangeMaps/1.0 (open-source birdsong alarm)"}
 
 EBIRD = "4fa7b334-ce0d-4e88-aaae-2e0c138d049e"
 NATURAL_EARTH = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/"

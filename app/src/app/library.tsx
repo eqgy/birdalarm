@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { openRecap, starFor, type Star } from '@shared/quiz';
 
-import { Signature } from '@/components/journal/aubade';
+import { Signature } from '@/components/journal/app-name';
 import { Hand, LabelTape, RubberStamp } from '@/components/journal/bits';
 import { Page } from '@/components/journal/page';
 import { FONT, hashStr, type Paper } from '@/components/journal/paper';

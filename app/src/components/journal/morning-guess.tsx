@@ -13,7 +13,7 @@ import type { ScheduledAlarm } from '@shared/types';
 import { birdById, focusOf, photoFor } from '@/data/birds';
 import { useStore } from '@/state/store';
 
-import { Signature } from './aubade';
+import { Signature } from './app-name';
 import { Hand, LabelTape } from './bits';
 import { GuessBox, Singer } from './guess';
 import { Page } from './page';

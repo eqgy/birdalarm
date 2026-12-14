@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { openRecap, practiceRound, recapRound, starFor } from '@shared/quiz';
 
-import { Signature } from '@/components/journal/aubade';
+import { Signature } from '@/components/journal/app-name';
 import { Hand, LabelTape } from '@/components/journal/bits';
 import { GuessBox, Singer } from '@/components/journal/guess';
 import { Page } from '@/components/journal/page';

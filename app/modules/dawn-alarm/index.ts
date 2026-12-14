@@ -1,5 +1,5 @@
 /**
- * JS side of the Aubade alarm module. On an iPhone build it talks to AlarmKit (ios/), on an
+ * JS side of the Warble Awake alarm module. On an iPhone build it talks to AlarmKit (ios/), on an
  * Android build to AlarmManager (android/). In Expo Go and on the web the native module is missing
  * and `DawnAlarm` is null, so callers must check `alarmsAvailable` first.
  */

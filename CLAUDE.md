@@ -1,4 +1,4 @@
-# Aubade: notes for Claude
+# Warble Awake: notes for Claude
 
 ## UI work
 

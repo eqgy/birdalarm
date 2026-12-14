@@ -1,4 +1,4 @@
-"""Draw the Aubade app icon: a songbird singing on a branch in front of a rising sun.
+"""Draw the Warble Awake app icon: a songbird singing on a branch in front of a rising sun.
 
 Writes app/assets/images/icon.png (1024, no transparency, as Apple requires), splash-icon.png,
 favicon.png and the Android adaptive icon layers. Drawn at 4x and scaled down for smooth edges.

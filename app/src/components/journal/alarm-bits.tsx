@@ -75,7 +75,7 @@ export function NextTicket({ fireAt, bird, paper, width }: { fireAt: number; bir
       <TicketShape width={width} height={92} stub={96} shadow={paper.shadowStrong} cream={paper.dark ? '#E2DDD3' : TICKET_CREAM} />
       <View style={styles.ticketRow}>
         <View style={styles.ticketMain}>
-          <Text maxFontSizeMultiplier={1.15} style={[styles.mono, { color: grey }]}>NEXT AUBADE</Text>
+          <Text maxFontSizeMultiplier={1.15} style={[styles.mono, { color: grey }]}>NEXT WARBLE</Text>
           <Text maxFontSizeMultiplier={1.15} numberOfLines={1} adjustsFontSizeToFit style={styles.ticketDay}>{whenDay(fireAt)}</Text>
           <Text maxFontSizeMultiplier={1.15} numberOfLines={1} adjustsFontSizeToFit style={[styles.ticketNote, { color: paper.dayAccent }]}>
             {bird ? `your pick: ${bird}` : 'which bird? wait and hear'}

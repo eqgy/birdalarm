@@ -1,6 +1,6 @@
 # Roadmap
 
-Aubade is a nicer alarm clock that's also something to share: everyone in a region wakes to the same bird each day, and you learn a little about each one along the way. It's mainly for family and friends on TestFlight. A public App Store release may come later. Words used here are defined in [GLOSSARY.md](GLOSSARY.md).
+Warble Awake is a nicer alarm clock that's also something to share: everyone in a region wakes to the same bird each day, and you learn a little about each one along the way. It's mainly for family and friends on TestFlight. A public App Store release may come later. Words used here are defined in [GLOSSARY.md](GLOSSARY.md).
 
 ## Rules for every change
 

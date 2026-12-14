@@ -7,7 +7,7 @@ import { isNightHour } from '@shared/daily';
 import { coverageEnds } from '@shared/queue';
 import type { AlarmRule } from '@shared/types';
 
-import { Signature } from '@/components/journal/aubade';
+import { Signature } from '@/components/journal/app-name';
 import { DAY_NAMES, DayCircles, fmtDate, fmtTime, NextTicket, SNOOZE_OPTIONS, Stepper, STOPPERS, whenDay } from '@/components/journal/alarm-bits';
 import { Choice, Dots, Hand, LabelTape, MaskingTape } from '@/components/journal/bits';
 import { Folder } from '@/components/journal/folders';
@@ -167,7 +167,7 @@ export default function AlarmsScreen() {
               ? `The app set ${alarmSync.count} alarms, but the phone only has ${alarmSync.held}.`
               : 'All set on this phone.')}
           {alarmSync.kind === 'denied' &&
-            'Alarms are turned off for Aubade. You can turn them on in Settings › Apps › Aubade.'}
+            'Alarms are turned off for Warble Awake. You can turn them on in Settings › Apps › Warble Awake.'}
           {alarmSync.kind === 'error' && `Something went wrong setting your alarms (${alarmSync.message}).`}
         </Text>
         {alarmSync.kind === 'ok' && alarmSync.held !== undefined && alarmSync.first !== undefined && (

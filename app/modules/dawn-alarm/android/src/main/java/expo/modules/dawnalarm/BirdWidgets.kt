@@ -88,7 +88,7 @@ internal class WidgetData(private val opened: String, val days: List<WidgetDay>)
           WidgetDay(
             day = d.getString("day"),
             id = d.optString("id"),
-            name = d.optString("name", "Aubade"),
+            name = d.optString("name", "Warble Awake"),
             clue = d.optString("clue"),
             sunset = d.optLong("sunset") * 1000,
             alarm = d.optLong("alarm") * 1000,
@@ -141,7 +141,7 @@ internal object BirdWidgets {
       setContentDescription(
         R.id.bird_widget_picture,
         when {
-          shown == null -> "Open Aubade"
+          shown == null -> "Open Warble Awake"
           shown.revealed -> shown.day.name
           else -> "A clue: ${shown.day.clue}"
         },

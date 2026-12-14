@@ -13,7 +13,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { starFor } from '@shared/quiz';
 
-import { Signature } from '@/components/journal/aubade';
+import { Signature } from '@/components/journal/app-name';
 import { Hand, MaskingTape } from '@/components/journal/bits';
 import { useReduceMotion } from '@/components/journal/motion';
 import { Page } from '@/components/journal/page';

@@ -2,7 +2,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { Credits } from '@/components/credits';
-import { Pronunciation, Signature } from '@/components/journal/aubade';
+import { NameEntry, Signature } from '@/components/journal/app-name';
 import { Choice, Hand } from '@/components/journal/bits';
 import { NameCollage } from '@/components/journal/collage';
 import { Folder } from '@/components/journal/folders';
@@ -96,7 +96,7 @@ export default function SettingsScreen() {
         <Text style={[styles.promise, { color: paper.accent }]}>
           no account, no tracking, no network. everything stays on this phone.
         </Text>
-        <Pronunciation paper={paper} />
+        <NameEntry paper={paper} />
         <Signature paper={paper} />
       </Folder>
     </Page>

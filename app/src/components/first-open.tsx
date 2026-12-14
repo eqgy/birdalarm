@@ -183,8 +183,8 @@ function When({ paper }: { paper: Paper }) {
   const toggleDay = (d: number) => set({ days: rule.days.includes(d) ? rule.days.filter((x) => x !== d) : [...rule.days, d].sort() });
   return (
     <>
-      <Text style={[styles.welcome, { color: paper.accent }]}>welcome to aubade</Text>
-      <Text style={[styles.say, { color: paper.ink2 }]}>say “oh-BAHD”: a song that greets the dawn</Text>
+      <Text style={[styles.welcome, { color: paper.accent }]}>welcome to warble awake</Text>
+      <Text style={[styles.say, { color: paper.ink2 }]}>a different bird wakes you each morning</Text>
       <Question paper={paper}>{'when should the\nbirds wake you?'}</Question>
       <Card paper={paper}>
         <View style={styles.time}>

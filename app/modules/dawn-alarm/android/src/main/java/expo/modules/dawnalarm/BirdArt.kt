@@ -149,7 +149,7 @@ internal object BirdArt {
     val room = w - 2 * pad
     val face = serif(context)
     val (first, second) = when {
-      shown == null -> words("Aubade", face, 19 * u, cream, room, 1, false) to words("Open the app", Typeface.DEFAULT, 12 * u, cream, room, 1, false)
+      shown == null -> words("Warble Awake", face, 19 * u, cream, room, 1, false) to words("Open the app", Typeface.DEFAULT, 12 * u, cream, room, 1, false)
       revealed -> words(shown.day.name, face, 19 * u, cream, room, 2, false) to words(label(shown), Typeface.DEFAULT, 12 * u, 0xC0F7EDDB.toInt(), room, 1, false)
       else -> words(if (shown.tomorrow) "Tomorrow" else "Today", face, 19 * u, cream, room, 1, false) to
         words(shown.day.clue, Typeface.DEFAULT, 12 * u, 0xD0F7EDDB.toInt(), room, 3, false)
@@ -167,7 +167,7 @@ internal object BirdArt {
     val room = w - 2 * pad
     val revealed = shown?.revealed == true
     val caption = when {
-      shown == null -> words("open Aubade", face, 21 * u, ink, room, 1, true)
+      shown == null -> words("open Warble Awake", face, 21 * u, ink, room, 1, true)
       revealed -> words(shown.day.name, face, 22 * u, ink, room, 2, true)
       else -> words(shown.day.clue, face, 16 * u, ink, room, 3, true)
     }
@@ -229,7 +229,7 @@ internal object BirdArt {
 
     val room = edge.width() - 14 * u
     val name = when {
-      shown == null -> words("open Aubade", face, 19 * u, ink, room, 1, true)
+      shown == null -> words("open Warble Awake", face, 19 * u, ink, room, 1, true)
       revealed -> words(shown.day.name, face, 20 * u, ink, room, 2, true)
       else -> words(label(shown), face, 19 * u, ink, room, 1, true)
     }

@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { lastFired } from '@shared/queue';
 import { starFor } from '@shared/quiz';
 
-import { Signature } from '@/components/journal/aubade';
+import { Signature } from '@/components/journal/app-name';
 import { LabelTape } from '@/components/journal/bits';
 import { SharePreview } from '@/components/journal/share-card';
 import { NameCollage } from '@/components/journal/collage';
@@ -289,7 +289,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
                 caption={caption}
                 credit={photo ? `${shortArtist(photo.credit.artist)}, ${photo.credit.license}` : undefined}
                 alt={`Photo of the ${bird.commonName}`}
-                ring={`AUBADE · ${label.toUpperCase()} · `}
+                ring={`WARBLE AWAKE · ${label.toUpperCase()} · `}
                 stampDay={stampDay}
                 stampMonth={stampMonth}
                 dateLong={dateLong}
@@ -410,7 +410,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
             photo: photo?.source,
             focus: photo?.credit,
             credit: photo ? `${shortArtist(photo.credit.artist)}, ${photo.credit.license}` : undefined,
-            ring: `AUBADE · ${label.toUpperCase()} · `,
+            ring: `WARBLE AWAKE · ${label.toUpperCase()} · `,
             stampDay,
             stampMonth,
             dateLong,

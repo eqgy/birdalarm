@@ -1,4 +1,4 @@
-# Putting Aubade on an Android phone
+# Putting Warble Awake on an Android phone
 
 No Mac, Apple account or fee is needed. You get a link; opening it on the phone installs the app.
 
@@ -22,7 +22,7 @@ If it asks to generate a new Android keystore, say yes. When the build finishes,
 
 1. Open the link on the Android phone and tap **Install**.
 2. The first time, Android asks you to allow installing apps from your browser. Allow it.
-3. Open Aubade and allow notifications. Without them the alarm can't show itself.
+3. Open Warble Awake and allow notifications. Without them the alarm can't show itself.
 
 Send the same link to family. Google Play ($25, once) is only needed if you want it listed in the store.
 
@@ -37,11 +37,11 @@ Set an alarm a few minutes ahead each time.
 - [ ] A volume button snoozes it (with "stop snoozes too" on).
 - [ ] **I'm up** turns it off and opens the app.
 - [ ] It still rings after you restart the phone without opening the app.
-- [ ] It rings overnight. Some makers (Xiaomi, Huawei, OnePlus) stop apps to save battery. If it doesn't ring, set Aubade's battery use to "Unrestricted" in the phone's settings.
+- [ ] It rings overnight. Some makers (Xiaomi, Huawei, OnePlus) stop apps to save battery. If it doesn't ring, set Warble Awake's battery use to "Unrestricted" in the phone's settings.
 
 ## Widgets, and the bird after Stop
 
-**Widgets.** Hold an empty spot on the home screen, tap **Widgets**, then **Aubade**. There are three looks of the same widget: a full photo, a print taped to paper, and a postage stamp. Android phones have no lock screen widgets, so those are on iPhone only.
+**Widgets.** Hold an empty spot on the home screen, tap **Widgets**, then **Warble Awake**. There are three looks of the same widget: a full photo, a print taped to paper, and a postage stamp. Android phones have no lock screen widgets, so those are on iPhone only.
 
 **After Stop,** the bird that woke you stays on the lock screen for two minutes, without a sound. In guess mode nothing is shown.
 
