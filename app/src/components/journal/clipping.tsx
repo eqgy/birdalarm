@@ -32,14 +32,32 @@ export const SHEET_H = 300;
 const OUTLINE_H = 280;
 export const NEWSPRINT = '#EEE8DA';
 
+/** The sheet's padding around the photo, and the two lines of caption under it. */
+const PAD_X = 20;
+const PAD_Y = 22 + 32;
+/** How much taller than usual the clipping can get for a tall photo. */
+const MAX_GROW = 130;
+
+/**
+ * The clipping's size on the page. A photo taller than the usual frame gets a taller clipping,
+ * so the whole bird shows, but only as far as `maxH` allows: the clipping grows into empty space
+ * on the page and never pushes anything else around.
+ */
+export function clippingBox(width: number, shape?: number, maxH = SHEET_H) {
+  const w = Math.round(width * 0.75);
+  const want = shape ? (w - PAD_X) * shape + PAD_Y : SHEET_H;
+  const h = Math.round(Math.max(SHEET_H, Math.min(want, SHEET_H + MAX_GROW, maxH)));
+  return { w, h };
+}
+
 export type Pt = [number, number];
 
 /**
  * Three outlines with the same number of points, so one can morph into the next:
  * a lumpy ball, a half-opened sheet, and the flat clipping with slightly wandering scissor cuts.
  */
-export function clippingShapes(seed: string, W: number): [Pt[], Pt[], Pt[]] {
-  const H = OUTLINE_H;
+export function clippingShapes(seed: string, W: number, sheetH = SHEET_H): [Pt[], Pt[], Pt[]] {
+  const H = OUTLINE_H * (sheetH / SHEET_H);
   const rand = seeded(hashStr(seed + '/clipping'));
   const PER = 14;
   const corners: Pt[] = [[0, 0], [W, 0], [W, H], [0, H]];
@@ -62,7 +80,7 @@ export function clippingShapes(seed: string, W: number): [Pt[], Pt[], Pt[]] {
   const p1 = rand() * 6.28;
   const p2 = rand() * 6.28;
   // Percent of the sheet plus a few pixels, the way the mockup's clip-path points work.
-  const at = (xp: number, xl: number, yp: number, yl: number): Pt => [(xp / 100) * W + xl, (yp / 100) * SHEET_H + yl];
+  const at = (xp: number, xl: number, yp: number, yl: number): Pt => [(xp / 100) * W + xl, (yp / 100) * sheetH + yl];
   const ball: Pt[] = [];
   const half: Pt[] = [];
   const flat: Pt[] = [];
@@ -149,12 +167,12 @@ function Halftone() {
 }
 
 /** Light from the top left over the ball. */
-function Shade({ W }: { W: number }) {
+function Shade({ W, H }: { W: number; H: number }) {
   const id = useSvgId('shade');
   return (
     <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" pointerEvents="none">
       <Defs>
-        <RadialGradient id={id} cx={W / 2 - 24} cy={SHEET_H / 2 - 28} r={96} gradientUnits="userSpaceOnUse">
+        <RadialGradient id={id} cx={W / 2 - 24} cy={H / 2 - 28} r={96} gradientUnits="userSpaceOnUse">
           <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.2} />
           <Stop offset="0.42" stopColor="#FFFFFF" stopOpacity={0} />
           <Stop offset="1" stopColor="#2D2014" stopOpacity={0.24} />
@@ -169,11 +187,12 @@ export const toPath = (pts: Pt[], dx = 0, dy = 0) =>
   'M' + pts.map(([x, y]) => `${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}`).join(' L') + ' Z';
 
 export function Clipping({
-  date, birdId, width: W, photo, focus, caption, credit, paper, still, alt, onPress,
+  date, birdId, width: W, height: SH = SHEET_H, photo, focus, caption, credit, paper, still, alt, onPress,
 }: {
   date: string;
   birdId: string;
   width: number;
+  height?: number;
   photo?: number;
   focus?: Focus;
   caption: string;
@@ -217,7 +236,7 @@ export function Clipping({
   // the flat photo. So it waits for the paper to lie flat, then draws the shadow from scratch.
   const shadowed = settled || Platform.OS !== 'android';
 
-  const shapes = useMemo(() => clippingShapes(date, W), [date, W]);
+  const shapes = useMemo(() => clippingShapes(date, W, SH), [date, W, SH]);
   const crease = useMemo(() => {
     const h = hashStr(date + '/creases');
     return { source: CREASES[h % CREASES.length], flip: (h >> 3) % 2 === 1 };
@@ -232,7 +251,7 @@ export function Clipping({
     ws[0]! * shapes[0][i]![1] + ws[1]! * shapes[1][i]![1] + ws[2]! * shapes[2][i]![1],
   ]);
   const M = 14; // room around the sheet for its shadow
-  const outer = (pad: number) => `M${-pad} ${-pad} H${W + pad} V${SHEET_H + pad} H${-pad} Z`;
+  const outer = (pad: number) => `M${-pad} ${-pad} H${W + pad} V${SH + pad} H${-pad} Z`;
   const inside = toPath(outline);
   const shadow = paper.dark ? 'rgba(0,0,0,0.32)' : 'rgba(59,42,26,0.10)';
 
@@ -240,7 +259,7 @@ export function Clipping({
     <View
       style={{
         width: W,
-        height: SHEET_H,
+        height: SH,
         transform: [{ translateY: mix(wm, 'ty') }, { rotate: `${mix(wm, 'rot').toFixed(2)}deg` }, { scale: mix(wm, 'scale') }],
       }}>
       <Pressable
@@ -270,7 +289,7 @@ export function Clipping({
             contentFit="fill"
           />
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: mix(wf, 'shade') }]}>
-            <Shade W={W} />
+            <Shade W={W} H={SH} />
           </View>
           {paper.dark && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: paper.paperDim }]} />}
         </View>
@@ -279,8 +298,8 @@ export function Clipping({
           pointerEvents="none"
           style={{ position: 'absolute', left: -M, top: -M }}
           width={W + 2 * M}
-          height={SHEET_H + 2 * M}
-          viewBox={`${-M} ${-M} ${W + 2 * M} ${SHEET_H + 2 * M}`}>
+          height={SH + 2 * M}
+          viewBox={`${-M} ${-M} ${W + 2 * M} ${SH + 2 * M}`}>
           <Defs>
             <ClipPath id={clipId}>
               <Path d={`${outer(M)} ${inside}`} clipRule="evenodd" />

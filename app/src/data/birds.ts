@@ -12,7 +12,7 @@ import { AUDIO_FILES } from './audio-files';
 import birdList from './birds.json';
 import { LOOKALIKE_FILES } from './lookalike-files';
 import lookalikeCredits from './lookalike-photos.json';
-import { PHOTO_FILES } from './photo-files';
+import { PHOTO_FILES, PHOTO_SHAPES } from './photo-files';
 import photoCredits from './photos.json';
 import recordingList from './recordings.json';
 
@@ -60,10 +60,10 @@ export const BIRDS: LibraryBird[] = birdList;
 const credits: Record<string, PhotoCredit> = photoCredits;
 
 /** The bird's photo (for <Image source>) and its credit, if one was downloaded. */
-export function photoFor(id: string): { source: number; credit: PhotoCredit } | undefined {
+export function photoFor(id: string): { source: number; credit: PhotoCredit; shape: number } | undefined {
   const source = PHOTO_FILES[id];
   const credit = credits[id];
-  return source && credit ? { source, credit } : undefined;
+  return source && credit ? { source, credit, shape: PHOTO_SHAPES[id] ?? 0.75 } : undefined;
 }
 
 /** Every photo credit, in library order, for the Credits screen. */

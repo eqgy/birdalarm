@@ -9,27 +9,39 @@ import { Press } from '@/components/ui';
 import { type Focus } from '@/data/birds';
 
 import { DateStamp, TICKET_CREAM } from './bits';
-import { Clipping, SHEET_H } from './clipping';
+import { Clipping, clippingBox } from './clipping';
 import { PlayGlyph, type Song } from './folders';
 import { FONT, type Paper } from './paper';
 import { Text } from './text';
 
-/** Space the clipping area takes on the page. */
-export const AREA_H = 12 + 280 + 18;
+// Above the clipping, and below it.
+const ABOVE = 12;
+const BELOW = 18 - 20;
+
+/**
+ * Space the clipping area takes on the page. Give the photo's shape and the room there is, and
+ * a tall photo gets a taller clipping if it fits.
+ */
+export const areaH = (width: number, shape?: number, room?: number) =>
+  ABOVE + clippingBox(width, shape, room === undefined ? undefined : room - ABOVE - BELOW).h + BELOW;
 
 /**
  * The clipping, with the date stamp on its corner, the play button on its bottom right corner,
  * and "hear its song" written in the gap beside it with an arrow down to the button.
  */
 export function ClippingArea({
-  width, paper, date, birdId, name, photo, focus, caption, credit, alt, ring, stampDay, stampMonth, dateLong, song, still, onZoom,
+  width, room, paper, date, birdId, name, photo, shape, focus, caption, credit, alt, ring, stampDay, stampMonth, dateLong, song, still, onZoom,
 }: {
   width: number;
+  /** Height the area may take, so a tall photo can use empty space on the page. */
+  room?: number;
   paper: Paper;
   date: string;
   birdId: string;
   name: string;
   photo?: number;
+  /** The photo's height / width. */
+  shape?: number;
   focus?: Focus;
   caption: string;
   credit?: string;
@@ -43,10 +55,10 @@ export function ClippingArea({
   /** Opens the photo full screen. */
   onZoom: () => void;
 }) {
-  const clipW = Math.round(width * 0.75);
+  const { w: clipW, h: sheetH } = clippingBox(width, shape, room === undefined ? undefined : room - ABOVE - BELOW);
   const right = clipW;
   const bx = right - 4;
-  const by = 12 + 280 - 16;
+  const by = ABOVE + sheetH - 20 - 16;
   const noteW = width - right - 10;
   const nx = right + 10 + noteW / 2;
   const from = [nx + 2, 154];
@@ -65,9 +77,9 @@ export function ClippingArea({
   const arrowHead = `M${r(h1[0]!)} ${r(h1[1]!)} L ${r(to[0]!)} ${r(to[1]!)} L ${r(h2[0]!)} ${r(h2[1]!)}`;
 
   return (
-    <View style={{ height: AREA_H, alignSelf: 'stretch' }}>
-      <View style={{ position: 'absolute', left: 0, top: 12, width: clipW, height: SHEET_H }}>
-        <Clipping date={date} birdId={birdId} width={clipW} photo={photo} focus={focus} caption={caption} credit={credit} paper={paper} still={still} alt={alt} onPress={onZoom} />
+    <View style={{ height: areaH(width, shape, room), alignSelf: 'stretch' }}>
+      <View style={{ position: 'absolute', left: 0, top: ABOVE, width: clipW, height: sheetH }}>
+        <Clipping date={date} birdId={birdId} width={clipW} height={sheetH} photo={photo} focus={focus} caption={caption} credit={credit} paper={paper} still={still} alt={alt} onPress={onZoom} />
       </View>
       <DateStamp
         ring={ring}

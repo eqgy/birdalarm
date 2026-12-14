@@ -24,7 +24,7 @@ import { NameCollage } from '@/components/journal/collage';
 import {
   FolderBody, FolderHeader, HEADER_H, LocationPage, PILE_STEP, PinnedFolder, pileTop, TUCK, SongPage, VisualPage, type Song,
 } from '@/components/journal/folders';
-import { AREA_H, ClippingArea } from '@/components/journal/hero';
+import { areaH, ClippingArea } from '@/components/journal/hero';
 import { FONT, paperFor } from '@/components/journal/paper';
 import { PaperTexture } from '@/components/journal/texture';
 import { PhotoZoom } from '@/components/journal/photo-zoom';
@@ -187,7 +187,10 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
   // gaps it picks. (Measuring them in would make it flip back and forth, and the page would jump.)
   const [lower, setLower] = useState<number>();
   const need = lower === undefined ? 0 : lower;
-  const tight = lower !== undefined && heroMin - (ROOMY.pad + ROOMY.gaps + need) < AREA_H;
+  // Room left for the photo. A tall photo grows into it; with none to spare it stays the usual size.
+  const room = lower === undefined ? undefined : heroMin - (ROOMY.pad + ROOMY.gaps + need);
+  const AREA_H = areaH(cw, photo?.shape, room);
+  const tight = room !== undefined && room < AREA_H;
   const gaps = tight ? COMPACT : ROOMY;
   const fit = tight ? Math.max(0.6, Math.min(1, (heroMin - (COMPACT.pad + COMPACT.gaps + need)) / AREA_H)) : 1;
   const measureLower = (height: number) => {
@@ -280,11 +283,13 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
             <View style={{ transform: [{ scale: fit }], marginVertical: (-AREA_H * (1 - fit)) / 2 }}>
               <ClippingArea
                 width={cw}
+                room={room}
                 paper={paper}
                 date={date}
                 birdId={bird.id}
                 name={bird.commonName}
                 photo={photo?.source}
+                shape={photo?.shape}
                 focus={photo?.credit}
                 caption={caption}
                 credit={photo ? `${shortArtist(photo.credit.artist)}, ${photo.credit.license}` : undefined}
