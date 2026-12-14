@@ -47,7 +47,7 @@ const DARK = {
 
 /** Each family: [daylight accent, daylight wash, after-dark accent, after-dark wash]. */
 const HUES = {
-  rust: ['#A9583A', '#F2DED3', '#E59E7E', '#3A2D26'],
+  rust: ['#A9583A', '#F2DED3', '#E59E7E', '#5C342A'],
   orange: ['#B2561C', '#F6DFCD', '#EFA06A', '#3D2C21'],
   red: ['#B03A3A', '#F3DADA', '#EC9A92', '#3C2828'],
   rose: ['#A8456A', '#F2DAE3', '#E395B4', '#3A2730'],
@@ -58,7 +58,7 @@ const HUES = {
   slate: ['#4E5D6C', '#E0E5EA', '#A9B8C7', '#2A2F35'],
   violet: ['#5B4A86', '#E4E0EE', '#B3A7DA', '#2E2B38'],
   ink: ['#3E4048', '#E2E2E6', '#B3B6C2', '#2A2B30'],
-  brown: ['#7A5A3A', '#EDE2D5', '#C9A57E', '#342C24'],
+  brown: ['#7A5A3A', '#EDE2D5', '#C9A57E', '#573524'],
 } as const;
 type Hue = keyof typeof HUES;
 
