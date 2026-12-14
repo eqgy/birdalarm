@@ -11,8 +11,10 @@ import { Text } from './text';
 const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 export const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 export const SNOOZE_OPTIONS = [0, 5, 9, 15];
-/** What you can hit without looking, which is different on each kind of phone. */
-export const STOPPERS = Platform.OS === 'android' ? 'The volume buttons' : 'Stop and the side button';
+/** What you can hit without looking on iPhone. Whether they snooze or stop is a setting there. */
+export const STOPPERS = 'Stop and the side button';
+/** On Android the buttons on the side always turn the alarm off, so there's no setting for it. */
+export const SIDE_BUTTONS_STOP = Platform.OS === 'android';
 
 export const fmtDate = (ms: number) =>
   new Date(ms).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });

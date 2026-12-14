@@ -12,7 +12,7 @@ import Svg, { Circle, G, Line, Path } from 'react-native-svg';
 
 import type { AlarmRule } from '@shared/types';
 
-import { DayCircles, NextTicket, SNOOZE_OPTIONS, Stepper, STOPPERS } from '@/components/journal/alarm-bits';
+import { DayCircles, NextTicket, SIDE_BUTTONS_STOP, SNOOZE_OPTIONS, Stepper, STOPPERS } from '@/components/journal/alarm-bits';
 import { BirdFigure, figureSize, SPARROW } from '@/components/journal/bird-shapes';
 import { Choice, Dots, Hand, LabelTape, MaskingTape } from '@/components/journal/bits';
 import { NameCollage } from '@/components/journal/collage';
@@ -252,23 +252,26 @@ function Snooze({ paper }: { paper: Paper }) {
           ))}
         </View>
       </Card>
-      {minutes > 0 && (
-        <>
-          {!small && <Text style={[styles.aside, { color: paper.accent }]}>snooze as often as you like</Text>}
-          <View style={styles.stopRow}>
-            <View style={{ flex: 1 }}>
-              <Hand paper={paper}>stop snoozes too</Hand>
-              <Text style={[styles.stopNote, { color: paper.ink }]}>
-                {settings.stopSnoozes
-                  ? `${STOPPERS} snooze. Tap “I’m up” to turn the alarm off.`
-                  : Platform.OS === 'android'
-                    ? 'The volume buttons just change the volume. Tap “Stop” to turn the alarm off.'
-                    : `${STOPPERS} turn the alarm off.`}
-              </Text>
-            </View>
-            <Toggle paper={paper} label="Stop snoozes too" value={settings.stopSnoozes} onChange={(stopSnoozes) => update({ stopSnoozes })} />
+      {minutes > 0 && !small && <Text style={[styles.aside, { color: paper.accent }]}>snooze as often as you like</Text>}
+      {SIDE_BUTTONS_STOP ? (
+        <View style={styles.stopRow}>
+          <View style={{ flex: 1 }}>
+            <Hand paper={paper}>side buttons</Hand>
+            <Text style={[styles.stopNote, { color: paper.ink }]}>Press volume or power to turn the alarm off.</Text>
           </View>
-        </>
+        </View>
+      ) : minutes > 0 && (
+        <View style={styles.stopRow}>
+          <View style={{ flex: 1 }}>
+            <Hand paper={paper}>stop snoozes too</Hand>
+            <Text style={[styles.stopNote, { color: paper.ink }]}>
+              {settings.stopSnoozes
+                ? `${STOPPERS} snooze. Tap “I’m up” to turn the alarm off.`
+                : `${STOPPERS} turn the alarm off.`}
+            </Text>
+          </View>
+          <Toggle paper={paper} label="Stop snoozes too" value={settings.stopSnoozes} onChange={(stopSnoozes) => update({ stopSnoozes })} />
+        </View>
       )}
     </>
   );

@@ -9,6 +9,8 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
@@ -83,15 +85,37 @@ class RingingActivity : Activity() {
     finish()
   }
 
-  /** Volume buttons snooze, the way the side button does on iPhone. */
+  /** Either volume button turns the alarm off, so it can be stopped without looking. */
   override fun dispatchKeyEvent(event: KeyEvent): Boolean {
     val plan = RingingService.ringing
     val volume = event.keyCode == KeyEvent.KEYCODE_VOLUME_UP || event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
-    if (volume && plan != null && plan.snoozeMinutes > 0 && plan.stopSnoozes) {
-      if (event.action == KeyEvent.ACTION_UP) snooze()
+    if (volume && plan != null) {
+      if (event.action == KeyEvent.ACTION_UP) turnOff(plan.morning, openApp = false)
       return true
     }
     return super.dispatchKeyEvent(event)
+  }
+
+  /**
+   * When the screen was on and showing this page. The page keeps the screen on, so if it goes dark
+   * after that, someone pressed the power button. Waking up can pause the page once while the
+   * screen is still dark; that pause doesn't count, because the screen was never on.
+   */
+  private var awakeSince = 0L
+
+  override fun onResume() {
+    super.onResume()
+    awakeSince = if (getSystemService(PowerManager::class.java).isInteractive) SystemClock.elapsedRealtime() else 0L
+  }
+
+  /** The power button turns the alarm off too. */
+  override fun onPause() {
+    super.onPause()
+    val plan = RingingService.ringing
+    val screenOff = !getSystemService(PowerManager::class.java).isInteractive
+    val settled = awakeSince > 0 && SystemClock.elapsedRealtime() - awakeSince > 1_000
+    awakeSince = 0L
+    if (plan != null && screenOff && settled && !isFinishing) turnOff(plan.morning, openApp = false)
   }
 
   /** Swiping back shouldn't hide a ringing alarm. */

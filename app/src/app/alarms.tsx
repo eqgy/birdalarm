@@ -8,7 +8,7 @@ import { coverageEnds } from '@shared/queue';
 import type { AlarmRule } from '@shared/types';
 
 import { Signature } from '@/components/journal/app-name';
-import { DAY_NAMES, DayCircles, fmtDate, fmtTime, NextTicket, SNOOZE_OPTIONS, Stepper, STOPPERS, whenDay } from '@/components/journal/alarm-bits';
+import { DAY_NAMES, DayCircles, fmtDate, fmtTime, NextTicket, SNOOZE_OPTIONS, SIDE_BUTTONS_STOP, Stepper, STOPPERS, whenDay } from '@/components/journal/alarm-bits';
 import { Choice, Dots, Hand, LabelTape, MaskingTape } from '@/components/journal/bits';
 import { Folder } from '@/components/journal/folders';
 import { Page } from '@/components/journal/page';
@@ -196,16 +196,21 @@ export default function AlarmsScreen() {
             ? `Snooze gives you ${settings.snoozeMinutes} more minutes, then the same bird sings again.`
             : 'No snooze. Stop is the only button.'}
         </Text>
-        {settings.snoozeMinutes > 0 && (
+        {SIDE_BUTTONS_STOP ? (
+          <View style={styles.stopRow}>
+            <View style={{ flex: 1 }}>
+              <Hand paper={paper}>side buttons</Hand>
+              <Text style={[styles.stopNote, { color: paper.ink }]}>Press volume or power to turn the alarm off.</Text>
+            </View>
+          </View>
+        ) : settings.snoozeMinutes > 0 && (
           <View style={styles.stopRow}>
             <View style={{ flex: 1 }}>
               <Hand paper={paper}>stop snoozes too</Hand>
               <Text style={[styles.stopNote, { color: paper.ink }]}>
                 {settings.stopSnoozes
                   ? `${STOPPERS} snooze. Tap “I’m up” to turn the alarm off.`
-                  : Platform.OS === 'android'
-                    ? 'The volume buttons just change the volume. Tap “Stop” to turn the alarm off.'
-                    : `${STOPPERS} turn the alarm off.`}
+                  : `${STOPPERS} turn the alarm off.`}
               </Text>
             </View>
             <Toggle paper={paper} label="Stop snoozes too" value={settings.stopSnoozes} onChange={(stopSnoozes) => update({ stopSnoozes })} />

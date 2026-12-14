@@ -5,6 +5,7 @@
  * this reports 'unavailable' and does nothing.
  */
 import { useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 
 import type { ScheduledAlarm } from '@shared/types';
 
@@ -49,7 +50,8 @@ export function useAlarmSync(upcoming: ScheduledAlarm[], ready: boolean, snoozeM
         birdName: guess ? 'Mystery bird' : (birdById(a.birdId)?.commonName ?? 'Your bird'),
         birdId: guess ? '' : a.birdId,
         snoozeMinutes,
-        stopSnoozes,
+        // On Android the volume and power buttons turn the alarm off, so Stop just stops.
+        stopSnoozes: stopSnoozes && Platform.OS !== 'android',
         // The bird's own song; birds without a recording use the system alarm sound.
         sound: recordingFor(a.birdId)?.alarmFile,
       })),
