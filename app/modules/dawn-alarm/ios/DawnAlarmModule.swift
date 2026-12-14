@@ -1,4 +1,4 @@
-// Aubade alarm module: a thin wrapper over AlarmKit (iOS 26+).
+// Warble Awake alarm module: a thin wrapper over AlarmKit (iOS 26+).
 //
 // The app's shared TypeScript queue decides which alarms should exist. Each time it changes,
 // JS calls replaceAll() with the full list, and this module cancels every alarm the app has
@@ -49,7 +49,7 @@ final class AlarmsNotAllSetException: GenericException<String> {
 
 final class AlarmKitDeniedException: Exception {
   override var reason: String {
-    "Alarms aren't allowed. Turn them on in Settings > Apps > Aubade."
+    "Alarms aren't allowed. Turn them on in Settings > Apps > Warble Awake."
   }
 }
 
