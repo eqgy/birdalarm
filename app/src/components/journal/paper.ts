@@ -125,7 +125,7 @@ function mix(birdId: string, dark: boolean): Paper {
     accent: dark ? nightAccent : dayAccent,
     soft: dark ? nightSoft : daySoft,
     // After dark, a brown bird's folders are all much the same brown, so location is lighter.
-    place: dark && BROWNS.includes(hue) ? '#57432F' : base.kraft,
+    place: dark && BROWNS.includes(hue) ? '#463B30' : base.kraft,
     dayAccent,
     daySoft,
     tape: rgba(dark ? nightAccent : dayAccent, dark ? 0.45 : 0.35),
