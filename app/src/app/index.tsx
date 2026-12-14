@@ -176,7 +176,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
 
   const folders = [
     { label: 'song', bg: paper.card },
-    { label: 'location', bg: paper.kraft },
+    { label: 'location', bg: paper.place },
     { label: 'visual', bg: paper.soft },
   ];
   const count = folders.length;

@@ -22,6 +22,8 @@ export interface Paper {
   accent: string;
   /** A pale wash of it, for the visual folder and half-filled months. */
   soft: string;
+  /** The location folder on a bird's page. */
+  place: string;
   /** The bird's daylight colour: label-maker tape and cut-out letters stay the same day and night. */
   dayAccent: string;
   daySoft: string;
@@ -47,7 +49,7 @@ const DARK = {
 
 /** Each family: [daylight accent, daylight wash, after-dark accent, after-dark wash]. */
 const HUES = {
-  rust: ['#A9583A', '#F2DED3', '#E59E7E', '#5C342A'],
+  rust: ['#A9583A', '#F2DED3', '#E59E7E', '#3A2D26'],
   orange: ['#B2561C', '#F6DFCD', '#EFA06A', '#3D2C21'],
   red: ['#B03A3A', '#F3DADA', '#EC9A92', '#3C2828'],
   rose: ['#A8456A', '#F2DAE3', '#E395B4', '#3A2730'],
@@ -58,9 +60,11 @@ const HUES = {
   slate: ['#4E5D6C', '#E0E5EA', '#A9B8C7', '#2A2F35'],
   violet: ['#5B4A86', '#E4E0EE', '#B3A7DA', '#2E2B38'],
   ink: ['#3E4048', '#E2E2E6', '#B3B6C2', '#2A2B30'],
-  brown: ['#7A5A3A', '#EDE2D5', '#C9A57E', '#573524'],
+  brown: ['#7A5A3A', '#EDE2D5', '#C9A57E', '#342C24'],
 } as const;
 type Hue = keyof typeof HUES;
+/** The hues that read as a brown bird. */
+const BROWNS: Hue[] = ['brown', 'rust'];
 
 // Picked by eye from each bird's most noticeable colour: the cardinal's red, the bluebird's blue.
 const BIRD_HUE: Record<string, Hue> = {
@@ -112,13 +116,16 @@ export function paperFor(birdId: string, dark: boolean): Paper {
 }
 
 function mix(birdId: string, dark: boolean): Paper {
-  const [dayAccent, daySoft, nightAccent, nightSoft] = HUES[BIRD_HUE[birdId] ?? 'brown'];
+  const hue = BIRD_HUE[birdId] ?? 'brown';
+  const [dayAccent, daySoft, nightAccent, nightSoft] = HUES[hue];
   const base = dark ? DARK : LIGHT;
   return {
     dark,
     ...base,
     accent: dark ? nightAccent : dayAccent,
     soft: dark ? nightSoft : daySoft,
+    // After dark, a brown bird's folders are all much the same brown, so location is lighter.
+    place: dark && BROWNS.includes(hue) ? '#57432F' : base.kraft,
     dayAccent,
     daySoft,
     tape: rgba(dark ? nightAccent : dayAccent, dark ? 0.45 : 0.35),
