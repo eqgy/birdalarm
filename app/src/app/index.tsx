@@ -11,19 +11,20 @@
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Platform, type ScrollViewInstance, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Animated, Platform, type ScrollViewInstance, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { lastFired } from '@shared/queue';
+import { starFor } from '@shared/quiz';
 
-import { Signature } from '@/components/journal/aubade';
+import { Signature } from '@/components/journal/app-name';
 import { LabelTape } from '@/components/journal/bits';
 import { SharePreview } from '@/components/journal/share-card';
 import { NameCollage } from '@/components/journal/collage';
 import {
   FolderBody, FolderHeader, HEADER_H, LocationPage, PILE_STEP, PinnedFolder, pileTop, TUCK, SongPage, VisualPage, type Song,
 } from '@/components/journal/folders';
-import { ClippingArea } from '@/components/journal/hero';
+import { AREA_H, ClippingArea } from '@/components/journal/hero';
 import { FONT, paperFor } from '@/components/journal/paper';
 import { PaperTexture } from '@/components/journal/texture';
 import { PhotoZoom } from '@/components/journal/photo-zoom';
@@ -32,18 +33,16 @@ import { useDark } from '@/components/journal/use-dark';
 import { birdById, birdByName, birdOfDay, familyMates, localDateKey, lookalikePhoto, photoFor, recordingFor, shortArtist, type LibraryBird } from '@/data/birds';
 import { useStore } from '@/state/store';
 import { Text } from '@/components/journal/text';
+import { StarMark } from '@/components/journal/star';
+import { MorningGuess } from '@/components/journal/morning-guess';
+import { useReduceMotion } from '@/components/journal/motion';
+import { useScreen } from '@/components/journal/screen';
 
 const NATIVE = Platform.OS !== 'web';
 
-function useReduceMotion() {
-  const [reduce, setReduce] = useState(false);
-  useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled().then(setReduce).catch(() => {});
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
-    return () => sub.remove();
-  }, []);
-  return reduce;
-}
+/** The space around the photo and the gaps under it: roomy on a tall screen, tight on a short one. */
+const ROOMY = { pad: 20 + 32, gaps: 30 + 24 };
+const COMPACT = { pad: 10 + 8, gaps: 14 + 14 };
 
 /** The first quoted song phrase in the "Listen for" text, e.g. drink-your-tea!. */
 function songQuote(listen: string): string | undefined {
@@ -104,7 +103,7 @@ function useSong(bird: LibraryBird): Song {
 }
 
 export default function TodayScreen() {
-  const { ready, queue, library, settings } = useStore();
+  const { ready, queue, library, settings, mystery } = useStore();
   const params = useLocalSearchParams<{ bird?: string }>();
   const navigation = useNavigation();
   // Leaving the tab forgets the opened bird, so Today shows today's bird when you come back.
@@ -120,6 +119,8 @@ export default function TodayScreen() {
   const todays = woke ?? birdOfDay(today, library, settings.blocked);
   // A bird opened from the Birds list or a link on this page.
   const picked = birdById(params.bird);
+  // In guess mode, this morning's bird stays secret until you've had a go.
+  if (mystery && (!picked || picked.id === mystery.birdId)) return <MorningGuess key={mystery.id} alarm={mystery} />;
   const bird = picked ?? todays;
   const label = picked && picked.id !== todays.id ? 'from the library' : woke ? 'woke you up' : "today's bird";
   // A fresh scene per bird, so the page starts at the top.
@@ -128,7 +129,7 @@ export default function TodayScreen() {
 
 function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: string; date: string; wokeAt?: number }) {
   const { library, settings, update } = useStore();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useScreen();
   const insets = useSafeAreaInsets();
   const still = useReduceMotion();
   const dark = useDark();
@@ -161,6 +162,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
   const caption = firstMark ? `${firstMark.charAt(0).toUpperCase()}${firstMark.slice(1)}.` : `The ${bird.commonName}.`;
 
   const fav = settings.favourites.includes(bird.id);
+  const star = starFor(settings.scores[bird.id]);
   const toggleFav = () =>
     update({ favourites: fav ? settings.favourites.filter((id) => id !== bird.id) : [...settings.favourites, bird.id] });
   // Share shows a picture of the bird to send.
@@ -174,12 +176,24 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
 
   const folders = [
     { label: 'song', bg: paper.card },
-    { label: 'location', bg: paper.kraft },
+    { label: 'location', bg: paper.place },
     { label: 'visual', bg: paper.soft },
   ];
   const count = folders.length;
   // The opening part of the page is tall enough that all three tabs start in the pile.
   const heroMin = pileTop(0, count, viewH, lift) - topH + 2;
+  // On a shorter screen the photo shrinks, so the tabs don't cover the buttons under it.
+  // What's under the photo is measured without its gaps, so the answer doesn't depend on the
+  // gaps it picks. (Measuring them in would make it flip back and forth, and the page would jump.)
+  const [lower, setLower] = useState<number>();
+  const need = lower === undefined ? 0 : lower;
+  const tight = lower !== undefined && heroMin - (ROOMY.pad + ROOMY.gaps + need) < AREA_H;
+  const gaps = tight ? COMPACT : ROOMY;
+  const fit = tight ? Math.max(0.6, Math.min(1, (heroMin - (COMPACT.pad + COMPACT.gaps + need)) / AREA_H)) : 1;
+  const measureLower = (height: number) => {
+    const next = height - gaps.gaps;
+    if (lower === undefined || Math.abs(next - lower) > 1) setLower(next);
+  };
   // Worked out from heights, because the web only reports a layout when something changes size, not when it moves.
   const headerY: (number | undefined)[] = [];
   let y = heroH === undefined ? undefined : topH + heroH;
@@ -219,6 +233,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
       key="location"
       paper={paper}
       folderBg={folders[1]!.bg}
+      birdId={bird.id}
       name={bird.commonName}
       habitat={bird.habitat}
       months={bird.months}
@@ -230,6 +245,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
       postmark={`${bird.months ? seasonSummary(bird.months).toUpperCase() : 'SEEN'} · ${regionWords.toUpperCase()} · `}
       stampDay={stampDay}
       stampMonth={stampMonth}
+      scrollY={scrollY}
     />,
     <VisualPage
       key="visual"
@@ -243,6 +259,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
       family={bird.family}
       mates={mates}
       nameNote={bird.nameNote}
+      onTree={() => router.navigate({ pathname: '/tree', params: { bird: bird.id } })}
     />,
   ];
 
@@ -258,8 +275,9 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
         contentContainerStyle={{ paddingTop: topH }}>
         <View style={{ minHeight: heroMin }} onLayout={(e) => setHeroH(e.nativeEvent.layout.height)}>
 
-          <View style={{ paddingHorizontal: MARGIN, paddingTop: 20, paddingBottom: 32 }}>
-            <View>
+          <View style={{ paddingHorizontal: MARGIN, paddingTop: tight ? 10 : 20, paddingBottom: tight ? 8 : 32 }}>
+            {/* Scaling doesn't change the space it takes up, so the margins take the slack. */}
+            <View style={{ transform: [{ scale: fit }], marginVertical: (-AREA_H * (1 - fit)) / 2 }}>
               <ClippingArea
                 width={cw}
                 paper={paper}
@@ -271,7 +289,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
                 caption={caption}
                 credit={photo ? `${shortArtist(photo.credit.artist)}, ${photo.credit.license}` : undefined}
                 alt={`Photo of the ${bird.commonName}`}
-                ring={`AUBADE · ${label.toUpperCase()} · `}
+                ring={`WARBLE AWAKE · ${label.toUpperCase()} · `}
                 stampDay={stampDay}
                 stampMonth={stampMonth}
                 dateLong={dateLong}
@@ -280,12 +298,11 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
                 onZoom={() => setZooming(true)}
               />
             </View>
-            <Text style={[styles.latin, { color: paper.ink2 }]}>{bird.scientificName}</Text>
-
-            <Text style={[styles.hand, { marginTop: 22, color: paper.accent }]}>did you know?</Text>
+            <View onLayout={(e) => measureLower(e.nativeEvent.layout.height)}>
+            <Text style={[styles.hand, { marginTop: tight ? 14 : 30, color: paper.accent }]}>did you know?</Text>
             <Text style={[styles.fact, { color: paper.ink }]}>{bird.fact}</Text>
 
-            <View style={styles.actions}>
+            <View style={[styles.actions, tight && { marginTop: 14 }]}>
               <LabelTape
                 color={paper.tapeB}
                 ink={paper.tapeBInk}
@@ -294,8 +311,8 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
                 height={30}
                 size={13}
                 // ︎ keeps the hearts as plain ink; without it iPhones draw a red emoji.
-                label={fav ? '♥︎ FAVOURITE' : '♡︎ FAVOURITE'}
-                accessibilityLabel={fav ? 'Favourite. Tap to remove' : 'Add to favourites'}
+                label={fav ? '♥︎ FAVORITE' : '♡︎ FAVORITE'}
+                accessibilityLabel={fav ? 'Favorite. Tap to remove' : 'Add to favorites'}
                 onPress={toggleFav}
               />
               {label !== 'from the library' && (
@@ -314,6 +331,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
                   onPress={() => router.setParams({ bird: undefined })}
                 />
               )}
+            </View>
             </View>
           </View>
         </View>
@@ -365,6 +383,11 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
         style={{ position: 'absolute', left: 0, right: 0, top: barH, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 8, backgroundColor: paper.paper }}>
         <PaperTexture paper={paper} offset={barH} />
         <NameCollage name={bird.commonName} seed={bird.id} accent={paper.dayAccent} soft={paper.daySoft} width={width - 28} dark={dark} />
+        {/* The Latin name, written under the cut-out letters like a note on the page. */}
+        <View style={styles.latinRow}>
+          <Text maxFontSizeMultiplier={1.2} style={[styles.latin, { color: paper.accent }]}>{bird.scientificName}</Text>
+          {star && <StarMark star={star} size={20} />}
+        </View>
       </View>
 
       {zooming && photo && (
@@ -387,7 +410,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
             photo: photo?.source,
             focus: photo?.credit,
             credit: photo ? `${shortArtist(photo.credit.artist)}, ${photo.credit.license}` : undefined,
-            ring: `AUBADE · ${label.toUpperCase()} · `,
+            ring: `WARBLE AWAKE · ${label.toUpperCase()} · `,
             stampDay,
             stampMonth,
             dateLong,
@@ -399,7 +422,8 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
 }
 
 const styles = StyleSheet.create({
-  latin: { marginTop: 26, fontFamily: FONT.serifItalic, fontSize: 15, lineHeight: 20 },
+  latinRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 2, transform: [{ rotate: '-1.5deg' }] },
+  latin: { fontFamily: FONT.hand, fontSize: 23, lineHeight: 26 },
   hand: { fontFamily: FONT.hand, fontSize: 21, lineHeight: 22 },
   fact: { marginTop: 2, fontFamily: FONT.handLight, fontSize: 21, lineHeight: 24 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 24 },

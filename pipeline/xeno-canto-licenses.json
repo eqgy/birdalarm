@@ -1,4 +1,14 @@
 {
+ "XC1000236": {
+  "license": "CC BY-SA 4.0",
+  "recordist": "steve",
+  "checked": "2026-12-12"
+ },
+ "XC1001758": {
+  "license": "CC BY-SA 4.0",
+  "recordist": "Jonathon Jongsma",
+  "checked": "2026-12-12"
+ },
  "XC1001763": {
   "license": "CC BY-SA 4.0",
   "checked": "2026-11-20",
@@ -169,6 +179,11 @@
   "recordist": "Richard E. Webster",
   "checked": "2026-12-03"
  },
+ "XC1195486": {
+  "license": "CC BY-SA 4.0",
+  "recordist": "Doug Hynes",
+  "checked": "2026-12-12"
+ },
  "XC1196429": {
   "license": "CC BY-NC-SA 4.0",
   "recordist": "Richard E. Webster",
@@ -264,6 +279,11 @@
   "checked": "2026-11-20",
   "recordist": "Jonathon Jongsma"
  },
+ "XC254485": {
+  "license": "CC BY-SA 4.0",
+  "recordist": "Jonathon Jongsma",
+  "checked": "2026-12-12"
+ },
  "XC254604": {
   "license": "CC BY-SA 4.0",
   "recordist": "Jonathon Jongsma",
@@ -323,6 +343,11 @@
   "license": "CC BY-SA 4.0",
   "checked": "2026-11-20",
   "recordist": "Jonathon Jongsma"
+ },
+ "XC429070": {
+  "license": "CC BY-SA 4.0",
+  "recordist": "FR",
+  "checked": "2026-12-12"
  },
  "XC449110": {
   "license": "CC BY-NC-SA 4.0",
@@ -444,6 +469,11 @@
   "recordist": "Andy Birch",
   "checked": "2026-12-03"
  },
+ "XC611957": {
+  "license": "CC BY-SA 4.0",
+  "recordist": "Alexandra Liberato",
+  "checked": "2026-12-12"
+ },
  "XC613535": {
   "license": "CC BY-SA 4.0",
   "checked": "2026-11-20",
@@ -458,6 +488,11 @@
   "license": "CC BY-SA 4.0",
   "checked": "2026-11-20",
   "recordist": "Diana Doyle"
+ },
+ "XC707582": {
+  "license": "CC BY-SA 4.0",
+  "recordist": "Diana Doyle",
+  "checked": "2026-12-12"
  },
  "XC715195": {
   "license": "CC BY-SA 4.0",
@@ -509,6 +544,11 @@
   "checked": "2026-11-20",
   "recordist": "steve"
  },
+ "XC860596": {
+  "license": "CC0",
+  "recordist": "Ana Rebeca Martinez Martinez",
+  "checked": "2026-12-12"
+ },
  "XC861317": {
   "license": "CC BY-SA 4.0",
   "checked": "2026-11-20",
@@ -534,6 +574,11 @@
   "checked": "2026-11-20",
   "recordist": "steve"
  },
+ "XC892364": {
+  "license": "CC BY-SA 4.0",
+  "recordist": "steve",
+  "checked": "2026-12-12"
+ },
  "XC894018": {
   "license": "CC BY-SA 4.0",
   "checked": "2026-11-20",
@@ -549,10 +594,20 @@
   "checked": "2026-11-20",
   "recordist": "Jochem verweij"
  },
+ "XC905500": {
+  "license": "CC BY-SA 4.0",
+  "recordist": "steve",
+  "checked": "2026-12-12"
+ },
  "XC919215": {
   "license": "CC BY-NC-SA 4.0",
   "recordist": "FREDERIC Lionel",
   "checked": "2026-12-03"
+ },
+ "XC935026": {
+  "license": "CC0",
+  "recordist": "Rosa Elena Albornoz",
+  "checked": "2026-12-12"
  },
  "XC935606": {
   "license": "CC BY-SA 4.0",

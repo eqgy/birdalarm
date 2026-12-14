@@ -15,20 +15,24 @@ import { DawnAlarm, type AlarmAuthorization } from '../../modules/dawn-alarm';
 export type AlarmSyncStatus =
   | { kind: 'unavailable' }
   | { kind: 'syncing' }
-  | { kind: 'ok'; count: number }
+  | { kind: 'ok'; count: number; held?: number; first?: number }
   | { kind: 'denied' }
   | { kind: 'error'; message: string };
 
-const signature = (alarms: ScheduledAlarm[], snooze: number, stopSnoozes: boolean) =>
-  `${snooze}${stopSnoozes ? 's' : ''}#` + alarms.map((a) => `${a.id}@${a.fireAt}@${a.birdId}`).join('|');
+/** Whether the phone is missing alarms, or was never allowed to ring them. */
+export const alarmsBroken = (s: AlarmSyncStatus) =>
+  s.kind === 'denied' || s.kind === 'error' || (s.kind === 'ok' && s.held !== undefined && s.held < s.count);
 
-export function useAlarmSync(upcoming: ScheduledAlarm[], ready: boolean, snoozeMinutes: number, stopSnoozes: boolean) {
+const signature = (alarms: ScheduledAlarm[], snooze: number, stopSnoozes: boolean, guess: boolean) =>
+  `${snooze}${stopSnoozes ? 's' : ''}${guess ? 'g' : ''}#` + alarms.map((a) => `${a.id}@${a.fireAt}@${a.birdId}`).join('|');
+
+export function useAlarmSync(upcoming: ScheduledAlarm[], ready: boolean, snoozeMinutes: number, stopSnoozes: boolean, guess: boolean) {
   const [status, setStatus] = useState<AlarmSyncStatus>(DawnAlarm ? { kind: 'syncing' } : { kind: 'unavailable' });
   const [auth, setAuth] = useState<AlarmAuthorization | 'unavailable'>(DawnAlarm ? 'notDetermined' : 'unavailable');
   const [attempt, setAttempt] = useState(0);
   const last = useRef<string>('');
 
-  const sig = signature(upcoming, snoozeMinutes, stopSnoozes);
+  const sig = signature(upcoming, snoozeMinutes, stopSnoozes, guess);
 
   useEffect(() => {
     if (!DawnAlarm || !ready) return;
@@ -39,20 +43,25 @@ export function useAlarmSync(upcoming: ScheduledAlarm[], ready: boolean, snoozeM
       upcoming.map((a) => ({
         id: a.id,
         fireAt: a.fireAt,
-        // The alarm's title is the bird's name, so you see who's singing when it rings.
-        title: birdById(a.birdId)?.commonName ?? 'Good morning',
-        birdName: birdById(a.birdId)?.commonName ?? 'Your bird',
-        birdId: a.birdId,
+        // The alarm's title is the bird's name, so you see who's singing when it rings. In guess
+        // mode it gives nothing away: no name, and no id to find a photo with.
+        title: guess ? 'Who is this?' : (birdById(a.birdId)?.commonName ?? 'Good morning'),
+        birdName: guess ? 'Mystery bird' : (birdById(a.birdId)?.commonName ?? 'Your bird'),
+        birdId: guess ? '' : a.birdId,
         snoozeMinutes,
         stopSnoozes,
         // The bird's own song; birds without a recording use the system alarm sound.
         sound: recordingFor(a.birdId)?.alarmFile,
       })),
     )
-      .then((count) => {
+      .then(async (count) => {
         if (cancelled) return;
+        // Ask the phone what it really has, so the Alarms page can show it and warn if it's short.
+        const held = await DawnAlarm!.listAlarms().catch(() => undefined);
+        if (cancelled) return;
+        const times = held?.flatMap((a) => (a.fireAt ? [a.fireAt] : [])) ?? [];
         last.current = sig;
-        setStatus({ kind: 'ok', count });
+        setStatus({ kind: 'ok', count, held: held?.length, first: times.length ? Math.min(...times) : undefined });
         setAuth('authorized');
       })
       .catch(async (e: unknown) => {

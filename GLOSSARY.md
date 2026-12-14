@@ -1,11 +1,11 @@
-# Aubade
+# Warble Awake
 
 A free alarm clock that wakes you to birdsong instead of a beep. Everyone in a region wakes to the same bird each day, so it's something to share, and you learn a little about each bird along the way.
 
 ## The app
 
-**Aubade**:
-The app's name, said "oh-BAHD": a song or poem that greets the dawn. It used to be called Dawn Chorus, and code identifiers (bundle id, storage key, folders) still are.
+**Warble Awake**:
+The app's name: a bird warbles you awake. It was called Dawn Chorus, then Aubade. Code identifiers (bundle id, storage key, folders) still say Dawn Chorus.
 
 ## Birds
 
@@ -49,7 +49,7 @@ _Avoid_: quiz, test, challenge
 The bird that plays for an alarm set between 9 pm and 4 am, chosen from owls, nightjars and other birds that sing at night. Like the bird of the day, it's the same for everyone.
 _Avoid_: night mode bird, nocturnal bird
 
-**Favourite**:
+**Favorite**:
 A bird you've marked because you like it. You can choose one as an alarm's song, which puts you out of sync with your family for that alarm.
 _Avoid_: saved, liked, starred
 

@@ -22,6 +22,8 @@ export interface Paper {
   accent: string;
   /** A pale wash of it, for the visual folder and half-filled months. */
   soft: string;
+  /** The location folder on a bird's page. */
+  place: string;
   /** The bird's daylight colour: label-maker tape and cut-out letters stay the same day and night. */
   dayAccent: string;
   daySoft: string;
@@ -61,6 +63,8 @@ const HUES = {
   brown: ['#7A5A3A', '#EDE2D5', '#C9A57E', '#342C24'],
 } as const;
 type Hue = keyof typeof HUES;
+/** The hues that read as a brown bird. */
+const BROWNS: Hue[] = ['brown', 'rust'];
 
 // Picked by eye from each bird's most noticeable colour: the cardinal's red, the bluebird's blue.
 const BIRD_HUE: Record<string, Hue> = {
@@ -85,7 +89,15 @@ const BIRD_HUE: Record<string, Hue> = {
   'black-throated-green-warbler': 'olive', 'great-crested-flycatcher': 'gold', dickcissel: 'gold',
   'field-sparrow': 'rust', 'fox-sparrow': 'rust', 'wild-turkey': 'brown', 'common-loon': 'ink',
   'red-breasted-nuthatch': 'rust', 'ruby-crowned-kinglet': 'olive', 'bewicks-wren': 'brown', wrentit: 'brown',
-  'horned-lark': 'gold', 'hooded-warbler': 'gold',
+  'horned-lark': 'gold', 'hooded-warbler': 'gold', 'pileated-woodpecker': 'red', 'mountain-chickadee': 'slate',
+  'black-and-white-warbler': 'ink', 'chestnut-sided-warbler': 'rust', 'yellow-breasted-chat': 'gold',
+  'warbling-vireo': 'olive', 'white-eyed-vireo': 'olive', 'black-phoebe': 'ink', 'barn-swallow': 'blue',
+  'purple-martin': 'violet', 'great-tailed-grackle': 'violet', 'painted-bunting': 'rose', 'california-quail': 'slate',
+  'northern-bobwhite': 'brown', 'sandhill-crane': 'slate', 'american-redstart': 'orange', 'pine-warbler': 'olive',
+  'northern-parula': 'blue', 'brown-headed-cowbird': 'brown', 'orchard-oriole': 'rust', 'bullocks-oriole': 'orange',
+  'lazuli-bunting': 'blue', 'summer-tanager': 'red', 'common-raven': 'ink', 'eastern-screech-owl': 'brown',
+  'prothonotary-warbler': 'gold', 'marsh-wren': 'brown', 'savannah-sparrow': 'brown',
+  'yellow-bellied-sapsucker': 'red', 'wood-duck': 'teal',
 };
 
 export function rgba(hex: string, alpha: number) {
@@ -93,14 +105,27 @@ export function rgba(hex: string, alpha: number) {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
 }
 
+const made = new Map<string, Paper>();
+
+/** One object per bird and mode, so screens can tell that nothing changed and skip redrawing. */
 export function paperFor(birdId: string, dark: boolean): Paper {
-  const [dayAccent, daySoft, nightAccent, nightSoft] = HUES[BIRD_HUE[birdId] ?? 'brown'];
+  const key = `${birdId}/${dark}`;
+  let paper = made.get(key);
+  if (!paper) made.set(key, (paper = mix(birdId, dark)));
+  return paper;
+}
+
+function mix(birdId: string, dark: boolean): Paper {
+  const hue = BIRD_HUE[birdId] ?? 'brown';
+  const [dayAccent, daySoft, nightAccent, nightSoft] = HUES[hue];
   const base = dark ? DARK : LIGHT;
   return {
     dark,
     ...base,
     accent: dark ? nightAccent : dayAccent,
     soft: dark ? nightSoft : daySoft,
+    // After dark, a brown bird's folders are all much the same brown, so location is lighter.
+    place: dark && BROWNS.includes(hue) ? '#463B30' : base.kraft,
     dayAccent,
     daySoft,
     tape: rgba(dark ? nightAccent : dayAccent, dark ? 0.45 : 0.35),

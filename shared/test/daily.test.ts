@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dailyBird, dailyOrder, dayNumber, emptyQueue, localToUtc, planTopUp } from "../src";
+import { dailyBird, dailyOrder, dayNumber, emptyQueue, isNightHour, localToUtc, planTopUp } from "../src";
 import { NY, birds, mulberry32, rule } from "./helpers";
 
 const dates = (from: string, count: number) => {
@@ -39,6 +39,12 @@ describe("dailyBird", () => {
   });
 });
 
+describe("isNightHour", () => {
+  it("is 9 pm up to 4 am", () => {
+    expect([20, 21, 23, 0, 3, 4, 7].map(isNightHour)).toEqual([false, true, true, true, true, false, false]);
+  });
+});
+
 describe("planTopUp with birdForDate", () => {
   const lib = birds(69);
   const ctx = (now: number) => ({
@@ -63,6 +69,21 @@ describe("planTopUp with birdForDate", () => {
     const again = planTopUp(first.state, [rule()], ctx(start + 3600_000));
     expect(again.schedule).toEqual([]);
     expect(again.cancel).toEqual([]);
+  });
+
+  it("lets one alarm have its own bird while the others follow the day", () => {
+    const early = { ...rule(), id: "early", hour: 6 };
+    const late = { ...rule(), id: "late", hour: 7 };
+    const mine = lib[5]!;
+    const own = (d: string, ruleId: string) => (ruleId === "late" ? mine : dailyBird(d, lib));
+    const plan = planTopUp(emptyQueue(), [early, late], { ...ctx(start), birdForDate: own });
+    for (const a of plan.schedule) expect(a.birdId).toBe(a.ruleId === "late" ? mine : dailyBird(a.localDate, lib));
+
+    // Going back to the bird of the day reschedules just that alarm.
+    const back = planTopUp(plan.state, [early, late], ctx(start + 3600_000));
+    expect(back.schedule.length).toBeGreaterThan(0);
+    expect(back.schedule.every((a) => a.ruleId === "late")).toBe(true);
+    for (const a of back.state.upcoming) expect(a.birdId).toBe(dailyBird(a.localDate, lib));
   });
 
   it("two alarms on the same morning play the same bird", () => {

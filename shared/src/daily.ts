@@ -38,6 +38,9 @@ export function dailyOrder(libraryIds: readonly string[], seed = DAILY_SEED): st
 
 export const DAILY_SEED = 20261120;
 
+/** Alarms from 9 pm up to 4 am get a night bird: an owl, a loon, a nightingale and the like. */
+export const isNightHour = (hour: number) => hour >= 21 || hour < 4;
+
 /** The bird for a date, skipping any you've switched off. Undefined only if every bird is off. */
 export function dailyBird(
   localDate: string,

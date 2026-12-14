@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="bird_widget_photo">Bird photo</string>
+  <string name="bird_widget_print">Taped print</string>
+  <string name="bird_widget_stamp">Stamp</string>
+  <string name="bird_widget_description">The bird that woke you, and a clue to tomorrow\'s after sunset.</string>
+  <string name="bird_after_woke">Woke you up</string>
+</resources>

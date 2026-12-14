@@ -3,11 +3,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
-import { dailyBird } from '@shared/daily';
-import { emptyQueue, planTopUp, type QueueState } from '@shared/queue';
-import type { AlarmRule } from '@shared/types';
+import { dailyBird, isNightHour } from '@shared/daily';
+import { emptyQueue, lastFired, planTopUp, type QueueState } from '@shared/queue';
+import type { Morning, Score } from '@shared/quiz';
+import type { AlarmRule, ScheduledAlarm } from '@shared/types';
 
-import { birdsFor, detectRegion, type LibraryBird } from '@/data/birds';
+import { birdById, birdsFor, detectRegion, isNightBird, localDateKey, type LibraryBird } from '@/data/birds';
 
 import { useAlarmSync, type AlarmSyncStatus } from './alarm-sync';
 import { useWidgetSync } from './widget-sync';
@@ -29,8 +30,26 @@ export interface Settings {
   regionConfirmed: boolean;
   /** Birds you've marked as favourites. */
   favourites: string[];
+  /** Birds whose alarm has gone off for you. The Birds page fills them in. */
+  met: string[];
+  /** Each morning a bird woke you, oldest first. The weekly recap reads it. */
+  mornings: Morning[];
+  /** Right quiz answers for each bird, which is what earns it a star. */
+  scores: Record<string, Score>;
+  /** The Sunday whose recap you've finished. */
+  recapDone?: string;
+  /** Hide the morning's bird until you've guessed who it was. */
+  guessMode: boolean;
+  /** The id of the last alarm whose bird you've seen revealed. */
+  revealed?: string;
+  /** How the Birds page is ordered: by name, met ones first, or grouped by family. */
+  birdSort: 'name' | 'met' | 'family';
+  /** Where you tapped on a range map to say you live: a map and a square on it. Never leaves the phone. */
+  home?: { grid: string; at: number };
   /** How things are lettered: as designed, with one-colour cut-out letters, or easy to read. */
   reading: 'journal' | 'calm' | 'easy';
+  /** Whether the share message says how often you snoozed. On until you turn it off. */
+  shareSnoozes?: boolean;
 }
 
 const DEFAULT_SETTINGS: Settings = {
@@ -42,6 +61,11 @@ const DEFAULT_SETTINGS: Settings = {
   blocked: [],
   regionConfirmed: false,
   favourites: [],
+  met: [],
+  mornings: [],
+  scores: {},
+  guessMode: false,
+  birdSort: 'name',
   reading: 'journal',
 };
 
@@ -53,6 +77,8 @@ interface Store {
   /** What the phone's region setting maps to, whatever you picked. */
   detectedRegion: string | undefined;
   library: LibraryBird[];
+  /** In guess mode: this morning's alarm, while you haven't guessed or been shown its bird. */
+  mystery: ScheduledAlarm | undefined;
   update: (patch: Partial<Settings>) => void;
   updateRule: (id: string, patch: Partial<AlarmRule>) => void;
   /** Adds an alarm and returns its id. */
@@ -77,11 +103,22 @@ function timeZone(): string {
   }
 }
 
+/** You've met a bird once its alarm has gone off, and the morning goes in your journal. */
+function record(settings: Settings, rang: ScheduledAlarm[]): Settings {
+  if (!rang.length) return settings;
+  const mornings = [...settings.mornings];
+  for (const a of rang) {
+    if (!mornings.some((m) => m.date === a.localDate && m.birdId === a.birdId)) mornings.push({ date: a.localDate, birdId: a.birdId });
+  }
+  return { ...settings, met: [...new Set([...settings.met, ...rang.map((a) => a.birdId)])], mornings: mornings.slice(-400) };
+}
+
 function topUp(queue: QueueState, settings: Settings, library: LibraryBird[]): QueueState {
   const ids = library.map((b) => b.id);
   // Never let "everything is skipped" leave you with no alarm.
   const blockedAll = ids.every((id) => settings.blocked.includes(id));
   const blocked = new Set(blockedAll ? [] : settings.blocked);
+  const nightIds = library.filter(isNightBird).map((b) => b.id);
   // Keep the total number of alarms on the phone around 30 however many alarms you set:
   // each alarm gets its share of the dealt mornings and of the backups.
   const active = Math.max(1, settings.rules.filter((r) => r.enabled && r.days.length).length);
@@ -96,8 +133,14 @@ function topUp(queue: QueueState, settings: Settings, library: LibraryBird[]): Q
     blocked,
     rng: Math.random,
     backupBirdId: ids[0],
-    // Everyone hears the same bird on the same date (shared/src/daily.ts).
-    birdForDate: (date) => dailyBird(date, ids, blocked),
+    // Everyone hears the same bird on the same date (shared/src/daily.ts), unless you've given
+    // an alarm a bird of its own. Alarms set at night share a night bird the same way.
+    birdForDate: (date, ruleId) => {
+      const rule = settings.rules.find((r) => r.id === ruleId);
+      if (rule?.birdId && birdById(rule.birdId)) return rule.birdId;
+      const night = rule && isNightHour(rule.hour) ? dailyBird(date, nightIds, blocked) : undefined;
+      return night ?? dailyBird(date, ids, blocked);
+    },
   }).state;
 }
 
@@ -112,7 +155,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const latest = useRef({ settings, queue });
 
   const commit = useCallback(
-    (nextSettings: Settings) => {
+    (changed: Settings) => {
+      const nextSettings = record(changed, latest.current.queue.upcoming.filter((a) => a.fireAt <= Date.now()));
       const lib = birdsFor(nextSettings.region === 'auto' ? detected : nextSettings.region, nextSettings.worldwide);
       const nextQueue = topUp(latest.current.queue, nextSettings, lib);
       latest.current = { settings: nextSettings, queue: nextQueue };
@@ -148,8 +192,45 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => sub.remove();
   }, [commit]);
 
-  const sync = useAlarmSync(queue.upcoming, ready, settings.snoozeMinutes, settings.stopSnoozes);
-  useWidgetSync(queue, library, settings.blocked, region, ready);
+  // Nothing is set on the phone, or asked of you, until the first-open pages are done.
+  const sync = useAlarmSync(queue.upcoming, ready && settings.regionConfirmed, settings.snoozeMinutes, settings.stopSnoozes, settings.guessMode);
+  useWidgetSync(queue, library, settings.blocked, region, ready, settings.guessMode, settings.revealed);
+
+  const rang = lastFired(queue);
+  const mystery =
+    settings.guessMode && rang && rang.localDate === localDateKey() && rang.id !== settings.revealed && birdById(rang.birdId) ? rang : undefined;
+
+  // The actions never change identity, so a screen that only uses them doesn't redraw for them.
+  const update = useCallback((patch: Partial<Settings>) => commit({ ...latest.current.settings, ...patch }), [commit]);
+  const updateRule = useCallback(
+    (id: string, patch: Partial<AlarmRule>) => {
+      const s = latest.current.settings;
+      commit({ ...s, rules: s.rules.map((r) => (r.id === id ? { ...r, ...patch } : r)) });
+    },
+    [commit],
+  );
+  const addRule = useCallback(() => {
+    const s = latest.current.settings;
+    const id = `alarm-${Date.now().toString(36)}`;
+    const rule: AlarmRule = { id, hour: 8, minute: 30, days: [0, 6], skipDates: [], enabled: true };
+    commit({ ...s, rules: [...s.rules, rule] });
+    return id;
+  }, [commit]);
+  const removeRule = useCallback(
+    (id: string) => {
+      const s = latest.current.settings;
+      commit({ ...s, rules: s.rules.filter((r) => r.id !== id) });
+    },
+    [commit],
+  );
+  const toggleBlocked = useCallback(
+    (id: string) => {
+      const s = latest.current.settings;
+      const blocked = s.blocked.includes(id) ? s.blocked.filter((b) => b !== id) : [...s.blocked, id];
+      commit({ ...s, blocked });
+    },
+    [commit],
+  );
 
   const store = useMemo<Store>(
     () => ({
@@ -159,31 +240,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       region,
       detectedRegion: detected,
       library,
-      update: (patch) => commit({ ...latest.current.settings, ...patch }),
-      updateRule: (id, patch) => {
-        const s = latest.current.settings;
-        commit({ ...s, rules: s.rules.map((r) => (r.id === id ? { ...r, ...patch } : r)) });
-      },
-      addRule: () => {
-        const s = latest.current.settings;
-        const id = `alarm-${Date.now().toString(36)}`;
-        const rule: AlarmRule = { id, hour: 8, minute: 30, days: [0, 6], skipDates: [], enabled: true };
-        commit({ ...s, rules: [...s.rules, rule] });
-        return id;
-      },
-      removeRule: (id) => {
-        const s = latest.current.settings;
-        commit({ ...s, rules: s.rules.filter((r) => r.id !== id) });
-      },
+      mystery,
+      update,
+      updateRule,
+      addRule,
+      removeRule,
+      toggleBlocked,
       alarmSync: sync.status,
       retryAlarmSync: sync.retry,
-      toggleBlocked: (id) => {
-        const s = latest.current.settings;
-        const blocked = s.blocked.includes(id) ? s.blocked.filter((b) => b !== id) : [...s.blocked, id];
-        commit({ ...s, blocked });
-      },
     }),
-    [ready, settings, queue, region, detected, library, commit, sync.status, sync.retry],
+    [ready, settings, queue, region, detected, library, mystery, update, updateRule, addRule, removeRule, toggleBlocked, sync.status, sync.retry],
   );
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;

@@ -29,6 +29,8 @@ export interface AlarmRule {
   /** Local dates to skip, "YYYY-MM-DD". */
   skipDates: string[];
   enabled: boolean;
+  /** A bird this alarm always plays. Unset means the bird of the day. */
+  birdId?: string;
 }
 
 /** One concrete one-off alarm handed to the native module. */

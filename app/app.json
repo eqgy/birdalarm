@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Aubade",
+    "name": "Warble Awake",
     "slug": "dawn-chorus",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -9,9 +9,9 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "io.github.dawnchorus.app",
-      "supportsTablet": false,
+      "supportsTablet": true,
       "infoPlist": {
-        "NSAlarmKitUsageDescription": "Aubade uses alarms to wake you with a different bird each morning.",
+        "NSAlarmKitUsageDescription": "Warble Awake uses alarms to wake you with a different bird each morning.",
         "ITSAppUsesNonExemptEncryption": false,
         "NSSupportsLiveActivities": true
       },
@@ -53,8 +53,9 @@
       }
     },
     "android": {
+      "package": "io.github.dawnchorus.app",
       "adaptiveIcon": {
-        "backgroundColor": "#DDD6C8",
+        "backgroundColor": "#A9583A",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -75,7 +76,7 @@
           "imageWidth": 220,
           "dark": {
             "backgroundColor": "#1D1B18",
-            "image": "./assets/images/splash-icon-dark.png"
+            "image": "./assets/images/splash-icon.png"
           }
         }
       ],

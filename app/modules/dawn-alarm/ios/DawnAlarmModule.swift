@@ -1,4 +1,4 @@
-// Aubade alarm module: a thin wrapper over AlarmKit (iOS 26+).
+// Warble Awake alarm module: a thin wrapper over AlarmKit (iOS 26+).
 //
 // The app's shared TypeScript queue decides which alarms should exist. Each time it changes,
 // JS calls replaceAll() with the full list, and this module cancels every alarm the app has
@@ -42,9 +42,14 @@ struct AlarmRequest: Record {
   @Field var stopSnoozes: Bool = false
 }
 
+/// Some alarms were set and some weren't. The message says how many, and why the first one failed.
+final class AlarmsNotAllSetException: GenericException<String> {
+  override var reason: String { param }
+}
+
 final class AlarmKitDeniedException: Exception {
   override var reason: String {
-    "Alarms aren't allowed. Turn them on in Settings > Apps > Aubade."
+    "Alarms aren't allowed. Turn them on in Settings > Apps > Warble Awake."
   }
 }
 
@@ -62,9 +67,10 @@ public class DawnAlarmModule: Module {
       return Self.stateName(state)
     }
 
-    /// Cancel every alarm still waiting for its time, then schedule `alarms`. One that's ringing
-    /// or snoozing is left alone: pressing a button on it can open the app in the background,
-    /// which lands here.
+    /// Cancel every alarm that isn't ringing or snoozing, then schedule `alarms`. One that's
+    /// ringing or snoozing is left alone: pressing a button on it can open the app in the
+    /// background, which lands here. An alarm that can't be set doesn't stop the others; if any
+    /// failed, this throws once they've all been tried.
     /// Returns how many were scheduled.
     AsyncFunction("replaceAll") { (alarms: [AlarmRequest]) async throws -> Int in
       var state = AlarmManager.shared.authorizationState
@@ -73,17 +79,27 @@ public class DawnAlarmModule: Module {
       }
       guard state == .authorized else { throw AlarmKitDeniedException() }
 
-      for existing in try AlarmManager.shared.alarms where existing.state == .scheduled {
+      for existing in try AlarmManager.shared.alarms where existing.state != .alerting && existing.state != .countdown {
         try? AlarmManager.shared.cancel(id: existing.id)
       }
 
       let now = Date()
       var scheduled = 0
+      var failed = 0
+      var firstFailure = ""
       for request in alarms {
         let date = Date(timeIntervalSince1970: request.fireAt / 1000)
         guard date > now else { continue }
-        try await Self.schedule(request, at: date)
-        scheduled += 1
+        do {
+          try await Self.schedule(request, at: date)
+          scheduled += 1
+        } catch {
+          failed += 1
+          if firstFailure.isEmpty { firstFailure = error.localizedDescription }
+        }
+      }
+      if failed > 0 {
+        throw AlarmsNotAllSetException("Only \(scheduled) of \(scheduled + failed) alarms were set. \(firstFailure)")
       }
       return scheduled
     }

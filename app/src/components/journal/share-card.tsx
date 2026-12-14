@@ -102,11 +102,15 @@ export function SharePreview({ bird, paper, onClose }: { bird: ShareBird; paper:
   const [failed, setFailed] = useState(false);
   // The installed app knows how many times you snoozed this morning's alarm. The − and + are
   // for fixing it, and for Expo Go, which has no alarms.
-  const rang = lastFired(useStore().queue)?.id;
+  const { queue, settings, update } = useStore();
+  const rang = lastFired(queue)?.id;
+  // Remembered: turn the snoozes off once and they stay off.
+  const include = settings.shareSnoozes !== false;
+  const toggle = () => update({ shareSnoozes: !include });
   const [counted, setCounted] = useState(0);
   const [change, setChange] = useState(0);
   const snoozes = Math.max(0, counted + change);
-  const message = morningMessage(snoozes);
+  const message = include ? morningMessage(snoozes) : 'This little birdie woke me up!';
   useEffect(() => {
     DawnAlarm?.snoozes?.()
       .then((s) => {
@@ -140,7 +144,14 @@ export function SharePreview({ bird, paper, onClose }: { bird: ShareBird; paper:
           </View>
         </View>
         <Text style={styles.message}>{message}</Text>
-        <View style={styles.counter}>
+        <Press onPress={toggle} accessibilityRole="checkbox" accessibilityState={{ checked: include }} hitSlop={8} style={styles.check}>
+          <Svg width={24} height={24}>
+            <Path d="M4 5.5 C9 4 15 4.5 20 4 C20.5 10 19.5 15 20 20 C14 20.5 9 19.5 4.5 20 C4 15 4.5 10 4 5.5 Z" stroke="#E9DCC6" strokeWidth={1.8} fill="none" strokeLinejoin="round" />
+            {include && <Path d="M7 12.5 L11 16.5 C13 11 17 6.5 22 2.5" stroke="#FBF6EA" strokeWidth={2.8} fill="none" strokeLinecap="round" />}
+          </Svg>
+          <Text maxFontSizeMultiplier={1.2} style={styles.checkText}>mention my snoozes</Text>
+        </Press>
+        {include && <View style={styles.counter}>
           <Press onPress={() => setChange((n) => (counted + n > 0 ? n - 1 : n))} accessibilityLabel="One fewer snooze" hitSlop={8} style={styles.step}>
             <Text maxFontSizeMultiplier={1.15} style={styles.stepGlyph}>−</Text>
           </Press>
@@ -150,7 +161,7 @@ export function SharePreview({ bird, paper, onClose }: { bird: ShareBird; paper:
           <Press onPress={() => setChange((n) => n + 1)} accessibilityLabel="One more snooze" hitSlop={8} style={styles.step}>
             <Text maxFontSizeMultiplier={1.15} style={styles.stepGlyph}>+</Text>
           </Press>
-        </View>
+        </View>}
         <View style={styles.buttons}>
           <LabelTape color={paper.dayAccent} ink="#FFFFFF" tilt="-1.5deg" height={44} size={15} label="SEND" onPress={send} />
           <LabelTape color="#E9DCC6" ink="#1F1B16" light tilt="1.5deg" height={40} size={14} label="CLOSE" onPress={onClose} />
@@ -171,6 +182,8 @@ const styles = StyleSheet.create({
   step: { width: 44, height: 32, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(233,220,198,0.6)', alignItems: 'center', justifyContent: 'center' },
   stepGlyph: { color: '#E9DCC6', fontFamily: FONT.sans, fontSize: 22, lineHeight: 25 },
   count: { minWidth: 104, textAlign: 'center', color: '#E9DCC6', fontFamily: FONT.mono, fontSize: 12, letterSpacing: 1.4 },
+  check: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
+  checkText: { color: '#E9DCC6', fontFamily: FONT.hand, fontSize: 22, lineHeight: 26 },
   buttons: { flexDirection: 'row', alignItems: 'center', gap: 18, marginTop: 20 },
   note: { marginTop: 18, paddingHorizontal: 30, textAlign: 'center', color: '#E9DCC6', fontFamily: FONT.hand, fontSize: 21, lineHeight: 23 },
 });

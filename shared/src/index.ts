@@ -3,6 +3,7 @@ export * from "./rotation";
 export * from "./schedule";
 export * from "./queue";
 export * from "./daily";
+export * from "./quiz";
 
 /** The interface both native alarm modules (and the web stub) implement. */
 export interface AlarmModule {

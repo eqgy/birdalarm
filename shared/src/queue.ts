@@ -41,8 +41,9 @@ export interface TopUpContext {
   /**
    * The bird for a calendar date (see daily.ts). When given, every alarm (main and backup)
    * plays that date's bird instead of a dealt one, so everyone hears the same bird that day.
+   * The rule id is passed too, for an alarm that has been given its own bird.
    */
-  birdForDate?: (localDate: string) => string | undefined;
+  birdForDate?: (localDate: string, ruleId: string) => string | undefined;
 }
 
 export interface TopUpPlan {
@@ -85,7 +86,7 @@ export function planTopUp(prev: QueueState, rules: readonly AlarmRule[], ctx: To
   const cancel: string[] = [];
   for (const a of stillUpcoming) {
     const w = wanted.get(a.id);
-    const dated = ctx.birdForDate?.(a.localDate);
+    const dated = ctx.birdForDate?.(a.localDate, a.ruleId);
     const birdOk = dated !== undefined
       ? a.birdId === dated
       : w?.backup
@@ -104,7 +105,7 @@ export function planTopUp(prev: QueueState, rules: readonly AlarmRule[], ctx: To
   const schedule: ScheduledAlarm[] = [];
   for (const [id, w] of [...wanted].sort((x, y) => x[1].fireAt - y[1].fireAt)) {
     const base = { id, ruleId: w.ruleId, fireAt: w.fireAt, localDate: w.localDate };
-    const dated = ctx.birdForDate?.(w.localDate);
+    const dated = ctx.birdForDate?.(w.localDate, w.ruleId);
     if (dated !== undefined) {
       schedule.push({ ...base, birdId: dated, ...(w.backup ? { backup: true } : {}) });
     } else if (w.backup) {

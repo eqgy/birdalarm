@@ -13,18 +13,21 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode } from 'react';
-import { Animated, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Animated, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { Press } from '@/components/ui';
 import { type Focus, focusOf } from '@/data/birds';
 
-import { DashedRule, DOT_GAP, Dots, Hand, MaskingTape, Postmark, RubberStamp, TICKET_CREAM, TicketShape } from './bits';
+import { DashedRule, Dots, Hand, LabelTape, MaskingTape, Postmark, RubberStamp, TICKET_CREAM, TicketShape } from './bits';
 import { FONT, ICONS, rgba, type Paper } from './paper';
+import { RangeMap } from './range-map';
+import { SizeCard } from './size-card';
 import { PaperTexture } from './texture';
 import { FOLD, MARGIN } from './top-bar';
 import { Text } from './text';
+import { useScreen } from '@/components/journal/screen';
 
 export const HEADER_H = 64;
 export const PILE_STEP = 22;
@@ -98,19 +101,12 @@ function FolderTop({ index, label, bg, paper, width, margin, fold, lipBottom, on
   const tab = { borderTopLeftRadius: tl, borderTopRightRadius: tr };
   const words = (
     <>
-      <View style={[StyleSheet.absoluteFill, tab, { overflow: 'hidden' }]}>
-        <Dots color={paper.dot} />
-      </View>
       <Text maxFontSizeMultiplier={1.15} numberOfLines={1} style={{ alignSelf: 'stretch', textAlign: 'center', color: paper.ink, fontFamily: FONT.hand, fontSize: 24, lineHeight: 28, transform: [{ rotate: LABEL_TILT[index]! }] }}>{label}</Text>
     </>
   );
   return (
     <>
-      <View style={[styles.lip, lip, { left: fold, right: fold, bottom: lipBottom, backgroundColor: bg }]}>
-        <View style={[StyleSheet.absoluteFill, lip, { overflow: 'hidden' }]}>
-          <Dots color={paper.dot} />
-        </View>
-      </View>
+      <View style={[styles.lip, lip, { left: fold, right: fold, bottom: lipBottom, backgroundColor: bg }]} />
       <View style={[styles.tab, tab, { left: tabLefts(width, margin)[index], width: TAB_W[index], backgroundColor: bg }]}>
         {onPress ? (
           <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? `${label} folder`} hitSlop={6} style={[StyleSheet.absoluteFill, tab, styles.tabInner]}>
@@ -145,8 +141,9 @@ export function PinnedFolder({ index, label, bg, paper, width, margin, fold, top
   });
   return (
     <>
-    {/* Straight, like the folder it fades into, and starting a little under the tab's crooked edge. */}
-    <FolderFade bg={bg} paper={paper} fold={fold} top={top + HEADER_H + 6} bodyTop={naturalY + HEADER_H} rest={rest} scrollY={scrollY} />
+    {/* Straight, like the folder it fades into. It starts up behind the tab: Android trims the
+        bottom of the tab's crooked edge, and whatever scrolls under would show in the gap. */}
+    <FolderFade bg={bg} fold={fold} top={top + HEADER_H - 14} rest={rest} scrollY={scrollY} />
     <Animated.View
       pointerEvents="box-none"
       style={{ position: 'absolute', left: 0, right: 0, top, height: HEADER_H, transform: [{ translateY }, { rotate: TILT[index]! }], transformOrigin: '50% 100%' }}>
@@ -163,40 +160,24 @@ export function PinnedFolder({ index, label, bg, paper, width, margin, fold, top
   );
 }
 
-const FADE_H = 52;
+const FADE_H = 72;
 /** The top of the fade is solid, to cover the page right up to the tab's edge. */
-const FADE_SOLID = 16;
-const DOT_STRIPS = 8;
+const FADE_SOLID = 36;
 
 /**
- * Once a tab has come to rest, its folder fades out as it slides underneath. A smooth gradient
- * of the folder's colour does the fading, and since that would wipe out the dots too, they're
- * drawn back on top, in thin strips that get fainter as the gradient does.
+ * Once a tab has come to rest, its folder fades out as it slides underneath: a smooth gradient
+ * of the folder's color, solid up against the tab. The folder's dots fade out with the page.
  */
-function FolderFade({ bg, paper, fold, top, bodyTop, rest, scrollY }: {
-  bg: string; paper: Paper; fold: number;
-  /** Where the fade starts on screen, and where the folder's body starts in the page. */
-  top: number; bodyTop: number;
+function FolderFade({ bg, fold, top, rest, scrollY }: {
+  bg: string; fold: number;
+  /** Where the fade starts on screen. */
+  top: number;
   rest: number; scrollY: Animated.Value;
 }) {
   const shown = scrollY.interpolate({ inputRange: [rest, rest + 24], outputRange: [0, 1], extrapolate: 'clamp' });
-  const h = FADE_H / DOT_STRIPS;
   return (
     <Animated.View pointerEvents="none" style={{ position: 'absolute', left: fold, right: fold, top, height: FADE_H, opacity: shown }}>
       <LinearGradient colors={[bg, bg, rgba(bg, 0)]} locations={[0, FADE_SOLID / FADE_H, 1]} style={StyleSheet.absoluteFill} />
-      {Array.from({ length: DOT_STRIPS }, (_, i) => {
-        // The folder's dots are scrolling; these move with them so the two stay lined up.
-        const from = bodyTop - (top + i * h);
-        const shift = Animated.modulo(scrollY.interpolate({ inputRange: [0, 1], outputRange: [from, from - 1] }), DOT_GAP);
-        const opacity = Math.min(1, (FADE_H - (i + 0.5) * h) / (FADE_H - FADE_SOLID));
-        return (
-          <View key={i} style={{ position: 'absolute', left: 0, right: 0, top: i * h, height: h, overflow: 'hidden', opacity }}>
-            <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: -DOT_GAP, height: h + 2 * DOT_GAP, transform: [{ translateY: shift }] }}>
-              <Dots color={paper.dot} />
-            </Animated.View>
-          </View>
-        );
-      })}
     </Animated.View>
   );
 }
@@ -232,7 +213,7 @@ export function FolderBody({ last, bg, paper, fold, pad, label, onHeight, childr
 export function Folder({ index, last = false, label, bg, paper, children }: {
   index: number; last?: boolean; label: string; bg: string; paper: Paper; children: ReactNode;
 }) {
-  const { width } = useWindowDimensions();
+  const { width } = useScreen();
   // There are three tab places; a fourth folder starts over at the left.
   const place = index % 3;
   return (
@@ -371,45 +352,9 @@ function MonthDots({ months, paper, label }: { months: string; paper: Paper; lab
   );
 }
 
-// Typical length in cm for each size class, and the three reference birds.
-const SIZE_CM: Record<string, number> = {
-  'Smaller than a sparrow': 12, 'About the size of a sparrow': 15, 'Between a sparrow and a robin': 20,
-  'About the size of a robin': 25, 'Between a robin and a crow': 33, 'About the size of a crow': 45,
-  // Loons, cranes and turkeys are far bigger; drawn just bigger than the crow so the row still fits.
-  'Bigger than a crow': 58,
-};
-const REFERENCES = [{ name: 'Sparrow', cm: 15 }, { name: 'Robin', cm: 25 }, { name: 'Crow', cm: 45 }];
-
-/** Circles sized by body length: sparrow, robin and crow outlines, with this bird's photo slotted in. */
-function SizeScale({ size, source, focus, paper }: { size: string; source?: number; focus?: Focus; paper: Paper }) {
-  const cm = SIZE_CM[size];
-  if (!cm) return null;
-  const px = (n: number) => n * 1.9;
-  const items = [
-    ...REFERENCES.filter((r) => r.cm !== cm).map((r) => ({ ...r, self: false })),
-    { name: 'This bird', cm: cm + 0.1, self: true },
-  ].sort((a, b) => a.cm - b.cm);
-  return (
-    <View style={styles.scale} accessibilityLabel={size}>
-      {items.map((it) => (
-        <View key={it.name} style={{ alignItems: 'center', gap: 6 }}>
-          {it.self ? (
-            <View style={{ width: px(it.cm) + 4, height: px(it.cm) + 4, borderRadius: px(it.cm), borderWidth: 2, borderColor: paper.accent, overflow: 'hidden' }}>
-              {source && <Image source={source} style={{ flex: 1 }} contentFit="cover" contentPosition={focusOf(focus)} />}
-            </View>
-          ) : (
-            <View style={{ width: px(it.cm), height: px(it.cm), borderRadius: px(it.cm), borderWidth: 1.5, borderStyle: 'dashed', borderColor: paper.ink2 }} />
-          )}
-          <Text maxFontSizeMultiplier={1.15} style={{ color: it.self ? paper.ink : paper.ink2, fontFamily: FONT.mono, fontSize: 9, letterSpacing: 1 }}>{it.name.toUpperCase()}</Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
-export function LocationPage({ paper, folderBg, name, habitat, months, monthsLabel, season, size, photo, focus, postmark, stampDay, stampMonth }: {
-  paper: Paper; folderBg: string; name: string; habitat?: string; months?: string; monthsLabel: string; season?: string;
-  size?: string; photo?: number; focus?: Focus; postmark: string; stampDay: string; stampMonth: string;
+export function LocationPage({ paper, folderBg, birdId, name, habitat, months, monthsLabel, season, size, photo, focus, postmark, stampDay, stampMonth, scrollY }: {
+  paper: Paper; folderBg: string; birdId: string; name: string; habitat?: string; months?: string; monthsLabel: string; season?: string;
+  size?: string; photo?: number; focus?: Focus; postmark: string; stampDay: string; stampMonth: string; scrollY?: Animated.Value;
 }) {
   return (
     <>
@@ -444,6 +389,7 @@ export function LocationPage({ paper, folderBg, name, habitat, months, monthsLab
             style={{ position: 'absolute', left: -36, top: 54, opacity: 0.85, transform: [{ rotate: '-8deg' }] }} />
         </View>
       </View>
+      <RangeMap birdId={birdId} name={name} paper={paper} scrollY={scrollY} />
       {months && (
         <>
           <Hand paper={paper} style={{ marginTop: 22 }}>when</Hand>
@@ -455,7 +401,7 @@ export function LocationPage({ paper, folderBg, name, habitat, months, monthsLab
         <>
           <Hand paper={paper} style={{ marginTop: 22 }}>how big</Hand>
           <Text style={{ marginTop: 4, color: paper.ink, fontFamily: FONT.serif, fontSize: 19, lineHeight: 26 }}>{size}</Text>
-          <SizeScale size={size} source={photo} focus={focus} paper={paper} />
+          <SizeCard size={size} source={photo} focus={focus} paper={paper} />
         </>
       )}
     </>
@@ -500,9 +446,11 @@ export interface Mate {
   open: () => void;
 }
 
-export function VisualPage({ paper, name, marks, plumage, photo, focus, lookalikes, family, mates, nameNote }: {
+export function VisualPage({ paper, name, marks, plumage, photo, focus, lookalikes, family, mates, nameNote, onTree }: {
   paper: Paper; name: string; marks?: string[]; plumage?: string; photo?: number; focus?: Focus;
   lookalikes: Lookalike[]; family?: string; mates: Mate[]; nameNote?: string;
+  /** Shows this bird and its lookalikes on the family tree. */
+  onTree: () => void;
 }) {
   return (
     <>
@@ -555,6 +503,17 @@ export function VisualPage({ paper, name, marks, plumage, photo, focus, lookalik
           <Text style={{ marginTop: 12, color: paper.ink, fontFamily: FONT.sans, fontSize: 15, lineHeight: 22 }}>{l.tell}</Text>
         </View>
       ))}
+      <View style={{ marginTop: 28, alignItems: 'center' }}>
+        <LabelTape
+          color={paper.dayAccent}
+          ink="#FFFFFF"
+          height={36}
+          size={12}
+          tilt="-1deg"
+          label={lookalikes.length ? 'SEE THEM ON THE FAMILY TREE' : 'SEE IT ON THE FAMILY TREE'}
+          onPress={onTree}
+        />
+      </View>
       {family && (
         <>
           <Hand paper={paper} style={{ marginTop: 30 }}>family</Hand>
@@ -592,5 +551,4 @@ const styles = StyleSheet.create({
   ticketPlay: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   track: { marginTop: 9, height: 3, borderRadius: 2, backgroundColor: '#E3D9CB' },
   stub: { width: 70, alignItems: 'center', justifyContent: 'center' },
-  scale: { marginTop: 14, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-around', paddingVertical: 8 },
 });

@@ -3,17 +3,18 @@
  * (it stays put), and the page itself, which fades out as it scrolls up under the name.
  */
 import { useState, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NameCollage } from './collage';
 import type { Paper } from './paper';
 import { PageFade, PaperTexture } from './texture';
 import { BAR_ROW, TopBar, type Section } from './top-bar';
+import { useScreen } from '@/components/journal/screen';
 
 export function Page({ paper, title, current, children }: { paper: Paper; title: string; current: Section; children: ReactNode }) {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width } = useScreen();
   // Where the scrolling part starts, below the name.
   const [top, setTop] = useState(0);
   return (
@@ -24,7 +25,7 @@ export function Page({ paper, title, current, children }: { paper: Paper; title:
         <NameCollage name={title} seed={title} accent={paper.dayAccent} soft={paper.daySoft} width={Math.min(width - 28, title.length * 40)} dark={paper.dark} />
       </View>
       <View style={{ flex: 1 }} onLayout={(e) => setTop(e.nativeEvent.layout.y)}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           {children}
         </ScrollView>
         <PageFade paper={paper} offset={top} />

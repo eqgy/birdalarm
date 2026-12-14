@@ -2,7 +2,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { Credits } from '@/components/credits';
-import { Pronunciation, Signature } from '@/components/journal/aubade';
+import { NameEntry, Signature } from '@/components/journal/app-name';
 import { Choice, Hand } from '@/components/journal/bits';
 import { NameCollage } from '@/components/journal/collage';
 import { Folder } from '@/components/journal/folders';
@@ -15,8 +15,8 @@ import { useStore } from '@/state/store';
 import { Text } from '@/components/journal/text';
 
 const READING = [
-  { id: 'journal', label: 'JOURNAL', note: 'Cut-out letters in every colour, with handwriting.' },
-  { id: 'calm', label: 'ONE COLOUR', note: 'The cut-out letters are all black on cream.' },
+  { id: 'journal', label: 'JOURNAL', note: 'Cut-out letters in every color, with handwriting.' },
+  { id: 'calm', label: 'ONE COLOR', note: 'The cut-out letters are all black on cream.' },
   { id: 'easy', label: 'EASY READ', note: 'One clear font everywhere, called Lexend, and no handwriting.' },
 ] as const;
 
@@ -78,6 +78,17 @@ export default function SettingsScreen() {
             onChange={(worldwide) => update({ worldwide })}
           />
         </View>
+        <View style={[styles.row, { marginTop: 24 }]}>
+          <View style={{ flex: 1 }}>
+            <Hand paper={paper}>guess mode</Hand>
+            <Text style={[note, { marginTop: 4 }]}>
+              {settings.guessMode
+                ? 'The alarm sings without saying who. Guess before you see. Right first time can earn a gold star.'
+                : 'Off: the alarm tells you which bird is singing.'}
+            </Text>
+          </View>
+          <Toggle paper={paper} label="Guess mode" value={settings.guessMode} onChange={(guessMode) => update({ guessMode })} />
+        </View>
       </Folder>
 
       <Folder index={3} last label="credits" bg={paper.card} paper={paper}>
@@ -85,7 +96,7 @@ export default function SettingsScreen() {
         <Text style={[styles.promise, { color: paper.accent }]}>
           no account, no tracking, no network. everything stays on this phone.
         </Text>
-        <Pronunciation paper={paper} />
+        <NameEntry paper={paper} />
         <Signature paper={paper} />
       </Folder>
     </Page>

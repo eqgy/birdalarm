@@ -40,7 +40,7 @@ export function Credits({ paper }: { paper: Paper }) {
       <Group
         paper={paper}
         title="Bird songs"
-        note={`${RECORDING_CREDITS.length} recordings from xeno-canto, shared under Creative Commons`}
+        note={`${RECORDING_CREDITS.length} recordings from xeno-canto and Wikimedia Commons, shared under Creative Commons or in the public domain`}
         lines={RECORDING_CREDITS.map((r) => ({ key: r.bird, who: r.bird, rest: `${r.recordist}, ${r.licenseFull}, ${r.xcNumber || r.sourceLabel}` }))}
       />
       <Group
@@ -57,6 +57,15 @@ export function Credits({ paper }: { paper: Paper }) {
       />
       <Group
         paper={paper}
+        title="Range maps"
+        note="Where each bird lives"
+        lines={[
+          { key: 'ebird', who: 'Sightings', rest: 'eBird Observation Dataset, Cornell Lab of Ornithology, via GBIF.org, CC BY 4.0' },
+          { key: 'ne', who: 'Coastlines and lakes', rest: 'Natural Earth, public domain' },
+        ]}
+      />
+      <Group
+        paper={paper}
         title="Fonts"
         note="Free, open-source fonts"
         lines={[
@@ -65,7 +74,7 @@ export function Credits({ paper }: { paper: Paper }) {
         ]}
       />
       <Text style={{ marginTop: 16, color: paper.ink2, fontFamily: FONT.sans, fontSize: 13, lineHeight: 19 }}>
-        The songs are trimmed and evened out in volume for the alarm. The bird write-ups were written for Aubade.
+        The songs are trimmed and evened out in volume for the alarm, and some background noise is filtered from the Painted Bunting. The bird write-ups were written for Warble Awake.
         The app is free and open source.
       </Text>
     </View>

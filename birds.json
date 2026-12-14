@@ -1260,5 +1260,620 @@
     "license": "CC BY-SA",
     "xcNumber": "XC408866",
     "sourceUrl": "https://xeno-canto.org/408866"
+  },
+  {
+    "id": "pileated-woodpecker",
+    "commonName": "Pileated Woodpecker",
+    "scientificName": "Dryocopus pileatus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It digs rectangular holes so deep looking for carpenter ants that small trees sometimes snap in half.",
+    "alarmFile": "pileated-woodpecker.caf",
+    "playbackFile": "pileated-woodpecker.m4a",
+    "recordist": "G. McGrane",
+    "license": "CC0",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pileated_Woodpecker.ogg"
+  },
+  {
+    "id": "mountain-chickadee",
+    "commonName": "Mountain Chickadee",
+    "scientificName": "Poecile gambeli",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "On cold nights it lets its body temperature drop several degrees to save energy until morning.",
+    "alarmFile": "mountain-chickadee.caf",
+    "playbackFile": "mountain-chickadee.m4a",
+    "recordist": "Matthias Sirch",
+    "license": "CC BY-SA",
+    "xcNumber": "XC395088",
+    "sourceUrl": "https://xeno-canto.org/395088"
+  },
+  {
+    "id": "black-and-white-warbler",
+    "commonName": "Black-and-white Warbler",
+    "scientificName": "Mniotilta varia",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It creeps up and down tree trunks like a nuthatch, which no other North American warbler does.",
+    "alarmFile": "black-and-white-warbler.caf",
+    "playbackFile": "black-and-white-warbler.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC477563",
+    "sourceUrl": "https://xeno-canto.org/477563"
+  },
+  {
+    "id": "chestnut-sided-warbler",
+    "commonName": "Chestnut-sided Warbler",
+    "scientificName": "Setophaga pensylvanica",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It was rare in Audubon's day, then boomed when cleared forests grew back as shrubland.",
+    "alarmFile": "chestnut-sided-warbler.caf",
+    "playbackFile": "chestnut-sided-warbler.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC101586",
+    "sourceUrl": "https://xeno-canto.org/101586"
+  },
+  {
+    "id": "yellow-breasted-chat",
+    "commonName": "Yellow-breasted Chat",
+    "scientificName": "Icteria virens",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It's so odd that scientists argued for over a century about what kind of bird it is. It now has a family of its own.",
+    "alarmFile": "yellow-breasted-chat.caf",
+    "playbackFile": "yellow-breasted-chat.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC254466",
+    "sourceUrl": "https://xeno-canto.org/254466"
+  },
+  {
+    "id": "warbling-vireo",
+    "commonName": "Warbling Vireo",
+    "scientificName": "Vireo gilvus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Males often sing from the nest while sitting on the eggs.",
+    "alarmFile": "warbling-vireo.caf",
+    "playbackFile": "warbling-vireo.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC102286",
+    "sourceUrl": "https://xeno-canto.org/102286"
+  },
+  {
+    "id": "white-eyed-vireo",
+    "commonName": "White-eyed Vireo",
+    "scientificName": "Vireo griseus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It sometimes slips other birds' calls into its own song.",
+    "alarmFile": "white-eyed-vireo.caf",
+    "playbackFile": "white-eyed-vireo.m4a",
+    "recordist": "G. McGrane",
+    "license": "CC0",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:White-eyed_Vireo.ogg"
+  },
+  {
+    "id": "black-phoebe",
+    "commonName": "Black Phoebe",
+    "scientificName": "Sayornis nigricans",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It builds a mud nest stuck to walls, bridges and buildings, almost always near water.",
+    "alarmFile": "black-phoebe.caf",
+    "playbackFile": "black-phoebe.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC109602",
+    "sourceUrl": "https://xeno-canto.org/109602"
+  },
+  {
+    "id": "barn-swallow",
+    "commonName": "Barn Swallow",
+    "scientificName": "Hirundo rustica",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "In North America it now nests almost only on buildings and bridges, hardly ever in caves as it once did.",
+    "alarmFile": "barn-swallow.caf",
+    "playbackFile": "barn-swallow.m4a",
+    "recordist": "Marie-Lan Taÿ Pamart",
+    "license": "CC BY-SA",
+    "xcNumber": "XC474135",
+    "sourceUrl": "https://xeno-canto.org/474135"
+  },
+  {
+    "id": "purple-martin",
+    "commonName": "Purple Martin",
+    "scientificName": "Progne subis",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "In the East it nests almost only in martin houses and hanging gourds that people put up, a tradition started by Native Americans.",
+    "alarmFile": "purple-martin.caf",
+    "playbackFile": "purple-martin.m4a",
+    "recordist": "Mdf",
+    "license": "CC BY-SA",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Progne-subis-001.ogg"
+  },
+  {
+    "id": "great-tailed-grackle",
+    "commonName": "Great-tailed Grackle",
+    "scientificName": "Quiscalus mexicanus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It has spread north from Texas into much of the West and Midwest over the last century, following farms and towns.",
+    "alarmFile": "great-tailed-grackle.caf",
+    "playbackFile": "great-tailed-grackle.m4a",
+    "recordist": "Niels Krabbe",
+    "license": "CC BY-SA",
+    "xcNumber": "XC243016",
+    "sourceUrl": "https://xeno-canto.org/243016"
+  },
+  {
+    "id": "california-quail",
+    "commonName": "California Quail",
+    "scientificName": "Callipepla californica",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "In winter, families band together into flocks called coveys, sometimes over a hundred birds.",
+    "alarmFile": "california-quail.caf",
+    "playbackFile": "california-quail.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC109825",
+    "sourceUrl": "https://xeno-canto.org/109825"
+  },
+  {
+    "id": "northern-bobwhite",
+    "commonName": "Northern Bobwhite",
+    "scientificName": "Colinus virginianus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "On cold nights a covey sleeps on the ground in a tight ring, tails in and heads out, to stay warm and watch every direction.",
+    "alarmFile": "northern-bobwhite.caf",
+    "playbackFile": "northern-bobwhite.m4a",
+    "recordist": "G. McGrane",
+    "license": "CC0",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bobwhite.ogg"
+  },
+  {
+    "id": "sandhill-crane",
+    "commonName": "Sandhill Crane",
+    "scientificName": "Antigone canadensis",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Pairs dance together, leaping, bowing and tossing sticks, and they stay together for years.",
+    "alarmFile": "sandhill-crane.caf",
+    "playbackFile": "sandhill-crane.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC111491",
+    "sourceUrl": "https://xeno-canto.org/111491"
+  },
+  {
+    "id": "painted-bunting",
+    "commonName": "Painted Bunting",
+    "scientificName": "Passerina ciris",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Males don't get their full colors until their second year.",
+    "alarmFile": "painted-bunting.caf",
+    "playbackFile": "painted-bunting.m4a",
+    "recordist": "AMANTEDESAURIOS",
+    "license": "CC BY",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Passerina_ciris_1435567.ogg"
+  },
+  {
+    "id": "american-redstart",
+    "commonName": "American Redstart",
+    "scientificName": "Setophaga ruticilla",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It fans its bright tail and wings to startle insects out of hiding, then snatches them in midair.",
+    "alarmFile": "american-redstart.caf",
+    "playbackFile": "american-redstart.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC101592",
+    "sourceUrl": "https://xeno-canto.org/101592"
+  },
+  {
+    "id": "pine-warbler",
+    "commonName": "Pine Warbler",
+    "scientificName": "Setophaga pinus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Unlike most warblers it will eat seeds, so you might find one at your feeder in winter.",
+    "alarmFile": "pine-warbler.caf",
+    "playbackFile": "pine-warbler.m4a",
+    "recordist": "G. McGrane",
+    "license": "CC0",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pine_Warbler.ogg"
+  },
+  {
+    "id": "northern-parula",
+    "commonName": "Northern Parula",
+    "scientificName": "Setophaga americana",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It likes to tuck its nest inside hanging clumps of Spanish moss or beard lichen.",
+    "alarmFile": "northern-parula.caf",
+    "playbackFile": "northern-parula.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC101589",
+    "sourceUrl": "https://xeno-canto.org/101589"
+  },
+  {
+    "id": "brown-headed-cowbird",
+    "commonName": "Brown-headed Cowbird",
+    "scientificName": "Molothrus ater",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It never builds a nest. Females lay their eggs in other birds' nests and leave them to be raised.",
+    "alarmFile": "brown-headed-cowbird.caf",
+    "playbackFile": "brown-headed-cowbird.m4a",
+    "recordist": "G. McGrane",
+    "license": "CC0",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Brown-headed_Cowbird.ogg"
+  },
+  {
+    "id": "orchard-oriole",
+    "commonName": "Orchard Oriole",
+    "scientificName": "Icterus spurius",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It's the smallest oriole in North America, and it often heads south again as early as July.",
+    "alarmFile": "orchard-oriole.caf",
+    "playbackFile": "orchard-oriole.m4a",
+    "recordist": "G. McGrane",
+    "license": "CC0",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Orchard_Oriole.ogg"
+  },
+  {
+    "id": "bullocks-oriole",
+    "commonName": "Bullock's Oriole",
+    "scientificName": "Icterus bullockii",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Its nest is a deep woven bag that hangs from the tip of a branch and can take two weeks to build.",
+    "alarmFile": "bullocks-oriole.caf",
+    "playbackFile": "bullocks-oriole.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC99574",
+    "sourceUrl": "https://xeno-canto.org/99574"
+  },
+  {
+    "id": "lazuli-bunting",
+    "commonName": "Lazuli Bunting",
+    "scientificName": "Passerina amoena",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Each young male makes up his own song by mixing bits of the songs of the males around him.",
+    "alarmFile": "lazuli-bunting.caf",
+    "playbackFile": "lazuli-bunting.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC254461",
+    "sourceUrl": "https://xeno-canto.org/254461"
+  },
+  {
+    "id": "summer-tanager",
+    "commonName": "Summer Tanager",
+    "scientificName": "Piranga rubra",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It catches bees and wasps in midair, then wipes off the stinger on a branch before eating them.",
+    "alarmFile": "summer-tanager.caf",
+    "playbackFile": "summer-tanager.m4a",
+    "recordist": "G. McGrane",
+    "license": "CC0",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Summer_Tanager.ogg"
+  },
+  {
+    "id": "common-raven",
+    "commonName": "Common Raven",
+    "scientificName": "Corvus corax",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Ravens play: they've been seen sliding down snowbanks and rolling over in midair.",
+    "alarmFile": "common-raven.caf",
+    "playbackFile": "common-raven.m4a",
+    "recordist": "Benjamin Mayer",
+    "license": "CC BY-SA",
+    "xcNumber": "XC488951",
+    "sourceUrl": "https://xeno-canto.org/488951"
+  },
+  {
+    "id": "eastern-screech-owl",
+    "commonName": "Eastern Screech Owl",
+    "scientificName": "Megascops asio",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Despite its name it doesn't screech. It whinnies like a tiny horse.",
+    "alarmFile": "eastern-screech-owl.caf",
+    "playbackFile": "eastern-screech-owl.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC129257",
+    "sourceUrl": "https://xeno-canto.org/129257"
+  },
+  {
+    "id": "marsh-wren",
+    "commonName": "Marsh Wren",
+    "scientificName": "Cistothorus palustris",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "A male may build half a dozen or more spare nests to show off to females.",
+    "alarmFile": "marsh-wren.caf",
+    "playbackFile": "marsh-wren.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC105805",
+    "sourceUrl": "https://xeno-canto.org/105805"
+  },
+  {
+    "id": "savannah-sparrow",
+    "commonName": "Savannah Sparrow",
+    "scientificName": "Passerculus sandwichensis",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It usually returns to nest very close to where it hatched.",
+    "alarmFile": "savannah-sparrow.caf",
+    "playbackFile": "savannah-sparrow.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC82760",
+    "sourceUrl": "https://xeno-canto.org/82760"
+  },
+  {
+    "id": "yellow-bellied-sapsucker",
+    "commonName": "Yellow-bellied Sapsucker",
+    "scientificName": "Sphyrapicus varius",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It drills neat rows of holes in tree bark, then comes back to drink the sap that fills them.",
+    "alarmFile": "yellow-bellied-sapsucker.caf",
+    "playbackFile": "yellow-bellied-sapsucker.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC132869",
+    "sourceUrl": "https://xeno-canto.org/132869"
+  },
+  {
+    "id": "wood-duck",
+    "commonName": "Wood Duck",
+    "scientificName": "Aix sponsa",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Its ducklings jump from the nest hole, sometimes from higher than a house, the day after they hatch.",
+    "alarmFile": "wood-duck.caf",
+    "playbackFile": "wood-duck.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC177728",
+    "sourceUrl": "https://xeno-canto.org/177728"
+  },
+  {
+    "id": "prothonotary-warbler",
+    "commonName": "Prothonotary Warbler",
+    "scientificName": "Protonotaria citrea",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It's one of only two eastern warblers that nest in holes, and it will happily use a nest box.",
+    "alarmFile": "prothonotary-warbler.caf",
+    "playbackFile": "prothonotary-warbler.m4a",
+    "recordist": "G. McGrane",
+    "license": "CC0",
+    "xcNumber": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Prothonotary_Warbler.ogg"
+  },
+  {
+    "id": "canyon-wren",
+    "commonName": "Canyon Wren",
+    "scientificName": "Catherpes mexicanus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Its flat head and body let it squeeze into narrow cracks in rock to hunt spiders and insects.",
+    "alarmFile": "canyon-wren.caf",
+    "playbackFile": "canyon-wren.m4a",
+    "recordist": "Ana Rebeca Martinez Martinez",
+    "license": "CC0",
+    "xcNumber": "XC860596",
+    "sourceUrl": "https://xeno-canto.org/860596"
+  },
+  {
+    "id": "olive-sided-flycatcher",
+    "commonName": "Olive-sided Flycatcher",
+    "scientificName": "Contopus cooperi",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It makes one of the longest migrations of any North American flycatcher, from Alaska to South America.",
+    "alarmFile": "olive-sided-flycatcher.caf",
+    "playbackFile": "olive-sided-flycatcher.m4a",
+    "recordist": "Rosa Elena Albornoz",
+    "license": "CC0",
+    "xcNumber": "XC935026",
+    "sourceUrl": "https://xeno-canto.org/935026"
+  },
+  {
+    "id": "bobolink",
+    "commonName": "Bobolink",
+    "scientificName": "Dolichonyx oryzivorus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It flies about 12,000 miles every year, to Argentina and back.",
+    "alarmFile": "bobolink.caf",
+    "playbackFile": "bobolink.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC1001758",
+    "sourceUrl": "https://xeno-canto.org/1001758"
+  },
+  {
+    "id": "lark-sparrow",
+    "commonName": "Lark Sparrow",
+    "scientificName": "Chondestes grammacus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "Males court females with a strut like a tiny turkey, tail spread wide.",
+    "alarmFile": "lark-sparrow.caf",
+    "playbackFile": "lark-sparrow.m4a",
+    "recordist": "steve",
+    "license": "CC BY-SA",
+    "xcNumber": "XC892364",
+    "sourceUrl": "https://xeno-canto.org/892364"
+  },
+  {
+    "id": "eastern-whip-poor-will",
+    "commonName": "Eastern Whip-poor-will",
+    "scientificName": "Antrostomus vociferus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It sings most on moonlit nights, and it times its nesting so chicks hatch shortly before a full moon.",
+    "alarmFile": "eastern-whip-poor-will.caf",
+    "playbackFile": "eastern-whip-poor-will.m4a",
+    "recordist": "steve",
+    "license": "CC BY-SA",
+    "xcNumber": "XC905500",
+    "sourceUrl": "https://xeno-canto.org/905500"
+  },
+  {
+    "id": "chuck-wills-widow",
+    "commonName": "Chuck-will's-widow",
+    "scientificName": "Antrostomus carolinensis",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It's big enough to sometimes swallow small birds and bats whole.",
+    "alarmFile": "chuck-wills-widow.caf",
+    "playbackFile": "chuck-wills-widow.m4a",
+    "recordist": "steve",
+    "license": "CC BY-SA",
+    "xcNumber": "XC1000236",
+    "sourceUrl": "https://xeno-canto.org/1000236"
+  },
+  {
+    "id": "common-poorwill",
+    "commonName": "Common Poorwill",
+    "scientificName": "Phalaenoptilus nuttallii",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It's the only bird known to hibernate: in cold spells it can go torpid for weeks.",
+    "alarmFile": "common-poorwill.caf",
+    "playbackFile": "common-poorwill.m4a",
+    "recordist": "Jonathon Jongsma",
+    "license": "CC BY-SA",
+    "xcNumber": "XC254485",
+    "sourceUrl": "https://xeno-canto.org/254485"
+  },
+  {
+    "id": "american-barn-owl",
+    "commonName": "American Barn Owl",
+    "scientificName": "Tyto furcata",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It can catch a mouse in total darkness by sound alone.",
+    "alarmFile": "american-barn-owl.caf",
+    "playbackFile": "american-barn-owl.m4a",
+    "recordist": "Alexandra Liberato",
+    "license": "CC BY-SA",
+    "xcNumber": "XC611957",
+    "sourceUrl": "https://xeno-canto.org/611957"
+  },
+  {
+    "id": "northern-saw-whet-owl",
+    "commonName": "Northern Saw-whet Owl",
+    "scientificName": "Aegolius acadicus",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It's barely bigger than a robin, and so tame that people sometimes walk right up to it on its daytime perch.",
+    "alarmFile": "northern-saw-whet-owl.caf",
+    "playbackFile": "northern-saw-whet-owl.m4a",
+    "recordist": "Diana Doyle",
+    "license": "CC BY-SA",
+    "xcNumber": "XC707582",
+    "sourceUrl": "https://xeno-canto.org/707582"
+  },
+  {
+    "id": "western-screech-owl",
+    "commonName": "Western Screech Owl",
+    "scientificName": "Megascops kennicottii",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "It spends the day tucked into a tree hole, its gray feathers blending into the bark.",
+    "alarmFile": "western-screech-owl.caf",
+    "playbackFile": "western-screech-owl.m4a",
+    "recordist": "FR",
+    "license": "CC BY-SA",
+    "xcNumber": "XC429070",
+    "sourceUrl": "https://xeno-canto.org/429070"
+  },
+  {
+    "id": "common-nighthawk",
+    "commonName": "Common Nighthawk",
+    "scientificName": "Chordeiles minor",
+    "regions": [
+      "north-america"
+    ],
+    "fact": "The booming sound it makes at dusk isn't a call: it's air rushing through its wings at the bottom of a steep dive.",
+    "alarmFile": "common-nighthawk.caf",
+    "playbackFile": "common-nighthawk.m4a",
+    "recordist": "Doug Hynes",
+    "license": "CC BY-SA",
+    "xcNumber": "XC1195486",
+    "sourceUrl": "https://xeno-canto.org/1195486"
   }
 ]

@@ -248,28 +248,35 @@ function toLines(words: Word[]): Word[][] {
 function Line({ words, width, shadow, dim }: { words: Word[]; width: number; shadow: string; dim: string }) {
   const [k, setK] = useState(1);
   return (
-    <View
-      onLayout={(e) => {
-        const w = e.nativeEvent.layout.width;
-        if (!w) return;
-        const next = Math.min(2, (k * width) / w);
-        if (Math.abs(next - k) > 0.015) setK(next);
-      }}
-      style={[styles.row, { alignSelf: 'center' }]}>
-      {words.map(({ word, scraps }, i) => (
-        <View key={i} style={[styles.row, { marginRight: i === words.length - 1 ? 0 : (word.endsWith('-') ? 2 : 12) * k }]}>
-          {scraps.map((s, j) => (
-            <ScrapView key={j} s={s} k={k} shadow={shadow} dim={dim} />
-          ))}
-        </View>
-      ))}
+    // The outer row lets the line be as wide as its letters, even when that's wider than the screen.
+    // Without it the iPhone reports a long line as screen-wide, so it never shrinks to fit.
+    <View style={styles.centred}>
+      <View
+        onLayout={(e) => {
+          const w = e.nativeEvent.layout.width;
+          if (!w) return;
+          const next = Math.min(2, (k * width) / w);
+          if (Math.abs(next - k) > 0.015) setK(next);
+        }}
+        style={styles.row}>
+        {words.map(({ word, scraps }, i) => (
+          <View key={i} style={[styles.row, { marginRight: i === words.length - 1 ? 0 : (word.endsWith('-') ? 2 : 12) * k }]}>
+            {scraps.map((s, j) => (
+              <ScrapView key={j} s={s} k={k} shadow={shadow} dim={dim} />
+            ))}
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
 
-/** The page's title, filling `width`. */
-export function NameCollage({ name, seed, accent, soft, width, dark }: { name: string; seed: string; accent: string; soft: string; width: number; dark: boolean }) {
-  const { reading } = useStore().settings;
+/** The page's title, filling `width`. `as` shows one reading setting whatever yours is, for trying them out. */
+export function NameCollage({ name, seed, accent, soft, width, dark, as }: {
+  name: string; seed: string; accent: string; soft: string; width: number; dark: boolean; as?: 'journal' | 'calm' | 'easy';
+}) {
+  const own = useStore().settings.reading;
+  const reading = as ?? own;
   const lines = useMemo(() => {
     if (reading === 'easy') return toLines(easyRead(name));
     const words = makeCollage(name, seed, accent, soft, 1, dark);
@@ -288,6 +295,7 @@ export function NameCollage({ name, seed, accent, soft, width, dark }: { name: s
 const styles = StyleSheet.create({
   name: { gap: 8, paddingVertical: 6 },
   row: { flexDirection: 'row', alignItems: 'center' },
+  centred: { flexDirection: 'row', justifyContent: 'center' },
   plate: { position: 'absolute' },
   tape: { position: 'absolute', left: '50%', top: -7, width: 30, height: 12, marginLeft: -15, backgroundColor: 'rgba(244,236,214,0.78)' },
 });
