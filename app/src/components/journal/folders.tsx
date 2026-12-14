@@ -23,6 +23,7 @@ import { type Focus, focusOf } from '@/data/birds';
 import { DashedRule, Dots, Hand, LabelTape, MaskingTape, Postmark, RubberStamp, TICKET_CREAM, TicketShape } from './bits';
 import { FONT, ICONS, rgba, type Paper } from './paper';
 import { RangeMap } from './range-map';
+import { SizeCard } from './size-card';
 import { PaperTexture } from './texture';
 import { FOLD, MARGIN } from './top-bar';
 import { Text } from './text';
@@ -351,42 +352,6 @@ function MonthDots({ months, paper, label }: { months: string; paper: Paper; lab
   );
 }
 
-// Typical length in cm for each size class, and the three reference birds.
-const SIZE_CM: Record<string, number> = {
-  'Smaller than a sparrow': 12, 'About the size of a sparrow': 15, 'Between a sparrow and a robin': 20,
-  'About the size of a robin': 25, 'Between a robin and a crow': 33, 'About the size of a crow': 45,
-  // Loons, cranes and turkeys are far bigger; drawn just bigger than the crow so the row still fits.
-  'Bigger than a crow': 58,
-};
-const REFERENCES = [{ name: 'Sparrow', cm: 15 }, { name: 'Robin', cm: 25 }, { name: 'Crow', cm: 45 }];
-
-/** Circles sized by body length: sparrow, robin and crow outlines, with this bird's photo slotted in. */
-function SizeScale({ size, source, focus, paper }: { size: string; source?: number; focus?: Focus; paper: Paper }) {
-  const cm = SIZE_CM[size];
-  if (!cm) return null;
-  const px = (n: number) => n * 1.9;
-  const items = [
-    ...REFERENCES.filter((r) => r.cm !== cm).map((r) => ({ ...r, self: false })),
-    { name: 'This bird', cm: cm + 0.1, self: true },
-  ].sort((a, b) => a.cm - b.cm);
-  return (
-    <View style={styles.scale} accessibilityLabel={size}>
-      {items.map((it) => (
-        <View key={it.name} style={{ alignItems: 'center', gap: 6 }}>
-          {it.self ? (
-            <View style={{ width: px(it.cm) + 4, height: px(it.cm) + 4, borderRadius: px(it.cm), borderWidth: 2, borderColor: paper.accent, overflow: 'hidden' }}>
-              {source && <Image source={source} style={{ flex: 1 }} contentFit="cover" contentPosition={focusOf(focus)} />}
-            </View>
-          ) : (
-            <View style={{ width: px(it.cm), height: px(it.cm), borderRadius: px(it.cm), borderWidth: 1.5, borderStyle: 'dashed', borderColor: paper.ink2 }} />
-          )}
-          <Text maxFontSizeMultiplier={1.15} style={{ color: it.self ? paper.ink : paper.ink2, fontFamily: FONT.mono, fontSize: 9, letterSpacing: 1 }}>{it.name.toUpperCase()}</Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
 export function LocationPage({ paper, folderBg, birdId, name, habitat, months, monthsLabel, season, size, photo, focus, postmark, stampDay, stampMonth, scrollY }: {
   paper: Paper; folderBg: string; birdId: string; name: string; habitat?: string; months?: string; monthsLabel: string; season?: string;
   size?: string; photo?: number; focus?: Focus; postmark: string; stampDay: string; stampMonth: string; scrollY?: Animated.Value;
@@ -436,7 +401,7 @@ export function LocationPage({ paper, folderBg, birdId, name, habitat, months, m
         <>
           <Hand paper={paper} style={{ marginTop: 22 }}>how big</Hand>
           <Text style={{ marginTop: 4, color: paper.ink, fontFamily: FONT.serif, fontSize: 19, lineHeight: 26 }}>{size}</Text>
-          <SizeScale size={size} source={photo} focus={focus} paper={paper} />
+          <SizeCard size={size} source={photo} focus={focus} paper={paper} />
         </>
       )}
     </>
@@ -586,5 +551,4 @@ const styles = StyleSheet.create({
   ticketPlay: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   track: { marginTop: 9, height: 3, borderRadius: 2, backgroundColor: '#E3D9CB' },
   stub: { width: 70, alignItems: 'center', justifyContent: 'center' },
-  scale: { marginTop: 14, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-around', paddingVertical: 8 },
 });

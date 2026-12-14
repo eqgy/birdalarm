@@ -2,17 +2,17 @@
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { useState } from 'react';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 
 import { isNightHour } from '@shared/daily';
 import { coverageEnds } from '@shared/queue';
 import type { AlarmRule } from '@shared/types';
 
 import { Signature } from '@/components/journal/aubade';
-import { Choice, Dots, Hand, LabelTape, MaskingTape, TICKET_CREAM, TicketShape } from '@/components/journal/bits';
+import { DAY_NAMES, DayCircles, fmtDate, fmtTime, NextTicket, SNOOZE_OPTIONS, Stepper, STOPPERS, whenDay } from '@/components/journal/alarm-bits';
+import { Choice, Dots, Hand, LabelTape, MaskingTape } from '@/components/journal/bits';
 import { Folder } from '@/components/journal/folders';
 import { Page } from '@/components/journal/page';
-import { FONT, ICONS, type Paper } from '@/components/journal/paper';
+import { FONT, type Paper } from '@/components/journal/paper';
 import { MARGIN } from '@/components/journal/top-bar';
 import { useDayPaper } from '@/components/journal/use-day-paper';
 import { Press, Toggle } from '@/components/ui';
@@ -22,26 +22,6 @@ import { useStore } from '@/state/store';
 import { Text } from '@/components/journal/text';
 import { useScreen } from '@/components/journal/screen';
 
-const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const SNOOZE_OPTIONS = [0, 5, 9, 15];
-/** What you can hit without looking, which is different on each kind of phone. */
-const STOPPERS = Platform.OS === 'android' ? 'The volume buttons' : 'Stop and the side button';
-
-const fmtDate = (ms: number) =>
-  new Date(ms).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
-const fmtTime = (ms: number) => new Date(ms).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-
-/** "Today", "Tomorrow", "Friday" within the week, otherwise "Thursday 3 December". */
-function whenDay(ms: number) {
-  const startOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  const days = Math.round((startOf(new Date(ms)) - startOf(new Date())) / 86_400_000);
-  if (days === 0) return 'Today';
-  if (days === 1) return 'Tomorrow';
-  if (days < 7) return new Date(ms).toLocaleDateString(undefined, { weekday: 'long' });
-  return fmtDate(ms);
-}
-
 /** "Weekdays", "Weekends", "Every day", or "Mon, Wed, Fri". */
 function daysLabel(days: number[]) {
   const set = [...days].sort().join();
@@ -50,21 +30,6 @@ function daysLabel(days: number[]) {
   if (set === '0,6') return 'Weekends';
   if (!days.length) return 'No days picked';
   return [...days].sort().map((d) => DAY_NAMES[d]!.slice(0, 3)).join(', ');
-}
-
-function Stepper({ value, onStep, label, paper }: { value: string; onStep: (d: number) => void; label: string; paper: Paper }) {
-  const button = (d: number) => (
-    <Press onPress={() => onStep(d)} hitSlop={8} accessibilityLabel={`${label} ${d > 0 ? 'up' : 'down'}`} style={[styles.stepBtn, { borderColor: paper.dash }]}>
-      <Text maxFontSizeMultiplier={1.15} style={[styles.stepGlyph, { color: paper.accent }]}>{d > 0 ? '+' : '−'}</Text>
-    </Press>
-  );
-  return (
-    <View style={styles.stepper}>
-      {button(1)}
-      <Text maxFontSizeMultiplier={1.15} style={[styles.digits, { color: paper.ink }]}>{value}</Text>
-      {button(-1)}
-    </View>
-  );
 }
 
 /** Which bird this alarm plays: the bird of the day, or one of your favorites. */
@@ -150,54 +115,13 @@ function AlarmCard({ rule, index, paper }: { rule: AlarmRule; index: number; pap
         <Stepper paper={paper} label="Minute" value={String(rule.minute).padStart(2, '0')} onStep={(d) => set({ minute: (rule.minute + d * 5 + 60) % 60 })} />
       </View>
 
-      <View style={[styles.days, faded]}>
-        {DAYS.map((letter, d) => {
-          const on = rule.days.includes(d);
-          return (
-            <Press
-              key={d}
-              onPress={() => toggleDay(d)}
-              accessibilityLabel={DAY_NAMES[d]}
-              accessibilityState={{ selected: on }}
-              style={[styles.day, { backgroundColor: on ? paper.accent : 'transparent', borderColor: on ? paper.accent : paper.dash, borderStyle: on ? 'solid' : 'dashed' }]}>
-              <Text maxFontSizeMultiplier={1.15} style={{ fontFamily: FONT.monoBold, fontSize: 13, color: on ? paper.onAccent : paper.ink2 }}>{letter}</Text>
-            </Press>
-          );
-        })}
-      </View>
+      <DayCircles days={rule.days} onToggle={toggleDay} paper={paper} style={faded} />
 
       <BirdPick rule={rule} paper={paper} />
 
       <Press onPress={() => removeRule(rule.id)} hitSlop={10} accessibilityRole="button" style={styles.remove}>
         <Text style={[styles.mono, { color: paper.ink2 }]}>✕ DELETE</Text>
       </Press>
-    </View>
-  );
-}
-
-/** The next time you'll be woken, as a ticket. Its paper stays cream in the dark. */
-function NextTicket({ fireAt, bird, paper, width }: { fireAt: number; bird?: string; paper: Paper; width: number }) {
-  const grey = '#655D52';
-  const [clock, half] = fmtTime(fireAt).split(/\s+/);
-  return (
-    <View style={styles.ticket} accessible accessibilityLabel={`Next alarm: ${whenDay(fireAt)} at ${fmtTime(fireAt)}`}>
-      <TicketShape width={width} height={92} stub={96} shadow={paper.shadowStrong} cream={paper.dark ? '#E2DDD3' : TICKET_CREAM} />
-      <View style={styles.ticketRow}>
-        <View style={styles.ticketMain}>
-          <Text maxFontSizeMultiplier={1.15} style={[styles.mono, { color: grey }]}>NEXT AUBADE</Text>
-          <Text maxFontSizeMultiplier={1.15} numberOfLines={1} adjustsFontSizeToFit style={styles.ticketDay}>{whenDay(fireAt)}</Text>
-          <Text maxFontSizeMultiplier={1.15} numberOfLines={1} adjustsFontSizeToFit style={[styles.ticketNote, { color: paper.dayAccent }]}>
-            {bird ? `your pick: ${bird}` : 'which bird? wait and hear'}
-          </Text>
-        </View>
-        <View style={styles.stub}>
-          <Svg width={17} height={17} viewBox="0 0 24 24">
-            <Path d={ICONS.alarm} fill="none" stroke={paper.dayAccent} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
-          </Svg>
-          <Text maxFontSizeMultiplier={1.15} style={styles.stubTime}>{clock}</Text>
-          {half ? <Text maxFontSizeMultiplier={1.15} style={[styles.mono, { color: grey }]}>{half}</Text> : null}
-        </View>
-      </View>
     </View>
   );
 }
@@ -300,13 +224,7 @@ const styles = StyleSheet.create({
   cardHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   cardDays: { flex: 1, fontFamily: FONT.hand, fontSize: 28, lineHeight: 30 },
   time: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 10, marginVertical: 10 },
-  stepper: { alignItems: 'center' },
-  stepBtn: { width: 44, height: 30, borderRadius: 15, borderWidth: 1.5, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
-  stepGlyph: { fontFamily: FONT.sans, fontSize: 22, lineHeight: 25 },
-  digits: { fontFamily: FONT.serif, fontSize: 58, lineHeight: 70, minWidth: 90, textAlign: 'center', fontVariant: ['tabular-nums'] },
   colon: { fontFamily: FONT.serif, fontSize: 44, lineHeight: 56 },
-  days: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
-  day: { width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   remove: { alignSelf: 'flex-end', marginTop: 16 },
   pick: { marginTop: 18, paddingTop: 14, borderTopWidth: 1.5, borderStyle: 'dashed' },
   pickHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -316,13 +234,6 @@ const styles = StyleSheet.create({
   pickHint: { marginTop: 10, fontFamily: FONT.sans, fontSize: 14, lineHeight: 20 },
   mono: { fontFamily: FONT.mono, fontSize: 10, lineHeight: 13, letterSpacing: 1.4 },
   center: { alignItems: 'center', marginTop: 2 },
-  ticket: { marginTop: 32, height: 92, transform: [{ rotate: '-1.4deg' }] },
-  ticketRow: { flexDirection: 'row', height: 92 },
-  ticketMain: { flex: 1, minWidth: 0, justifyContent: 'center', paddingLeft: 22, paddingRight: 10 },
-  ticketDay: { marginTop: 2, color: '#1F1B16', fontFamily: FONT.serif, fontSize: 24, lineHeight: 29 },
-  ticketNote: { fontFamily: FONT.hand, fontSize: 18, lineHeight: 20 },
-  stub: { width: 96, alignItems: 'center', justifyContent: 'center' },
-  stubTime: { marginTop: 2, color: '#1F1B16', fontFamily: FONT.serif, fontSize: 24, lineHeight: 28 },
   note: { marginTop: 18, fontFamily: FONT.sans, fontSize: 14, lineHeight: 20, textAlign: 'center' },
   snoozeRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12, columnGap: 4 },
   stopRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 24 },

@@ -192,7 +192,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => sub.remove();
   }, [commit]);
 
-  const sync = useAlarmSync(queue.upcoming, ready, settings.snoozeMinutes, settings.stopSnoozes, settings.guessMode);
+  // Nothing is set on the phone, or asked of you, until the first-open pages are done.
+  const sync = useAlarmSync(queue.upcoming, ready && settings.regionConfirmed, settings.snoozeMinutes, settings.stopSnoozes, settings.guessMode);
   useWidgetSync(queue, library, settings.blocked, region, ready, settings.guessMode, settings.revealed);
 
   const rang = lastFired(queue);

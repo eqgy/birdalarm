@@ -65,7 +65,7 @@ export function Squiggle({ color, width = 190 }: { color: string; width?: number
  * Sized to its letters, so it measures itself before drawing the tape behind them.
  */
 export function LabelTape({
-  color, ink, tilt = '0deg', height = 34, onPress, label, icon, size = 15, light = false, accessibilityLabel, selected,
+  color, ink, tilt = '0deg', height = 34, onPress, label, icon, size = 15, light = false, accessibilityLabel, selected, minWidth, tight = false,
 }: {
   color: string;
   ink: string;
@@ -80,6 +80,10 @@ export function LabelTape({
   accessibilityLabel?: string;
   /** Set when the tape is one choice out of several. */
   selected?: boolean;
+  /** For a button that should be wider than its word. */
+  minWidth?: number;
+  /** Less tape either side of the word, for a row that has to fit. */
+  tight?: boolean;
 }) {
   const [w, setW] = useState(0);
   const gloss = useSvgId('gloss');
@@ -88,7 +92,7 @@ export function LabelTape({
   const body = (
     <View
       onLayout={(e) => setW(Math.round(e.nativeEvent.layout.width))}
-      style={{ height, minWidth: height, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: label ? 16 : 12 }}>
+      style={{ height, minWidth: minWidth ?? height, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: label && !tight ? 16 : 12 }}>
       {w > 0 && (
         <Svg style={StyleSheet.absoluteFill} width={w} height={height}>
           <Defs>
@@ -137,8 +141,8 @@ export function LabelTape({
 }
 
 /** One of a set of choices: the picked one is punched into coloured tape, the rest into faded tape. */
-export function Choice({ paper, label, selected, onPress, tilt }: {
-  paper: Paper; label: string; selected: boolean; onPress: () => void; tilt?: string;
+export function Choice({ paper, label, selected, onPress, tilt, tight }: {
+  paper: Paper; label: string; selected: boolean; onPress: () => void; tilt?: string; tight?: boolean;
 }) {
   return (
     <LabelTape
@@ -148,6 +152,7 @@ export function Choice({ paper, label, selected, onPress, tilt }: {
       tilt={tilt}
       height={34}
       size={12}
+      tight={tight}
       label={label}
       selected={selected}
       onPress={onPress}

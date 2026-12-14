@@ -6,8 +6,8 @@ import { View } from 'react-native';
 
 import { MAX_WIDTH } from '@/components/journal/screen';
 import { useDayPaper } from '@/components/journal/use-day-paper';
-import { RegionCheck } from '@/components/region-check';
-import { StoreProvider } from '@/state/store';
+import { FirstOpen } from '@/components/first-open';
+import { StoreProvider, useStore } from '@/state/store';
 import { FONTS } from '@/theme';
 
 // Transparent screens, so the paper colour behind them shows while one is loading.
@@ -16,12 +16,17 @@ const THEME = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: '
 function Shell() {
   const [loaded, error] = useFonts(FONTS);
   const paper = useDayPaper();
+  const { ready, settings } = useStore();
+  const firstOpen = ready && !settings.regionConfirmed;
   return (
     <View style={{ flex: 1, backgroundColor: paper.paper }}>
       <StatusBar style={paper.dark ? 'light' : 'dark'} />
       {/* On an iPad the pages stay phone-shaped, in the middle, on plain paper. */}
       {(loaded || error) && (
-        <View style={{ flex: 1, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', overflow: 'hidden' }}>
+        <View
+          // Screen readers skip these while the first-open pages cover them.
+          aria-hidden={firstOpen}
+          style={{ flex: 1, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', overflow: 'hidden' }}>
         <Tabs>
           <TabSlot style={{ flex: 1 }} />
           {/* Declares the screens. There's no tab bar: you get around with the tapes at the top of each page. */}
@@ -36,7 +41,7 @@ function Shell() {
         </Tabs>
         </View>
       )}
-      {(loaded || error) && <RegionCheck />}
+      {(loaded || error) && <FirstOpen />}
     </View>
   );
 }

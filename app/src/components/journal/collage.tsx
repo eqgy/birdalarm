@@ -271,9 +271,12 @@ function Line({ words, width, shadow, dim }: { words: Word[]; width: number; sha
   );
 }
 
-/** The page's title, filling `width`. */
-export function NameCollage({ name, seed, accent, soft, width, dark }: { name: string; seed: string; accent: string; soft: string; width: number; dark: boolean }) {
-  const { reading } = useStore().settings;
+/** The page's title, filling `width`. `as` shows one reading setting whatever yours is, for trying them out. */
+export function NameCollage({ name, seed, accent, soft, width, dark, as }: {
+  name: string; seed: string; accent: string; soft: string; width: number; dark: boolean; as?: 'journal' | 'calm' | 'easy';
+}) {
+  const own = useStore().settings.reading;
+  const reading = as ?? own;
   const lines = useMemo(() => {
     if (reading === 'easy') return toLines(easyRead(name));
     const words = makeCollage(name, seed, accent, soft, 1, dark);
