@@ -17,10 +17,22 @@ export interface PageEnd {
   reached: boolean;
   /** The page doesn't scroll, so the logo is just there, without dropping in. */
   still: boolean;
+  /** Hear about every scroll, for the logo's rays. Returns a way to stop listening. */
+  listen: (fn: (s: ScrollSample) => void) => () => void;
+}
+
+/** One scroll event, boiled down. */
+export interface ScrollSample {
+  /** How far down the page is scrolled. */
+  y: number;
+  /** How far the bottom of the page still is below the screen; less than 0 when pulled past the end. */
+  fromEnd: number;
+  /** When, in milliseconds. */
+  t: number;
 }
 
 // Outside a watched page (say a sheet), the logo just sits there.
-const EndContext = createContext<PageEnd>({ reached: true, still: true });
+const EndContext = createContext<PageEnd>({ reached: true, still: true, listen: () => () => {} });
 export const PageEndProvider = EndContext.Provider;
 export const usePageEnd = () => useContext(EndContext);
 
@@ -30,6 +42,7 @@ export function useEndWatch() {
   const [contentH, setContentH] = useState(0);
   const atEnd = useRef(false);
   const reachedRef = useRef(false);
+  const [listeners] = useState(() => new Set<(s: ScrollSample) => void>());
 
   const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
@@ -39,7 +52,21 @@ export function useEndWatch() {
       reachedRef.current = true;
       setReached(true);
     }
-  }, []);
+    if (listeners.size) {
+      const sample = { y: contentOffset.y, fromEnd: contentSize.height - contentOffset.y - layoutMeasurement.height, t: Date.now() };
+      listeners.forEach((fn) => fn(sample));
+    }
+  }, [listeners]);
+
+  const listen = useCallback(
+    (fn: (s: ScrollSample) => void) => {
+      listeners.add(fn);
+      return () => {
+        listeners.delete(fn);
+      };
+    },
+    [listeners],
+  );
 
   useFocusEffect(
     useCallback(
@@ -54,7 +81,7 @@ export function useEndWatch() {
   );
 
   const still = viewH > 0 && contentH > 0 && contentH <= viewH + 1;
-  const value = useMemo(() => ({ reached: reached || still, still }), [reached, still]);
+  const value = useMemo(() => ({ reached: reached || still, still, listen }), [reached, still, listen]);
   return {
     value,
     onScroll,

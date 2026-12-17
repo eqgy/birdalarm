@@ -25,13 +25,23 @@ const rad = (deg: number) => (deg * Math.PI) / 180;
 /** A point `r` out from the hub at `deg` degrees (0 is east, 90 is straight up). */
 const at = (deg: number, r: number) => ({ x: CX + r * Math.cos(rad(deg)), y: CY - r * Math.sin(rad(deg)) });
 
-/** The rays fan across the sky from just above the horizon on the left to just above it on the right. */
-export const RAY_LINES = RAYS.map((len, i) => {
+export const RAY_COUNT = RAYS.length;
+/** The longest a ray can be drawn, as a multiple of its usual length. */
+export const RAY_MAX = 1.7;
+/** Room above the drawing for the middle ray at its longest. */
+export const RAY_ROOM = 12;
+
+/**
+ * The rays fan across the sky from just above the horizon on the left to just above it on the
+ * right. `scale` stretches or shrinks each one from its foot, as if the song got louder or softer.
+ */
+const rayLine = (i: number, scale = 1) => {
   const deg = 165 - (i * 150) / (RAYS.length - 1);
   const a = at(deg, RAY_IN);
-  const b = at(deg, RAY_IN + len);
+  const b = at(deg, RAY_IN + RAYS[i]! * Math.min(RAY_MAX, Math.max(0, scale)));
   return { x1: a.x, y1: a.y, x2: b.x, y2: b.y };
-});
+};
+export const RAY_LINES = RAYS.map((_, i) => rayLine(i));
 /** Five past eleven: the hour hand towards the eleven, the longer minute hand towards the one. */
 export const HOUR = at(118, 18);
 export const MINUTE = at(58, 25);
@@ -42,12 +52,16 @@ const MINUTE_0 = at(58, 4);
 export const HUB = `M${CX - HUB_R} ${CY}A${HUB_R} ${HUB_R} 0 0 1 ${CX + HUB_R} ${CY}Z`;
 export const HORIZON = { x1: 8, x2: 112, y: CY };
 
-export function Logo({ paper, width = 96 }: { paper: Paper; width?: number }) {
+/**
+ * `rays` gives each ray's length as a multiple of its usual one. `room` leaves space above the
+ * drawing (in its own units) for rays drawn longer than usual; the drawing stays the same size.
+ */
+export function Logo({ paper, width = 96, rays, room = 0 }: { paper: Paper; width?: number; rays?: number[]; room?: number }) {
   const hands = paper.dark ? '#FFFFFF' : paper.ink;
   return (
-    <Svg width={width} height={(width * LOGO_H) / LOGO_W} viewBox={`0 0 ${LOGO_W} ${LOGO_H}`}>
-      {RAY_LINES.map((r, i) => (
-        <Line key={i} {...r} stroke={paper.accent} strokeWidth={4.5} strokeLinecap="round" />
+    <Svg width={width} height={(width * (LOGO_H + room)) / LOGO_W} viewBox={`0 ${-room} ${LOGO_W} ${LOGO_H + room}`}>
+      {RAYS.map((_, i) => (
+        <Line key={i} {...rayLine(i, rays?.[i])} stroke={paper.accent} strokeWidth={4.5} strokeLinecap="round" />
       ))}
       <Line x1={HOUR_0.x} y1={HOUR_0.y} x2={HOUR.x} y2={HOUR.y} stroke={hands} strokeWidth={5} strokeLinecap="round" />
       <Line x1={MINUTE_0.x} y1={MINUTE_0.y} x2={MINUTE.x} y2={MINUTE.y} stroke={hands} strokeWidth={4} strokeLinecap="round" />

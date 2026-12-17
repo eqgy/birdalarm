@@ -32,7 +32,7 @@ export function Page({ paper, title, current, children }: { paper: Paper; title:
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
-          scrollEventThrottle={32}
+          scrollEventThrottle={16}
           onScroll={end.onScroll}
           onLayout={end.onLayout}
           onContentSizeChange={end.onContentSizeChange}>
