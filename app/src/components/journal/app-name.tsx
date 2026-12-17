@@ -10,7 +10,6 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 
 import { Dots, MaskingTape } from './bits';
-import { NameCollage } from './collage';
 import { Logo, LOGO_W, RAY_ROOM } from './logo';
 import { useRays } from './logo-rays';
 import { useReduceMotion } from './motion';
@@ -22,16 +21,6 @@ const NATIVE = Platform.OS !== 'web';
 /** How far above its place the logo starts, and how long the drop and bounce take. */
 const DROP = 56;
 const DROP_MS = 450;
-
-/**
- * Three ways to sign the page, to compare in the web preview with ?footer=mark, signed or taped.
- * mark: the logo on its own. signed: the logo over the cut-out name. taped: the logo on a card taped in.
- */
-type Look = 'mark' | 'signed' | 'taped';
-const LOOKS: Look[] = ['mark', 'signed', 'taped'];
-// Read once, when the app loads: moving between pages drops the address's query.
-const asked = Platform.OS === 'web' && typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('footer') : null;
-const LOOK: Look = LOOKS.find((l) => l === asked) ?? 'mark';
 
 /** The logo, its rays growing as you reach the end. Kept apart so only it redraws as you scroll. */
 function SingingLogo({ paper, width }: { paper: Paper; width: number }) {
@@ -76,25 +65,11 @@ export function Signature({ paper, line, version }: { paper: Paper; line?: strin
   // The writing shows up as the logo lands, rather than waiting there on its own.
   const writing = { opacity: drop.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' }) };
 
-  const logo =
-    LOOK === 'taped' ? (
-      <View style={[styles.card, { backgroundColor: paper.card, boxShadow: `0 4px 12px ${paper.shadow}` }]}>
-        <Dots color={paper.dot} />
-        <MaskingTape color={paper.tape} width={58} tilt="3deg" style={styles.cardTape} />
-        <SingingLogo paper={paper} width={84} />
-      </View>
-    ) : (
-      <SingingLogo paper={paper} width={LOOK === 'signed' ? 76 : 92} />
-    );
-
   return (
     <View style={styles.signature} accessible accessibilityLabel={['Warble Awake', line, version && `Version ${version}`].filter(Boolean).join('. ')}>
-      <Animated.View style={falling}>{logo}</Animated.View>
-      {LOOK === 'signed' && (
-        <Animated.View style={[styles.name, writing]}>
-          <NameCollage name="Warble Awake" seed="warble-awake" accent={paper.dayAccent} soft={paper.daySoft} width={170} dark={paper.dark} />
-        </Animated.View>
-      )}
+      <Animated.View style={falling}>
+        <SingingLogo paper={paper} width={92} />
+      </Animated.View>
       {line && (
         <Animated.View style={writing}>
           <Text style={[styles.line, { color: paper.accent }]}>{line}</Text>
@@ -126,9 +101,6 @@ export function NameEntry({ paper }: { paper: Paper }) {
 
 const styles = StyleSheet.create({
   signature: { alignItems: 'center', marginTop: 36 },
-  name: { marginTop: 10 },
-  card: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 10, transform: [{ rotate: '-2deg' }] },
-  cardTape: { top: -10, left: '50%', marginLeft: -29 },
   line: { marginTop: 10, maxWidth: 290, fontFamily: FONT.hand, fontSize: 23, lineHeight: 26, textAlign: 'center', transform: [{ rotate: '-1.5deg' }] },
   version: { marginTop: 12, fontFamily: FONT.mono, fontSize: 10, lineHeight: 13, letterSpacing: 1.4 },
   entry: { marginTop: 30, paddingHorizontal: 18, paddingTop: 22, paddingBottom: 16, transform: [{ rotate: '-1deg' }] },
