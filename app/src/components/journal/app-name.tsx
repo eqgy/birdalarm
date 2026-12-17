@@ -6,13 +6,13 @@
  * page the logo drops in with a little bounce, then stays (see page-end.tsx for when). Its rays
  * answer the scrolling (see logo-rays.ts).
  */
-import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 
 import { Dots, MaskingTape } from './bits';
 import { NameCollage } from './collage';
 import { Logo, LOGO_W, RAY_ROOM } from './logo';
-import { RAY_MODES, useRays, type RayMode } from './logo-rays';
+import { useRays } from './logo-rays';
 import { useReduceMotion } from './motion';
 import { usePageEnd } from './page-end';
 import { FONT, type Paper } from './paper';
@@ -33,42 +33,16 @@ const LOOKS: Look[] = ['mark', 'signed', 'taped'];
 const asked = Platform.OS === 'web' && typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('footer') : null;
 const LOOK: Look = LOOKS.find((l) => l === asked) ?? 'mark';
 
-/**
- * How the rays answer the scrolling. To compare them: ?rays=rise, speed or wave in the web
- * preview, or, in a development copy of the app (Expo Go included), tap the logo to move to the next.
- */
-const askedRays = Platform.OS === 'web' && typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('rays') : null;
-let rayMode: RayMode = RAY_MODES.find((m) => m === askedRays) ?? 'rise';
-const rayWatchers = new Set<() => void>();
-const nextRayMode = () => {
-  rayMode = RAY_MODES[(RAY_MODES.indexOf(rayMode) + 1) % RAY_MODES.length]!;
-  rayWatchers.forEach((fn) => fn());
-};
-const watchRayMode = (fn: () => void) => {
-  rayWatchers.add(fn);
-  return () => {
-    rayWatchers.delete(fn);
-  };
-};
-
-/** The logo, its rays moving with the scroll. Kept apart so only it redraws as you scroll. */
+/** The logo, its rays growing as you reach the end. Kept apart so only it redraws as you scroll. */
 function SingingLogo({ paper, width }: { paper: Paper; width: number }) {
-  const mode = useSyncExternalStore(watchRayMode, () => rayMode);
   const reduce = useReduceMotion();
-  const rays = useRays(mode, !reduce);
+  const rays = useRays(!reduce);
   // Room above for the longest rays, taken back out of the layout so the spacing stays the same.
   const room = (RAY_ROOM * width) / LOGO_W;
-  const logo = (
+  return (
     <View style={{ marginTop: -room }}>
       <Logo paper={paper} width={width} rays={rays} room={RAY_ROOM} />
     </View>
-  );
-  if (!__DEV__) return logo;
-  return (
-    <Pressable onPress={nextRayMode} accessibilityLabel={`Rays: ${mode}. Tap for the next way`}>
-      {logo}
-      <Text style={[styles.devMode, { color: paper.ink2 }]}>rays: {mode} · tap</Text>
-    </Pressable>
   );
 }
 
@@ -156,7 +130,6 @@ const styles = StyleSheet.create({
   card: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 10, transform: [{ rotate: '-2deg' }] },
   cardTape: { top: -10, left: '50%', marginLeft: -29 },
   line: { marginTop: 10, maxWidth: 290, fontFamily: FONT.hand, fontSize: 23, lineHeight: 26, textAlign: 'center', transform: [{ rotate: '-1.5deg' }] },
-  devMode: { position: 'absolute', top: '100%', left: -40, right: -40, marginTop: 2, fontFamily: FONT.mono, fontSize: 9, lineHeight: 11, textAlign: 'center', opacity: 0.6 },
   version: { marginTop: 12, fontFamily: FONT.mono, fontSize: 10, lineHeight: 13, letterSpacing: 1.4 },
   entry: { marginTop: 30, paddingHorizontal: 18, paddingTop: 22, paddingBottom: 16, transform: [{ rotate: '-1deg' }] },
   tape: { top: -11, left: '50%', marginLeft: -36 },
