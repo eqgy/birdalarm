@@ -1,19 +1,91 @@
 /**
  * The app's name, where you come across it: signed at the bottom of the pages, and as a
  * dictionary entry for "warble" in Settings.
+ *
+ * The signature is the logo with a handwritten line under it. When you scroll to the end of a
+ * page the logo drops in with a little bounce, then stays (see page-end.tsx for when).
  */
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 
 import { Dots, MaskingTape } from './bits';
 import { NameCollage } from './collage';
+import { Logo } from './logo';
+import { useReduceMotion } from './motion';
+import { usePageEnd } from './page-end';
 import { FONT, type Paper } from './paper';
 import { Text } from './text';
 
-/** The name in small cut-out letters, at the bottom of a page. */
-export function Signature({ paper }: { paper: Paper }) {
+const NATIVE = Platform.OS !== 'web';
+/** How far above its place the logo starts, and how long the drop and bounce take. */
+const DROP = 56;
+const DROP_MS = 450;
+
+/**
+ * Three ways to sign the page, to compare in the web preview with ?footer=mark, signed or taped.
+ * mark: the logo on its own. signed: the logo over the cut-out name. taped: the logo on a card taped in.
+ */
+type Look = 'mark' | 'signed' | 'taped';
+const LOOKS: Look[] = ['mark', 'signed', 'taped'];
+// Read once, when the app loads: moving between pages drops the address's query.
+const asked = Platform.OS === 'web' && typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('footer') : null;
+const LOOK: Look = LOOKS.find((l) => l === asked) ?? 'mark';
+
+/** The logo at the bottom of a page, with the page's handwritten line and, in Settings, the version. */
+export function Signature({ paper, line, version }: { paper: Paper; line?: string; version?: string }) {
+  const { reached, still } = usePageEnd();
+  const reduce = useReduceMotion();
+  const [drop] = useState(() => new Animated.Value(reached ? 1 : 0));
+
+  useEffect(() => {
+    if (!reached) {
+      drop.setValue(0);
+      return;
+    }
+    if (still || reduce) {
+      drop.setValue(1);
+      return;
+    }
+    drop.setValue(0);
+    // Easing.bounce lands at 1 then hops back up twice, smaller each time.
+    const anim = Animated.timing(drop, { toValue: 1, duration: DROP_MS, easing: Easing.bounce, useNativeDriver: NATIVE });
+    anim.start();
+    return () => anim.stop();
+  }, [reached, still, reduce, drop]);
+
+  const falling = {
+    // The bounces never go back above three quarters, so it stays fully seen once it lands.
+    opacity: drop.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' }),
+    transform: [{ translateY: drop.interpolate({ inputRange: [0, 1], outputRange: [-DROP, 0] }) }],
+  };
+  // The writing shows up as the logo lands, rather than waiting there on its own.
+  const writing = { opacity: drop.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' }) };
+
+  const logo =
+    LOOK === 'taped' ? (
+      <View style={[styles.card, { backgroundColor: paper.card, boxShadow: `0 4px 12px ${paper.shadow}` }]}>
+        <Dots color={paper.dot} />
+        <MaskingTape color={paper.tape} width={58} tilt="3deg" style={styles.cardTape} />
+        <Logo paper={paper} width={84} />
+      </View>
+    ) : (
+      <Logo paper={paper} width={LOOK === 'signed' ? 76 : 92} />
+    );
+
   return (
-    <View style={styles.signature} accessible accessibilityLabel="Warble Awake">
-      <NameCollage name="Warble Awake" seed="warble-awake" accent={paper.dayAccent} soft={paper.daySoft} width={190} dark={paper.dark} />
+    <View style={styles.signature} accessible accessibilityLabel={['Warble Awake', line, version && `Version ${version}`].filter(Boolean).join('. ')}>
+      <Animated.View style={falling}>{logo}</Animated.View>
+      {LOOK === 'signed' && (
+        <Animated.View style={[styles.name, writing]}>
+          <NameCollage name="Warble Awake" seed="warble-awake" accent={paper.dayAccent} soft={paper.daySoft} width={170} dark={paper.dark} />
+        </Animated.View>
+      )}
+      {line && (
+        <Animated.View style={writing}>
+          <Text style={[styles.line, { color: paper.accent }]}>{line}</Text>
+        </Animated.View>
+      )}
+      {version && <Text style={[styles.version, { color: paper.ink2 }]}>VERSION {version}</Text>}
     </View>
   );
 }
@@ -38,7 +110,12 @@ export function NameEntry({ paper }: { paper: Paper }) {
 }
 
 const styles = StyleSheet.create({
-  signature: { alignItems: 'center', marginTop: 28 },
+  signature: { alignItems: 'center', marginTop: 36 },
+  name: { marginTop: 10 },
+  card: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 10, transform: [{ rotate: '-2deg' }] },
+  cardTape: { top: -10, left: '50%', marginLeft: -29 },
+  line: { marginTop: 10, maxWidth: 290, fontFamily: FONT.hand, fontSize: 23, lineHeight: 26, textAlign: 'center', transform: [{ rotate: '-1.5deg' }] },
+  version: { marginTop: 12, fontFamily: FONT.mono, fontSize: 10, lineHeight: 13, letterSpacing: 1.4 },
   entry: { marginTop: 30, paddingHorizontal: 18, paddingTop: 22, paddingBottom: 16, transform: [{ rotate: '-1deg' }] },
   tape: { top: -11, left: '50%', marginLeft: -36 },
   headword: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 12 },

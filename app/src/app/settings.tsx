@@ -1,4 +1,5 @@
 /** Settings, filed in folders: reading, your region, which birds, and credits. */
+import Constants from 'expo-constants';
 import { StyleSheet, View } from 'react-native';
 
 import { Credits } from '@/components/credits';
@@ -13,6 +14,9 @@ import { Toggle } from '@/components/ui';
 import { REGION_NAMES } from '@/data/birds';
 import { useStore } from '@/state/store';
 import { Text } from '@/components/journal/text';
+import { SETTINGS_LINES, useVisitLine } from '@/data/footer-lines';
+
+const VERSION = Constants.expoConfig?.version;
 
 const READING = [
   { id: 'journal', label: 'JOURNAL', note: 'Cut-out letters in every color, with handwriting.' },
@@ -25,6 +29,7 @@ export default function SettingsScreen() {
   const paper = useDayPaper();
   const regionName = region ? REGION_NAMES[region] : undefined;
   const note = [styles.note, { color: paper.ink }];
+  const line = SETTINGS_LINES[useVisitLine('settings', SETTINGS_LINES.length)];
 
   return (
     <Page paper={paper} title="Settings" current="settings">
@@ -97,7 +102,7 @@ export default function SettingsScreen() {
           no account, no tracking, no network. everything stays on this phone.
         </Text>
         <NameEntry paper={paper} />
-        <Signature paper={paper} />
+        <Signature paper={paper} line={line} version={VERSION} />
       </Folder>
     </Page>
   );

@@ -21,6 +21,7 @@ import { alarmsBroken } from '@/state/alarm-sync';
 import { useStore } from '@/state/store';
 import { Text } from '@/components/journal/text';
 import { useScreen } from '@/components/journal/screen';
+import { ALARM_LINE } from '@/data/footer-lines';
 
 /** "Weekdays", "Weekends", "Every day", or "Mon, Wed, Fri". */
 function daysLabel(days: number[]) {
@@ -216,7 +217,7 @@ export default function AlarmsScreen() {
             <Toggle paper={paper} label="Stop snoozes too" value={settings.stopSnoozes} onChange={(stopSnoozes) => update({ stopSnoozes })} />
           </View>
         )}
-        <Signature paper={paper} />
+        <Signature paper={paper} line={ALARM_LINE} />
       </Folder>
     </Page>
   );

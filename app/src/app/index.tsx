@@ -18,6 +18,7 @@ import { lastFired } from '@shared/queue';
 import { starFor } from '@shared/quiz';
 
 import { Signature } from '@/components/journal/app-name';
+import { PageEndProvider, useEndWatch } from '@/components/journal/page-end';
 import { LabelTape } from '@/components/journal/bits';
 import { SharePreview } from '@/components/journal/share-card';
 import { NameCollage } from '@/components/journal/collage';
@@ -37,6 +38,7 @@ import { StarMark } from '@/components/journal/star';
 import { MorningGuess } from '@/components/journal/morning-guess';
 import { useReduceMotion } from '@/components/journal/motion';
 import { useScreen } from '@/components/journal/screen';
+import { todayLines, useVisitLine } from '@/data/footer-lines';
 
 const NATIVE = Platform.OS !== 'web';
 
@@ -137,6 +139,10 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
   const song = useSong(bird);
   const [scrollY] = useState(() => new Animated.Value(0));
   const scroller = useRef<ScrollViewInstance>(null);
+  // At the end of the page the logo drops in, over one of these lines, a new one each visit.
+  const end = useEndWatch();
+  const lines = todayLines(bird.scientificName);
+  const lineIndex = useVisitLine('today', lines.length);
   const [viewH, setViewH] = useState(height);
   // Heights of the opening part and of each folder's body, for working out where the tabs are.
   const [heroH, setHeroH] = useState<number>();
@@ -274,7 +280,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
         showsVerticalScrollIndicator={false}
         scrollEventThrottle={16}
         onLayout={(e) => setViewH(e.nativeEvent.layout.height)}
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: NATIVE })}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: NATIVE, listener: end.onScroll })}
         contentContainerStyle={{ paddingTop: topH }}>
         <View style={{ minHeight: heroMin }} onLayout={(e) => setHeroH(e.nativeEvent.layout.height)}>
 
@@ -360,7 +366,11 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
           />,
           <FolderBody key={`b${i}`} bg={f.bg} paper={paper} fold={FOLD} pad={MARGIN - FOLD} last={i === count - 1} onHeight={(h) => setBodyH((prev) => (prev[i] === h ? prev : prev.map((v, j) => (j === i ? h : v))))} label={`${f.label} folder`}>
             {pages[i]}
-            {i === count - 1 && <Signature paper={paper} />}
+            {i === count - 1 && (
+              <PageEndProvider value={end.value}>
+                <Signature paper={paper} line={lines[lineIndex]} />
+              </PageEndProvider>
+            )}
           </FolderBody>,
         ])}
       </Animated.ScrollView>
