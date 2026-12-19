@@ -23,6 +23,12 @@ struct DawnAlarmMetadata: AlarmMetadata {
   var birdName: String = ""
   /// The bird's id, which is also the name of its photo in the widget's assets.
   var birdId: String = ""
+  /// "timer" for a timer; empty for a morning alarm.
+  var kind: String = ""
+  /// A timer's name, e.g. "Pasta".
+  var label: String = ""
+  /// Which Lock Screen layout a timer uses (1, 2 or 3).
+  var look: Int = 1
 }
 
 struct AlarmRequest: Record {
@@ -40,6 +46,16 @@ struct AlarmRequest: Record {
   @Field var snoozeMinutes: Double = 0
   /// Whether Stop and the side button snooze, leaving "I'm up" to turn the alarm off.
   @Field var stopSnoozes: Bool = false
+}
+
+struct TimerRequest: Record {
+  @Field var id: String = ""
+  @Field var seconds: Double = 0
+  @Field var label: String = ""
+  @Field var birdName: String = ""
+  @Field var birdId: String = ""
+  @Field var sound: String? = nil
+  @Field var look: Int = 1
 }
 
 /// Some alarms were set and some weren't. The message says how many, and why the first one failed.
@@ -118,6 +134,22 @@ public class DawnAlarmModule: Module {
         }
         return entry
       }
+    }
+
+    /// A timer is an AlarmKit countdown, like a snooze: replaceAll() leaves it alone while it runs.
+    AsyncFunction("startTimer") { (timer: TimerRequest) async throws in
+      var state = AlarmManager.shared.authorizationState
+      if state == .notDetermined {
+        state = try await AlarmManager.shared.requestAuthorization()
+      }
+      guard state == .authorized else { throw AlarmKitDeniedException() }
+      let id = uuid(for: "timer:" + timer.id)
+      try? AlarmManager.shared.cancel(id: id)
+      try await DawnScheduler.scheduleTimer(id: id, request: timer)
+    }
+
+    AsyncFunction("cancelTimer") { (id: String) in
+      try? AlarmManager.shared.cancel(id: uuid(for: "timer:" + id))
     }
 
     AsyncFunction("cancelAll") { () throws in

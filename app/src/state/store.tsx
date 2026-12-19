@@ -50,6 +50,20 @@ export interface Settings {
   reading: 'journal' | 'calm' | 'easy';
   /** Whether the share message says how often you snoozed. On until you turn it off. */
   shareSnoozes?: boolean;
+  /** Your timers, running or not. Missing until you first open Timers. */
+  timers?: TimerItem[];
+}
+
+/** A countdown that ends with today's bird singing. */
+export interface TimerItem {
+  id: string;
+  label: string;
+  /** Its full length. */
+  seconds: number;
+  /** When it rings, while it runs (epoch ms). */
+  endsAt?: number;
+  /** Seconds left, while it's paused. */
+  left?: number;
 }
 
 const DEFAULT_SETTINGS: Settings = {
@@ -194,7 +208,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // Nothing is set on the phone, or asked of you, until the first-open pages are done.
   const sync = useAlarmSync(queue.upcoming, ready && settings.regionConfirmed, settings.snoozeMinutes, settings.stopSnoozes, settings.guessMode);
-  useWidgetSync(queue, library, settings.blocked, region, ready, settings.guessMode, settings.revealed);
+  useWidgetSync(queue, library, settings.blocked, region, ready, settings.guessMode, settings.revealed, settings.timers);
 
   const rang = lastFired(queue);
   const mystery =

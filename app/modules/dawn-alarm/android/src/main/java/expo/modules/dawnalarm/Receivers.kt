@@ -26,7 +26,10 @@ class BootReceiver : BroadcastReceiver() {
     for (plan in AlarmStore.all(context)) {
       try {
         when {
-          plan.fireAt > now -> AlarmScheduler.schedule(context, plan)
+          plan.fireAt > now -> {
+            AlarmScheduler.schedule(context, plan)
+            if (plan.isTimer) TimerNotice.show(context, plan)
+          }
           // The phone was off at wake-up time but only just: ring now rather than not at all.
           now - plan.fireAt < LATE -> AlarmScheduler.schedule(context, plan.copy(fireAt = now + 5_000))
           else -> AlarmStore.remove(context, plan.key)

@@ -93,6 +93,7 @@ class RingingService : Service() {
     AlarmStore.remove(this, plan.key)
     ringing = plan
     notifications(this).cancel(SNOOZE_NOTIFICATION)
+    if (plan.isTimer) TimerNotice.hide(this, plan.key)
 
     val notification = ringingNotification(plan)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -241,7 +242,8 @@ class RingingService : Service() {
     AlarmScheduler.cancel(this, AlarmPlan.snoozeKey(plan.morning))
     notifications(this).cancel(SNOOZE_NOTIFICATION)
     finish()
-    AfterStop.show(this, plan)
+    // A timer didn't wake anyone, so there's no "woke you up".
+    if (!plan.isTimer) AfterStop.show(this, plan)
   }
 
   private fun snooze() {

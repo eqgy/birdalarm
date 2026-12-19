@@ -4,6 +4,7 @@
 // - Ringing: "Good morning", and a hint to open the app to see who's singing. (iOS also shows
 //   its own full alarm alert with the Stop and Snooze buttons.)
 // - Snoozed: the bird's name, a big countdown to the next ring, and a Stop button.
+// - A timer: its name and a countdown, in one of three layouts (metadata.look), then "done".
 
 import ActivityKit
 import AlarmKit
@@ -15,6 +16,9 @@ import WidgetKit
 struct DawnAlarmMetadata: AlarmMetadata {
   var birdName: String = ""
   var birdId: String = ""
+  var kind: String = ""
+  var label: String = ""
+  var look: Int = 1
 }
 
 private let night = Color(red: 0.043, green: 0.063, blue: 0.149)
@@ -32,8 +36,14 @@ struct DawnChorusWidgets: WidgetBundle {
 struct AlarmLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: AlarmAttributes<DawnAlarmMetadata>.self) { context in
-      LockScreenView(state: context.state, birdName: context.attributes.metadata?.birdName ?? "",
-                     birdId: context.attributes.metadata?.birdId ?? "")
+      Group {
+        if let meta = context.attributes.metadata, meta.kind == "timer" {
+          TimerLockScreen(state: context.state, meta: meta)
+        } else {
+          LockScreenView(state: context.state, birdName: context.attributes.metadata?.birdName ?? "",
+                         birdId: context.attributes.metadata?.birdId ?? "")
+        }
+      }
         .activityBackgroundTint(night)
         .activitySystemActionForegroundColor(cream)
     } dynamicIsland: { context in
@@ -50,13 +60,17 @@ struct AlarmLiveActivity: Widget {
         }
         DynamicIslandExpandedRegion(.bottom) {
           HStack {
-            Headline(state: context.state, birdName: bird)
+            if let meta = context.attributes.metadata, meta.kind == "timer" {
+              TimerHeadline(state: context.state, meta: meta)
+            } else {
+              Headline(state: context.state, birdName: bird)
+            }
             Spacer()
             StopButton(state: context.state)
           }
         }
       } compactLeading: {
-        Image(systemName: "bird.fill").foregroundStyle(ember)
+        Image(systemName: context.attributes.metadata?.kind == "timer" ? "timer" : "bird.fill").foregroundStyle(ember)
       } compactTrailing: {
         CountdownText(state: context.state)
           .font(.system(size: 14, weight: .medium).monospacedDigit())
@@ -180,6 +194,94 @@ private struct StopButton: View {
       }
       .buttonStyle(.plain)
       .accessibilityLabel("Stop alarm")
+    }
+  }
+}
+
+// MARK: Timers
+
+/// A running timer on the Lock Screen, in one of three layouts:
+///   1 like a snooze: the bird's badge, the name, a big countdown and a stop button
+///   2 a big countdown across the middle with a bar under it that fills up
+///   3 the bird's photo large on the left, the name and countdown beside it
+private struct TimerLockScreen: View {
+  let state: AlarmPresentationState
+  let meta: DawnAlarmMetadata
+
+  var body: some View {
+    switch meta.look {
+    case 2:
+      VStack(alignment: .leading, spacing: 8) {
+        HStack {
+          TimerHeadline(state: state, meta: meta)
+          Spacer()
+          StopButton(state: state)
+        }
+        CountdownText(state: state)
+          .font(.system(size: 46, weight: .light, design: .serif))
+          .foregroundStyle(cream)
+        if case .countdown(let countdown) = state.mode {
+          ProgressView(timerInterval: countdown.startDate...max(countdown.fireDate, countdown.startDate.addingTimeInterval(1)), countsDown: false) {
+            EmptyView()
+          } currentValueLabel: {
+            EmptyView()
+          }
+          .tint(ember)
+        }
+      }
+      .padding(18)
+    case 3:
+      HStack(spacing: 16) {
+        BirdBadge(size: 84, birdId: meta.birdId)
+        VStack(alignment: .leading, spacing: 4) {
+          TimerHeadline(state: state, meta: meta)
+          CountdownText(state: state)
+            .font(.system(size: 36, weight: .light, design: .serif))
+            .foregroundStyle(cream)
+        }
+        Spacer(minLength: 4)
+        StopButton(state: state)
+      }
+      .padding(16)
+    default:
+      HStack(spacing: 14) {
+        BirdBadge(size: 52, birdId: meta.birdId)
+        VStack(alignment: .leading, spacing: 4) {
+          TimerHeadline(state: state, meta: meta)
+          CountdownText(state: state)
+            .font(.system(size: 34, weight: .light, design: .serif))
+            .foregroundStyle(cream)
+        }
+        Spacer(minLength: 8)
+        StopButton(state: state)
+      }
+      .padding(18)
+    }
+  }
+}
+
+private struct TimerHeadline: View {
+  let state: AlarmPresentationState
+  let meta: DawnAlarmMetadata
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 2) {
+      switch state.mode {
+      case .countdown:
+        Text(meta.label.uppercased())
+          .font(.system(size: 11, weight: .semibold)).tracking(1.4)
+          .foregroundStyle(ember)
+        Text(meta.birdName.isEmpty ? "A bird sings when it's done" : "The \(meta.birdName) sings when it's done")
+          .font(.system(size: 14, design: .serif)).italic()
+          .foregroundStyle(cream.opacity(0.85))
+      default:
+        Text("TIME'S UP")
+          .font(.system(size: 11, weight: .semibold)).tracking(1.4)
+          .foregroundStyle(ember)
+        Text(meta.label.isEmpty ? "Your timer is done" : "\(meta.label) is done")
+          .font(.system(size: 14, design: .serif)).italic()
+          .foregroundStyle(cream.opacity(0.85))
+      }
     }
   }
 }

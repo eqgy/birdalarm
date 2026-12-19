@@ -33,6 +33,7 @@ function Shell() {
           <TabList style={{ display: 'none' }}>
             <TabTrigger name="today" href="/" />
             <TabTrigger name="alarms" href="/alarms" />
+            <TabTrigger name="timers" href="/timers" />
             <TabTrigger name="library" href="/library" />
             <TabTrigger name="tree" href="/tree" />
             <TabTrigger name="quiz" href="/quiz" />

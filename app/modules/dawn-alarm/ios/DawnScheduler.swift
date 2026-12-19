@@ -77,4 +77,30 @@ enum DawnScheduler {
 
     _ = try await AlarmManager.shared.schedule(id: id, configuration: configuration)
   }
+
+  /// A timer: counts down on the Lock Screen (the Live Activity draws it), then rings with a Stop
+  /// button. No snooze; it's not a morning.
+  static func scheduleTimer(id: UUID, request: TimerRequest) async throws {
+    let name = request.label.isEmpty ? "Timer" : request.label
+    let alert = AlarmPresentation.Alert(
+      title: LocalizedStringResource(stringLiteral: "\(name) is done"),
+      stopButton: AlarmButton(text: "Stop", textColor: .white, systemImageName: "stop.circle"))
+    let countdown = AlarmPresentation.Countdown(title: LocalizedStringResource(stringLiteral: name), pauseButton: nil)
+    let attributes = AlarmAttributes<DawnAlarmMetadata>(
+      presentation: AlarmPresentation(alert: alert, countdown: countdown, paused: nil),
+      metadata: DawnAlarmMetadata(birdName: request.birdName, birdId: request.birdId, kind: "timer", label: name, look: request.look),
+      tintColor: Color(red: 0.79, green: 0.47, blue: 0.37))
+    let sound: AlertConfiguration.AlertSound
+    if let file = request.sound, !file.isEmpty {
+      sound = .named(file)
+    } else {
+      sound = .default
+    }
+    let configuration = AlarmManager.AlarmConfiguration<DawnAlarmMetadata>(
+      countdownDuration: Alarm.CountdownDuration(preAlert: max(1, request.seconds), postAlert: nil),
+      schedule: nil,
+      attributes: attributes,
+      sound: sound)
+    _ = try await AlarmManager.shared.schedule(id: id, configuration: configuration)
+  }
 }

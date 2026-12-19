@@ -35,6 +35,15 @@ class AlarmRequest : Record {
   @Field var stopSnoozes: Boolean = false
 }
 
+class TimerRequest : Record {
+  @Field var id: String = ""
+  @Field var seconds: Double = 0.0
+  @Field var label: String = ""
+  @Field var birdName: String = ""
+  @Field var birdId: String = ""
+  @Field var sound: String? = null
+}
+
 private class AlarmsDeniedException :
   CodedException("Alarms aren't allowed. Turn them on in Settings > Apps > Warble Awake > Notifications.")
 
@@ -60,7 +69,7 @@ class DawnAlarmModule : Module() {
       val replace = {
         try {
           if (status() != "authorized") throw AlarmsDeniedException()
-          AlarmStore.all(context).filter { !it.isSnooze }.forEach { AlarmScheduler.cancel(context, it.key) }
+          AlarmStore.all(context).filter { !it.isSnooze && !it.isTimer }.forEach { AlarmScheduler.cancel(context, it.key) }
           val now = System.currentTimeMillis()
           val coming = alarms.filter { it.fireAt > now }
           for (request in coming) AlarmScheduler.schedule(context, request.toPlan())
@@ -77,6 +86,28 @@ class DawnAlarmModule : Module() {
     // The latest morning that was snoozed, and how many times.
     AsyncFunction("snoozes") { ->
       mapOf("alarmId" to AlarmStore.snoozedMorning(context), "count" to AlarmStore.snoozeCount(context))
+    }
+
+    // A timer rings like an alarm when it ends; until then a notification counts down.
+    AsyncFunction("startTimer") { timer: TimerRequest ->
+      val label = timer.label.ifEmpty { "Timer" }
+      val plan = AlarmPlan(
+        morning = "timer:" + timer.id,
+        fireAt = System.currentTimeMillis() + (timer.seconds * 1000).toLong().coerceAtLeast(1000),
+        title = "$label is done",
+        sound = timer.sound,
+        birdName = timer.birdName,
+        birdId = timer.birdId,
+        snoozeMinutes = 0,
+        stopSnoozes = false,
+        isTimer = true,
+      )
+      AlarmScheduler.schedule(context, plan)
+      TimerNotice.show(context, plan)
+    }
+
+    AsyncFunction("cancelTimer") { id: String ->
+      TimerNotice.stop(context, "timer:$id")
     }
 
     // What the home screen widgets show.

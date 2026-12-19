@@ -1,4 +1,5 @@
 /** Alarms: each one is a card taped into the journal, with a ticket for the next time it'll ring. */
+import { router } from 'expo-router';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { useState } from 'react';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
@@ -158,7 +159,10 @@ export default function AlarmsScreen() {
         ))}
 
         <View style={styles.center}>
-          <LabelTape color={paper.tapeB} ink={paper.tapeBInk} light tilt="1deg" height={36} size={13} label="+ ANOTHER ALARM" accessibilityLabel="Add another alarm" onPress={addRule} />
+          <View style={{ flexDirection: 'row', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+            <LabelTape color={paper.tapeB} ink={paper.tapeBInk} light tilt="1deg" height={36} size={13} label="+ ANOTHER ALARM" accessibilityLabel="Add another alarm" onPress={addRule} />
+            <LabelTape color={paper.tapeB} ink={paper.tapeBInk} light tilt="-1.5deg" height={36} size={13} label="TIMERS" accessibilityLabel="Timers" onPress={() => router.navigate('/timers')} />
+          </View>
         </View>
 
         {next ? (
