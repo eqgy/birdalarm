@@ -24,7 +24,8 @@ brings all of them. `logo-footer-dropin` comes off main separately.
 
 1. **Pick the variants, delete the rest.** Setup look, NEXT position, side-button look, Today
    icons, credit, stamp, empty state, timers look, Lock Screen layout, footer scrap, night hands.
-   My picks are the current defaults. Then strip the `?param` comparisons.
+   My picks are the current defaults, except the footer (I'd take the kraft scrap, `?scrap=2`,
+   and cream night hands, `?hands=2`). Then strip the `?param` comparisons.
 2. **Merge everything into main**, then fix conflicts between `logo-footer-dropin` and the
    Alarms page changes in `ui/dec19` (both touch `alarms.tsx`).
 3. **Test on real phones** (your call to start each build):
