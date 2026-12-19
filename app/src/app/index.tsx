@@ -22,10 +22,10 @@ import { LabelTape } from '@/components/journal/bits';
 import { SharePreview } from '@/components/journal/share-card';
 import { NameCollage } from '@/components/journal/collage';
 import {
-  FolderBody, FolderHeader, HEADER_H, LocationPage, PILE_STEP, PinnedFolder, pileTop, TUCK, SongPage, VisualPage, type Song,
+  FolderBody, FolderHeader, HEADER_H, type TabLook, LocationPage, PILE_STEP, PinnedFolder, pileTop, TUCK, SongPage, VisualPage, type Song,
 } from '@/components/journal/folders';
 import { areaH, ClippingArea } from '@/components/journal/hero';
-import { FONT, paperFor } from '@/components/journal/paper';
+import { FONT, mixHex, paperFor, type Paper } from '@/components/journal/paper';
 import { PaperTexture } from '@/components/journal/texture';
 import { PhotoZoom } from '@/components/journal/photo-zoom';
 import { BAR_ROW, FOLD, MARGIN, TopBar } from '@/components/journal/top-bar';
@@ -37,6 +37,7 @@ import { StarMark } from '@/components/journal/star';
 import { MorningGuess } from '@/components/journal/morning-guess';
 import { useReduceMotion } from '@/components/journal/motion';
 import { useScreen } from '@/components/journal/screen';
+import { previewVariant } from '@/components/journal/preview-variant';
 
 const NATIVE = Platform.OS !== 'web';
 
@@ -174,10 +175,10 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
     ? { big: woke.hm, small: 'WOKE YOU', alarm: true }
     : { top: stampMonth, big: stampDay, small: label === 'from the library' ? 'LOOKED UP' : 'TODAY', alarm: false };
 
-  const folders = [
+  const folders: { label: string; bg: string; look?: TabLook }[] = [
     { label: 'song', bg: paper.card },
     { label: 'location', bg: paper.place },
-    { label: 'visual', bg: paper.soft },
+    visualFolder(paper, previewVariant('vtab', 1)),
   ];
   const count = folders.length;
   // The opening part of the page is tall enough that all three tabs start in the pile.
@@ -357,6 +358,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
             naturalY={headerY[i]}
             scrollY={scrollY}
             onPress={() => jump(i)}
+            look={f.look}
           />,
           <FolderBody key={`b${i}`} bg={f.bg} paper={paper} fold={FOLD} pad={MARGIN - FOLD} last={i === count - 1} onHeight={(h) => setBodyH((prev) => (prev[i] === h ? prev : prev.map((v, j) => (j === i ? h : v))))} label={`${f.label} folder`}>
             {pages[i]}
@@ -376,6 +378,7 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
           margin={MARGIN}
           fold={FOLD}
           top={pinTop(i)}
+          look={f.look}
           naturalY={headerY[i]}
           scrollY={scrollY}
           onPress={() => jump(i)}
@@ -433,3 +436,23 @@ const styles = StyleSheet.create({
   fact: { marginTop: 2, fontFamily: FONT.handLight, fontSize: 21, lineHeight: 24 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 24 },
 });
+
+/**
+ * The visual folder, which used to be the bird's palest tint and all but vanished, worst after
+ * dark. Four ways to make it stand out, picked with ?vtab=0|1|2|3|4 in the web preview (0 is the old look). The app uses 1.
+ * 1. The whole folder in a stronger tint of the bird's colour.
+ * 2. The tab alone filled with the bird's colour.
+ * 3. A label-maker strip on the tab.
+ * 4. The tab outlined in the bird's colour, its word in that colour too.
+ */
+function visualFolder(paper: Paper, look: number): { label: string; bg: string; look?: TabLook } {
+  const label = 'visual';
+  const strong = paper.dark ? mixHex(paper.card, paper.accent, 0.32) : mixHex(paper.card, paper.dayAccent, 0.26);
+  switch (look) {
+    case 1: return { label, bg: strong };
+    case 2: return { label, bg: paper.soft, look: { tab: paper.accent, ink: paper.onAccent } };
+    case 3: return { label, bg: paper.soft, look: { tape: { color: paper.accent, ink: paper.onAccent } } };
+    case 4: return { label, bg: paper.soft, look: { edge: paper.accent, ink: paper.accent } };
+    default: return { label, bg: paper.soft };
+  }
+}

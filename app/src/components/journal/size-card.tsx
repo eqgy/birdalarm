@@ -10,7 +10,8 @@ import Svg, { Path } from 'react-native-svg';
 import { type Focus } from '@/data/birds';
 import { useStore } from '@/state/store';
 
-import { BirdFigure, figureSize, CROW, ROBIN, SPARROW } from './bird-shapes';
+import { BirdFigure, figureSize, CROW, ROBIN, SPARROW, type FigureLook } from './bird-shapes';
+import { previewVariant } from './preview-variant';
 import { MaskingTape } from './bits';
 import { FONT, type Paper } from './paper';
 import { Text } from './text';
@@ -35,12 +36,16 @@ const REFERENCES = [
 
 /** Points per cm when there's room, and the narrowest a column can be and still fit its label. */
 const SCALE = 3.5;
+
+/** The comparison birds' look: 1 ink, 2 pencil outline (used), 3 paper cut-out, 4 stamp. ?sil=N in the web preview. */
+const LOOKS: FigureLook[] = ['ink', 'outline', 'cutout', 'stamp'];
 const COLUMN = 76;
 
 export function SizeCard({ size, source, focus, paper }: { size: string; source?: number; focus?: Focus; paper: Paper }) {
   const metric = useStore().region === 'europe';
   const [width, setWidth] = useState(0);
   const own = SIZES[size];
+  const look = LOOKS[previewVariant('sil', 2) - 1] ?? 'ink';
   if (!own) return null;
 
   const items = [
@@ -74,7 +79,13 @@ export function SizeCard({ size, source, focus, paper }: { size: string; source?
               {items.map((it) => (
                 <View key={it.name} style={{ width: wide(it, k), alignItems: 'center' }}>
                   {it.shape ? (
-                    <BirdFigure shape={it.shape} length={it.cm * k} color={paper.ink2} />
+                    <BirdFigure
+                      shape={it.shape}
+                      length={it.cm * k}
+                      look={look}
+                      color={look === 'stamp' ? paper.accent : paper.ink2}
+                      fill={paper.dark ? paper.place : paper.kraft}
+                    />
                   ) : (
                     <View style={[styles.photo, { width: it.cm * k + 4, height: it.cm * k + 4, borderRadius: it.cm * k, borderColor: paper.accent }]}>
                       {source && <FocusImage source={source} style={{ flex: 1 }} focus={focus} />}

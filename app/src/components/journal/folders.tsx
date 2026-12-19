@@ -54,9 +54,13 @@ function tabLefts(width: number, margin: number) {
 export const pileTop = (i: number, count: number, viewH: number, lift: number) =>
   viewH - HEADER_H - (count - 1 - i) * PILE_STEP - lift;
 
+/** A tab that stands out from the plain folder colour: its own fill, label ink, outline, or a taped label. */
+export type TabLook = { tab?: string; ink?: string; edge?: string; tape?: { color: string; ink: string } };
+
 export function FolderHeader({
-  index, count, label, bg, paper, width, margin, fold, lift, viewH, naturalY, scrollY, onPress,
+  index, count, label, bg, paper, width, margin, fold, lift, viewH, naturalY, scrollY, onPress, look,
 }: {
+  look?: TabLook;
   index: number;
   count: number;
   label: string;
@@ -83,7 +87,7 @@ export function FolderHeader({
   return (
     <Animated.View
       style={{ height: HEADER_H, marginTop: index ? -TUCK : 0, transform: [{ translateY: stick }, { rotate: TILT[index]! }], transformOrigin: '50% 100%' }}>
-      <FolderTop index={index} label={label} bg={bg} paper={paper} width={width} margin={margin} fold={fold} lipBottom={-(18 + lift)} onPress={onPress} />
+      <FolderTop index={index} label={label} bg={bg} paper={paper} width={width} margin={margin} fold={fold} lipBottom={-(18 + lift)} onPress={onPress} look={look} />
     </Animated.View>
   );
 }
@@ -92,23 +96,26 @@ export function FolderHeader({
  * A folder's top edge and its labelled tab. No shadow: a shadow cast up onto the folder above
  * reads as a gap between them.
  */
-function FolderTop({ index, label, bg, paper, width, margin, fold, lipBottom, onPress, accessibilityLabel }: {
+function FolderTop({ index, label, bg, paper, width, margin, fold, lipBottom, onPress, accessibilityLabel, look }: {
   index: number; label: string; bg: string; paper: Paper; width: number; margin: number; fold: number;
-  lipBottom: number; onPress?: () => void; accessibilityLabel?: string;
+  lipBottom: number; onPress?: () => void; accessibilityLabel?: string; look?: TabLook;
 }) {
   const [tl, tr] = TAB_RADIUS[index]!;
   const [ll, lr] = LIP_RADIUS[index]!;
   const lip = fold ? { borderTopLeftRadius: ll, borderTopRightRadius: lr } : { borderTopLeftRadius: 10, borderTopRightRadius: 10 };
   const tab = { borderTopLeftRadius: tl, borderTopRightRadius: tr };
-  const words = (
-    <>
-      <Text maxFontSizeMultiplier={1.15} numberOfLines={1} style={{ alignSelf: 'stretch', textAlign: 'center', color: paper.ink, fontFamily: FONT.hand, fontSize: 24, lineHeight: 28, transform: [{ rotate: LABEL_TILT[index]! }] }}>{label}</Text>
-    </>
+  const words = look?.tape ? (
+    <View style={{ transform: [{ rotate: LABEL_TILT[index]! }] }} pointerEvents="none">
+      <LabelTape color={look.tape.color} ink={look.tape.ink} height={26} size={12} tight label={label.toUpperCase()} />
+    </View>
+  ) : (
+    <Text maxFontSizeMultiplier={1.15} numberOfLines={1} style={{ alignSelf: 'stretch', textAlign: 'center', color: look?.ink ?? paper.ink, fontFamily: FONT.hand, fontSize: 24, lineHeight: 28, transform: [{ rotate: LABEL_TILT[index]! }] }}>{label}</Text>
   );
+  const edge = look?.edge ? { borderWidth: 2, borderBottomWidth: 0, borderColor: look.edge } : undefined;
   return (
     <>
       <View style={[styles.lip, lip, { left: fold, right: fold, bottom: lipBottom, backgroundColor: bg }]} />
-      <View style={[styles.tab, tab, { left: tabLefts(width, margin)[index], width: TAB_W[index], backgroundColor: bg }]}>
+      <View style={[styles.tab, tab, edge, { left: tabLefts(width, margin)[index], width: TAB_W[index], backgroundColor: look?.tab ?? bg }]}>
         {onPress ? (
           <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? `${label} folder`} hitSlop={6} style={[StyleSheet.absoluteFill, tab, styles.tabInner]}>
             {words}
@@ -127,7 +134,8 @@ function FolderTop({ index, label, bg, paper, width, margin, fold, lipBottom, on
  * The copy of a folder's tab that collects under the top bar, the way the tabs wait at the bottom.
  * It sits over the page, rides up with the real tab for the last stretch, then stays.
  */
-export function PinnedFolder({ index, label, bg, paper, width, margin, fold, top, naturalY, scrollY, onPress }: {
+export function PinnedFolder({ index, label, bg, paper, width, margin, fold, top, naturalY, scrollY, onPress, look }: {
+  look?: TabLook;
   index: number; label: string; bg: string; paper: Paper; width: number; margin: number; fold: number;
   /** Where this tab comes to rest on screen. */
   top: number;
@@ -155,7 +163,7 @@ export function PinnedFolder({ index, label, bg, paper, width, margin, fold, top
         </View>
       )}
       {/* Neighbouring lips tilt opposite ways, so each reaches well under the next or the page peeks through at one end. */}
-      <FolderTop index={index} label={label} bg={bg} paper={paper} width={width} margin={margin} fold={fold} lipBottom={-14} onPress={onPress} accessibilityLabel={`Back to ${label}`} />
+      <FolderTop index={index} label={label} bg={bg} paper={paper} width={width} margin={margin} fold={fold} lipBottom={-14} onPress={onPress} accessibilityLabel={`Back to ${label}`} look={look} />
     </Animated.View>
     </>
   );
