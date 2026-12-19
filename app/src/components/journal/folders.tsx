@@ -10,7 +10,7 @@
  * The headers and bodies are siblings in the scroll view, so a folder's body covers the bottom
  * of its own tab's lip, and a folder still in the pile covers the one before it.
  */
-import { Image } from 'expo-image';
+
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode } from 'react';
 import { Animated, ScrollView, StyleSheet, View } from 'react-native';
@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { Press } from '@/components/ui';
-import { type Focus, focusOf } from '@/data/birds';
+import { type Focus } from '@/data/birds';
 
 import { DashedRule, Dots, Hand, LabelTape, MaskingTape, Postmark, RubberStamp, TICKET_CREAM, TicketShape } from './bits';
 import { FONT, ICONS, rgba, type Paper } from './paper';
@@ -28,6 +28,7 @@ import { PaperTexture } from './texture';
 import { FOLD, MARGIN } from './top-bar';
 import { Text } from './text';
 import { useScreen } from '@/components/journal/screen';
+import { FocusImage } from '@/components/journal/focus-image';
 
 export const HEADER_H = 64;
 export const PILE_STEP = 22;
@@ -379,7 +380,7 @@ export function LocationPage({ paper, folderBg, birdId, name, habitat, months, m
               transform: [{ rotate: '4deg' }],
             }}>
             <View style={{ height: 66, backgroundColor: '#D9D1C0', overflow: 'hidden' }}>
-              {photo && <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={focusOf(focus)} />}
+              {photo && <FocusImage source={photo} style={StyleSheet.absoluteFill} focus={focus} />}
             </View>
             <Text maxFontSizeMultiplier={1.15} numberOfLines={2} style={[styles.mono, { marginTop: 4, color: '#27221C', fontSize: 6.5, lineHeight: 8, letterSpacing: 0.6, textAlign: 'center' }]}>
               {name.toUpperCase()}
@@ -415,7 +416,7 @@ function Snapshot({ source, focus, name, paper, onPress }: { source?: number; fo
     <>
       <View style={{ aspectRatio: 1, padding: 4, backgroundColor: paper.dark ? '#E2DDD3' : '#FFFFFF', boxShadow: `0 1px 3px ${paper.shadowStrong}` }}>
         <View style={{ flex: 1, backgroundColor: '#D9D1C0', overflow: 'hidden' }}>
-          {source && <Image source={source} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={focusOf(focus)} transition={300} />}
+          {source && <FocusImage source={source} style={StyleSheet.absoluteFill} focus={focus} transition={300} />}
         </View>
       </View>
       <Text numberOfLines={2} style={{ marginTop: 6, color: paper.ink, fontFamily: FONT.sans, fontSize: 12, lineHeight: 16, textAlign: 'center', textDecorationLine: onPress ? 'underline' : 'none' }}>
@@ -523,7 +524,7 @@ export function VisualPage({ paper, name, marks, plumage, photo, focus, lookalik
               {mates.map((m) => (
                 <Press key={m.id} onPress={m.open} accessibilityRole="link" accessibilityLabel={`Open the ${m.name}`} style={{ width: 68, alignItems: 'center' }}>
                   <View style={{ width: 56, height: 56, borderRadius: 28, overflow: 'hidden', backgroundColor: '#D9D1C0', borderWidth: 2, borderColor: paper.card }}>
-                    {m.photo && <Image source={m.photo} style={{ flex: 1 }} contentFit="cover" contentPosition={focusOf(m.focus)} transition={300} />}
+                    {m.photo && <FocusImage source={m.photo} style={{ flex: 1 }} focus={m.focus} transition={300} />}
                   </View>
                   <Text numberOfLines={2} style={{ marginTop: 6, color: paper.ink, fontFamily: FONT.sans, fontSize: 12, lineHeight: 15, textAlign: 'center' }}>{m.name}</Text>
                 </Press>

@@ -117,7 +117,7 @@
     "source": "https://commons.wikimedia.org/wiki/File:Red-Winged_Blackbird.png",
     "file": "Red-Winged_Blackbird.png",
     "focusX": 0.55,
-    "focusY": 0.34
+    "focusY": 0.2
   },
   "eastern-bluebird": {
     "artist": "Sandysphotos2009",
@@ -357,7 +357,7 @@
     "source": "https://commons.wikimedia.org/wiki/File:Dryobates_pubescens_UL_03.jpg",
     "file": "Dryobates_pubescens_UL_03.jpg",
     "focusX": 0.69,
-    "focusY": 0.32
+    "focusY": 0.2
   },
   "red-bellied-woodpecker": {
     "artist": "Ken Thomas",
@@ -620,7 +620,7 @@
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Gavia_immer_-Minocqua,_Wisconsin,_USA_-swimming-8.jpg",
     "file": "Gavia_immer_-Minocqua,_Wisconsin,_USA_-swimming-8.jpg",
-    "focusX": 0.1,
+    "focusX": 0.32,
     "focusY": 0.4
   },
   "red-breasted-nuthatch": {

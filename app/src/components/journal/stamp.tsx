@@ -2,7 +2,7 @@
  * A bird as a postage stamp: a photo (or a silhouette, until the bird has woken you) in a cream
  * mat with perforated edges. The paper changes color with the level the bird has earned.
  */
-import { Image } from 'expo-image';
+
 import { StyleSheet, View } from 'react-native';
 
 import type { Star } from '@shared/quiz';
@@ -13,7 +13,8 @@ import { Silhouette } from './silhouette';
 import { STAMP_PAPER } from './star';
 import { Text } from './text';
 import { Press } from '@/components/ui';
-import { type Focus, focusOf } from '@/data/birds';
+import { type Focus } from '@/data/birds';
+import { FocusImage } from '@/components/journal/focus-image';
 
 /** A stamp's paper: cream, or bronze, silver or gold once the bird's song has been named. */
 export const stampPaper = (paper: Paper, star: Star | undefined) =>
@@ -45,7 +46,7 @@ export function MiniStamp({ name, photo, focus, silhouette, star, size, paper, m
           { width: size, height: size, borderColor: paper.paper, backgroundColor: stampPaper(paper, star), boxShadow: `0 2px 5px ${paper.shadow}`, transform: [{ rotate: `${tilt}deg` }] },
         ]}>
         <View style={styles.photo}>
-          {silhouette || !photo ? <Silhouette flip={seed % 2 === 0} /> : <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={focusOf(focus)} />}
+          {silhouette || !photo ? <Silhouette flip={seed % 2 === 0} /> : <FocusImage source={photo} style={StyleSheet.absoluteFill} focus={focus} />}
         </View>
         {mine && <MaskingTape color={paper.tape} width={44} tilt="-5deg" style={{ top: -12, left: size / 2 - 22 }} />}
       </View>

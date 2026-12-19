@@ -3,7 +3,7 @@
  * met; the recap asks about the ones that woke you this week. Right answers earn stars.
  * Everything happens on the phone.
  */
-import { Image } from 'expo-image';
+
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -20,8 +20,9 @@ import { StarMark } from '@/components/journal/star';
 import { Text } from '@/components/journal/text';
 import { useDayPaper } from '@/components/journal/use-day-paper';
 import { Press } from '@/components/ui';
-import { birdById, focusOf, localDateKey, photoFor, recordingFor, type LibraryBird } from '@/data/birds';
+import { birdById, localDateKey, photoFor, recordingFor, type LibraryBird } from '@/data/birds';
 import { useStore } from '@/state/store';
+import { FocusImage } from '@/components/journal/focus-image';
 
 type Mode = 'practice' | 'recap';
 
@@ -29,7 +30,7 @@ function Face({ bird, size, paper }: { bird: LibraryBird; size: number; paper: P
   const photo = photoFor(bird.id);
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', borderWidth: 3, borderColor: paper.card, backgroundColor: '#D9D1C0' }}>
-      {photo && <Image source={photo.source} style={{ flex: 1 }} contentFit="cover" contentPosition={focusOf(photo.credit)} />}
+      {photo && <FocusImage source={photo.source} style={{ flex: 1 }} focus={photo.credit} />}
     </View>
   );
 }

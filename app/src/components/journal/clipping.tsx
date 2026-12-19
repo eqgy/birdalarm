@@ -14,11 +14,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, G, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { type Focus, focusOf } from '@/data/birds';
+import { type Focus } from '@/data/birds';
 
 import { MaskingTape, useSvgId } from './bits';
 import { FONT, hashStr, seeded, type Paper } from './paper';
 import { Text } from './text';
+import { FocusImage } from '@/components/journal/focus-image';
 
 const CREASES = [
   require('../../../assets/paper/crease-0.png'),
@@ -271,7 +272,7 @@ export function Clipping({
         style={StyleSheet.absoluteFill}>
         <View style={[StyleSheet.absoluteFill, styles.sheet]}>
           <View style={styles.photo}>
-            {photo && <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={focusOf(focus)} />}
+            {photo && <FocusImage source={photo} style={StyleSheet.absoluteFill} focus={focus} />}
             {/* Newsprint takes the colour out of a photo and warms it. */}
             <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(176,136,80,0.07)' }]} />
             <Halftone />

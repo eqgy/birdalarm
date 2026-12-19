@@ -1,5 +1,5 @@
 /** Birds: a stamp album. Each bird is a silhouette until its alarm has woken you. */
-import { Image } from 'expo-image';
+
 import { router } from 'expo-router';
 import { memo, useCallback, useEffect, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
@@ -15,10 +15,11 @@ import { Silhouette } from '@/components/journal/silhouette';
 import { stampPaper } from '@/components/journal/stamp';
 import { useDayPaper } from '@/components/journal/use-day-paper';
 import { Press, tapFeedback } from '@/components/ui';
-import { REGION_NAMES, focusOf, photoFor, type LibraryBird } from '@/data/birds';
+import { REGION_NAMES, photoFor, type LibraryBird } from '@/data/birds';
 import { useStore } from '@/state/store';
 import { Text } from '@/components/journal/text';
 import { useScreen } from '@/components/journal/screen';
+import { FocusImage } from '@/components/journal/focus-image';
 
 const SIDE = 20;
 const GAP = 14;
@@ -158,11 +159,9 @@ const Stamp = memo(function Stamp({ bird, tile, paper, on, fav, met, star, onTog
             </View>
           )}
           {met && photo && (
-            <Image
+            <FocusImage
               source={photo.source}
-              style={[StyleSheet.absoluteFill, { opacity: on ? 1 : 0.3 }]}
-              contentFit="cover"
-              contentPosition={focusOf(photo.credit)}
+              style={[StyleSheet.absoluteFill, { opacity: on ? 1 : 0.3 }]} focus={photo.credit}
               transition={300}
             />
           )}

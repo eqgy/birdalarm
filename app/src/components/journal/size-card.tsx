@@ -2,18 +2,19 @@
  * "How big", as a card from a field guide: this bird's photo standing on a line beside a sparrow,
  * a robin and a crow, all drawn to the same scale, with lengths underneath.
  */
-import { Image } from 'expo-image';
+
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { focusOf, type Focus } from '@/data/birds';
+import { type Focus } from '@/data/birds';
 import { useStore } from '@/state/store';
 
 import { BirdFigure, figureSize, CROW, ROBIN, SPARROW } from './bird-shapes';
 import { MaskingTape } from './bits';
 import { FONT, type Paper } from './paper';
 import { Text } from './text';
+import { FocusImage } from '@/components/journal/focus-image';
 
 // Typical length in cm for each size class, and how to say it in each measure.
 const SIZES: Record<string, { cm: number; inches: string; metric: string }> = {
@@ -76,7 +77,7 @@ export function SizeCard({ size, source, focus, paper }: { size: string; source?
                     <BirdFigure shape={it.shape} length={it.cm * k} color={paper.ink2} />
                   ) : (
                     <View style={[styles.photo, { width: it.cm * k + 4, height: it.cm * k + 4, borderRadius: it.cm * k, borderColor: paper.accent }]}>
-                      {source && <Image source={source} style={{ flex: 1 }} contentFit="cover" contentPosition={focusOf(focus)} />}
+                      {source && <FocusImage source={source} style={{ flex: 1 }} focus={focus} />}
                     </View>
                   )}
                 </View>

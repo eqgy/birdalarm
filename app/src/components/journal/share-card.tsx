@@ -3,7 +3,6 @@
  * cut-out letters underneath. It's saved as a PNG with nothing behind it, so it can be pasted
  * onto anything. It goes with a line about your morning; you see both, then send them.
  */
-import { Image } from 'expo-image';
 import { useEffect, useMemo, useRef, useState, type Ref } from 'react';
 import { Modal, Platform, Share, StyleSheet, View, useWindowDimensions, type ViewInstance } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -12,7 +11,7 @@ import { captureRef } from 'react-native-view-shot';
 import { lastFired } from '@shared/queue';
 
 import { Press } from '@/components/ui';
-import { type Focus, focusOf } from '@/data/birds';
+import { type Focus } from '@/data/birds';
 import { useStore } from '@/state/store';
 
 import { DawnAlarm } from '../../../modules/dawn-alarm';
@@ -22,6 +21,7 @@ import { clippingShapes, NEWSPRINT, SHEET_H, toPath, type Pt } from './clipping'
 import { NameCollage } from './collage';
 import { FONT, type Paper } from './paper';
 import { Text } from './text';
+import { FocusImage } from '@/components/journal/focus-image';
 
 /** The clipping: nearly all photo, with a thin paper edge and a line for the credit. */
 const SHEET_W = 320;
@@ -63,7 +63,7 @@ function Card({ ref, bird, paper }: { ref: Ref<ViewInstance>; bird: ShareBird; p
           <Path d={toPath(outline)} fill={NEWSPRINT} stroke="rgba(40,30,20,0.12)" strokeWidth={0.6} />
         </Svg>
         <View style={styles.photo}>
-          {bird.photo && <Image source={bird.photo} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={focusOf(bird.focus)} />}
+          {bird.photo && <FocusImage source={bird.photo} style={StyleSheet.absoluteFill} focus={bird.focus} />}
         </View>
         {bird.credit && (
           <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit style={styles.credit}>

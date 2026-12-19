@@ -4,7 +4,7 @@
  * Every page starts filled in, so you can go straight through. Nothing is set on the phone, or
  * asked of you, until the last one.
  */
-import { Image } from 'expo-image';
+
 import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, BackHandler, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,8 +22,9 @@ import { useScreen } from '@/components/journal/screen';
 import { Text } from '@/components/journal/text';
 import { useDayPaper } from '@/components/journal/use-day-paper';
 import { Press, Toggle } from '@/components/ui';
-import { birdById, focusOf, photoFor, REGION_NAMES } from '@/data/birds';
+import { birdById, photoFor, REGION_NAMES } from '@/data/birds';
 import { useStore } from '@/state/store';
+import { FocusImage } from '@/components/journal/focus-image';
 
 const STEPS = ['when', 'snooze', 'reading', 'where'];
 /** The page after the four steps. */
@@ -356,7 +357,7 @@ function Where({ paper, onChosen }: { paper: Paper; onChosen: () => void }) {
                   accessibilityLabel={birdById(n.id)?.commonName}
                   style={[styles.snap, { backgroundColor: paper.dark ? '#E2DDD3' : '#FFFFFF', boxShadow: `0 4px 10px ${paper.shadowStrong}`, transform: [{ translateY: [8, -4, 8][i]! }, { rotate: ['-6deg', '2deg', '6deg'][i]! }] }]}>
                   <View style={styles.snapPhoto}>
-                    {photo && <Image source={photo.source} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={focusOf(photo.credit)} />}
+                    {photo && <FocusImage source={photo.source} style={StyleSheet.absoluteFill} focus={photo.credit} />}
                   </View>
                   <Text maxFontSizeMultiplier={1.15} numberOfLines={1} adjustsFontSizeToFit style={styles.snapName}>{n.name}</Text>
                 </View>
