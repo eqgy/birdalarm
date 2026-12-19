@@ -6,6 +6,7 @@ import { Platform } from 'react-native';
 
 export function previewVariant(name: string, fallback = 0): number {
   if (Platform.OS !== 'web' || typeof location === 'undefined') return fallback;
-  const v = Number(new URLSearchParams(location.search).get(name));
-  return Number.isFinite(v) && v > 0 ? v : fallback;
+  const raw = new URLSearchParams(location.search).get(name);
+  const v = Number(raw);
+  return raw !== null && raw !== '' && Number.isFinite(v) ? v : fallback;
 }
