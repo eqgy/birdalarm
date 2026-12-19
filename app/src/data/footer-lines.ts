@@ -16,7 +16,25 @@ export const todayLines = (scientificName: string) => [
   "tomorrow's bird is a secret. even from us",
 ];
 
+/** The Alarms page by day, a new one each visit. */
+export const ALARM_LINES = ['your old alarm could never', 'the bird has been briefed', "go touch grass, a bird's got tomorrow"];
+
+/** The Alarms page at night. */
 export const ALARM_LINE = "go to sleep, a bird's got this";
+
+/**
+ * Whether it's bedtime: from 8 PM until the next alarm rings, or until 5 AM when there's no alarm
+ * by then.
+ */
+export function isBedtime(now: Date, nextAlarm?: number) {
+  if (now.getHours() >= 20) return true;
+  // Afternoon and evening before 8 is day, whenever the alarm is.
+  if (now.getHours() >= 12) return false;
+  const five = new Date(now);
+  five.setHours(5, 0, 0, 0);
+  const until = nextAlarm && nextAlarm > now.getTime() && nextAlarm - now.getTime() < 12 * 3600_000 ? nextAlarm : five.getTime();
+  return now.getTime() < until;
+}
 
 /** Birds met, and the line from then on. */
 const MILESTONES: [number, string][] = [

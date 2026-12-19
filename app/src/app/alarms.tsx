@@ -21,7 +21,7 @@ import { alarmsBroken } from '@/state/alarm-sync';
 import { useStore } from '@/state/store';
 import { Text } from '@/components/journal/text';
 import { useScreen } from '@/components/journal/screen';
-import { ALARM_LINE } from '@/data/footer-lines';
+import { ALARM_LINE, ALARM_LINES, isBedtime, useVisitLine } from '@/data/footer-lines';
 
 /** "Weekdays", "Weekends", "Every day", or "Mon, Wed, Fri". */
 function daysLabel(days: number[]) {
@@ -129,6 +129,7 @@ function AlarmCard({ rule, index, paper }: { rule: AlarmRule; index: number; pap
 
 export default function AlarmsScreen() {
   const { settings, queue, addRule, update, alarmSync, retryAlarmSync } = useStore();
+  const dayLine = useVisitLine('alarms', ALARM_LINES.length);
   const paper = useDayPaper();
   const { width } = useScreen();
   const next = queue.upcoming[0];
@@ -217,7 +218,7 @@ export default function AlarmsScreen() {
             <Toggle paper={paper} label="Stop snoozes too" value={settings.stopSnoozes} onChange={(stopSnoozes) => update({ stopSnoozes })} />
           </View>
         )}
-        <Signature paper={paper} line={ALARM_LINE} />
+        <Signature paper={paper} line={isBedtime(new Date(), queue.upcoming[0]?.fireAt) ? ALARM_LINE : ALARM_LINES[dayLine]} />
       </Folder>
     </Page>
   );

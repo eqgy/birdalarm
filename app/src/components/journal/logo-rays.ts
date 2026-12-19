@@ -1,7 +1,8 @@
 /**
  * The logo's rays answer the scrolling, as if the sun sang louder as you reach the end: they grow
  * from stubs to full length over the last stretch of the page, the middle first, and stretch
- * further if you pull past the end.
+ * further if you pull past the end. The hands drift too: a few minutes behind as you come down
+ * the page, settling at five past eleven when you reach the end.
  */
 import { useEffect, useState } from 'react';
 
@@ -29,10 +30,15 @@ function rise(fromEnd: number) {
   });
 }
 
-/** The ray lengths to draw right now. Off, they stay as drawn. */
+/** How far back the minute hand starts, in degrees (30 is five minutes). */
+const DRIFT = -24;
+const drift = (fromEnd: number) => DRIFT * clamp(fromEnd / FAR, 0, 1) + (fromEnd < 0 ? 6 * clamp(-fromEnd / PULL, 0, 1) : 0);
+
+/** The ray lengths and hand drift to draw right now. Off, they stay as drawn. */
 export function useRays(on: boolean) {
   const { listen } = usePageEnd();
   const [rays, setRays] = useState(REST);
+  const [turn, setTurn] = useState(0);
 
   useEffect(() => {
     if (!on) return;
@@ -40,7 +46,10 @@ export function useRays(on: boolean) {
     let fromEnd: number | undefined;
     const draw = () => {
       frame = 0;
-      if (fromEnd !== undefined) setRays(rise(fromEnd));
+      if (fromEnd !== undefined) {
+        setRays(rise(fromEnd));
+        setTurn(drift(fromEnd));
+      }
     };
     const stop = listen((s) => {
       const before = fromEnd;
@@ -55,5 +64,5 @@ export function useRays(on: boolean) {
     };
   }, [listen, on]);
 
-  return on ? rays : REST;
+  return on ? { rays, drift: turn } : { rays: REST, drift: 0 };
 }
