@@ -4,7 +4,7 @@
  * so you can go straight through. Nothing is set on the phone, or asked of you, until Start, apart
  * from the Android permission page, which asks when you tap it.
  *
- * Three looks to compare, picked with ?setup=1|2|3 in the web preview (0 is the older flow in
+ * Three looks to compare, picked with ?setup=1|2|3 in the web preview (3 is the default; 0 is the older flow in
  * first-open.tsx). They share the pages and differ in the progress bar, the intro and the layout:
  *   1 Trail: the sparrow walking to sunrise, made to fit; centred handwriting.
  *   2 Stamps: a row of postage stamps inked as you go; left-aligned serif headings.
@@ -13,8 +13,8 @@
  * Spacing: 24 pt margins, the page's content centred in the height left between the progress bar
  * and the buttons, and one thing per page that leads.
  */
-import { useEffect, useState, type ReactNode } from 'react';
-import { Animated, BackHandler, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Animated, BackHandler, Easing, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, G, Line, Path, Rect } from 'react-native-svg';
 
@@ -58,35 +58,84 @@ export function SetupFlow({ look, onDone }: { look: SetupLook; onDone?: () => vo
   // ?step=N in the web preview opens on page N.
   const [at, setAt] = useState(() => Math.min(previewVariant('step', 0), steps.length - 1));
   const step = steps[at]!;
-  const next = () => setAt((n) => Math.min(n + 1, steps.length - 1));
-  const back = () => setAt((n) => Math.max(n - 1, 0));
+  const nav = useRef<() => void>(() => {});
 
   // Android's back button goes back a page instead of leaving the app.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (!at) return false;
-      back();
+      nav.current();
       return true;
     });
     return () => sub.remove();
   }, [at]);
 
   const progress = NAMED[step] ? { index: counted.indexOf(step), count: counted.length, names: counted.map((s) => NAMED[s]!) } : undefined;
-  const label = step === 'intro' ? 'BEGIN' : step === 'done' ? 'START' : step === 'where' ? undefined : 'NEXT';
   const finish = () => {
     update({ regionConfirmed: true });
     onDone?.();
   };
 
+  // The page on screen lags `at` while one card slides out and the next slides in.
+  const reduce = useReduceMotion();
+  const [shown, setShown] = useState(at);
+  const [fade] = useState(() => new Animated.Value(1));
+  const [shift] = useState(() => new Animated.Value(0));
+  const moving = useRef(false);
+  const native = Platform.OS !== 'web';
+  const go = (to: number) => {
+    if (moving.current || to === at || to < 0 || to >= steps.length) return;
+    const dir = to > at ? 1 : -1;
+    setAt(to);
+    if (reduce) {
+      setShown(to);
+      return;
+    }
+    moving.current = true;
+    Animated.parallel([
+      Animated.timing(fade, { toValue: 0, duration: 120, easing: Easing.in(Easing.quad), useNativeDriver: native }),
+      Animated.timing(shift, { toValue: -24 * dir, duration: 120, easing: Easing.in(Easing.quad), useNativeDriver: native }),
+    ]).start(() => {
+      shift.setValue(32 * dir);
+      setShown(to);
+    });
+  };
+  // The new card slides in once it's on screen: started any earlier, the animation would move the
+  // card that just left and the new one would stay invisible.
+  useEffect(() => {
+    if (!moving.current) return;
+    Animated.parallel([
+      Animated.timing(fade, { toValue: 1, duration: 240, easing: Easing.out(Easing.cubic), useNativeDriver: native }),
+      Animated.timing(shift, { toValue: 0, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: native }),
+    ]).start(() => (moving.current = false));
+  }, [shown, fade, shift, native]);
+  const next = () => go(at + 1);
+  const back = () => go(at - 1);
+  useEffect(() => {
+    nav.current = back;
+  });
+
+  const page = steps[shown]!;
+  const label = page === 'intro' ? 'BEGIN' : page === 'done' ? 'START' : page === 'where' ? undefined : 'NEXT';
+  const button = label && (
+    <LabelTape color={paper.tapeB} ink={paper.tapeBInk} light tilt="-1deg" height={50} size={15} minWidth={180} label={label} onPress={page === 'done' ? finish : next} />
+  );
+  // Where NEXT sits (?next=): 1 just under the card, 2 in a raised bar that never moves (the default),
+  // 3 taped over the card's bottom edge.
+  const place = previewVariant('next', 2);
+  const carded = look === 3 && page !== 'intro';
+  // Every card's top edge sits at the same height, so headings don't jump between pages.
+  const pinTop = Math.round(Math.max(12, (screen.height - insets.top - 74) * 0.06));
+
   const body = (
     <>
-      {step === 'intro' && <Intro look={look} paper={paper} width={width} />}
-      {step === 'when' && <When look={look} paper={paper} />}
-      {step === 'snooze' && <Snooze look={look} paper={paper} width={width} />}
-      {step === 'reading' && <Reading look={look} paper={paper} />}
-      {step === 'where' && <Where look={look} paper={paper} onChosen={next} />}
-      {step === 'alerts' && <Alerts look={look} paper={paper} />}
-      {step === 'done' && <Done look={look} paper={paper} width={width} />}
+      {page === 'intro' && <Intro look={look} paper={paper} width={width} />}
+      {page === 'when' && <When look={look} paper={paper} />}
+      {page === 'snooze' && <Snooze look={look} paper={paper} width={width} />}
+      {page === 'reading' && <Reading look={look} paper={paper} />}
+      {page === 'where' && <Where look={look} paper={paper} onChosen={next} />}
+      {page === 'alerts' && <Alerts look={look} paper={paper} />}
+      {page === 'done' && <Done look={look} paper={paper} width={width} />}
     </>
   );
 
@@ -103,11 +152,19 @@ export function SetupFlow({ look, onDone }: { look: SetupLook; onDone?: () => vo
           </View>
         )}
       </View>
-      {/* Keyed by page, so each one starts at its top; centred in the room it has. */}
-      <ScrollView key={step} showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-        <View style={{ width, alignSelf: 'center' }}>{look === 3 && step !== 'intro' ? <BigCard paper={paper}>{body}</BigCard> : body}</View>
+      {/* Keyed by page, so each one starts at its top. The intro is centred; the rest share a top edge. */}
+      <ScrollView
+        key={page}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={page === 'intro' ? styles.centred : { paddingTop: look === 3 ? pinTop + 12 : pinTop, paddingBottom: 24 }}>
+        <Animated.View style={{ width, alignSelf: 'center', opacity: fade, transform: [{ translateX: shift }] }}>
+          {carded ? <BigCard paper={paper} roomBelow={!!button && place === 3}>{body}</BigCard> : body}
+          {button && place !== 2 && (
+            <View style={{ alignItems: 'center', marginTop: carded && place === 3 ? -25 : 36, zIndex: 2 }}>{button}</View>
+          )}
+        </Animated.View>
       </ScrollView>
-      <View style={[styles.foot, { width, paddingBottom: insets.bottom + 20 }]}>
+      <View style={[styles.foot, { width, paddingBottom: insets.bottom + (place === 2 ? Math.round(screen.height * 0.1) : 20) }]}>
         <View style={{ minWidth: 64 }}>
           {at > 0 && (
             <Press onPress={back} hitSlop={14} accessibilityRole="button" accessibilityLabel="Back">
@@ -115,9 +172,7 @@ export function SetupFlow({ look, onDone }: { look: SetupLook; onDone?: () => vo
             </Press>
           )}
         </View>
-        {label && (
-          <LabelTape color={paper.tapeB} ink={paper.tapeBInk} light tilt="-1deg" height={50} size={15} minWidth={180} label={label} onPress={step === 'done' ? finish : next} />
-        )}
+        {place === 2 && <View style={{ height: 50, justifyContent: 'center' }}>{button}</View>}
         <View style={{ minWidth: 64 }} />
       </View>
     </View>
@@ -195,10 +250,16 @@ function Stamps({ index, count, names, paper }: ProgressProps & { paper: Paper }
 /** 3. A strip of masking tape across a faint ruled line, longer with each page. */
 function TapeBar({ index, count, names, width, paper }: ProgressProps & { width: number; paper: Paper }) {
   const filled = Math.max(36, (width * (index + 1)) / count);
+  const reduce = useReduceMotion();
+  const [grow] = useState(() => new Animated.Value(filled));
+  useEffect(() => {
+    if (reduce) grow.setValue(filled);
+    else Animated.timing(grow, { toValue: filled, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+  }, [filled, reduce, grow]);
   return (
     <View style={{ width, height: 52 }} accessible accessibilityRole="progressbar" accessibilityLabel={`Step ${index + 1} of ${count}, ${names[index]}`}>
       <View style={{ position: 'absolute', left: 0, right: 0, top: 14, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: paper.dash }} />
-      <View style={{ position: 'absolute', left: -4, top: 4, width: filled + 4, height: 22, backgroundColor: paper.tape, transform: [{ rotate: '-0.6deg' }] }} />
+      <Animated.View style={{ position: 'absolute', left: -4, top: 4, width: Animated.add(grow, 4), height: 22, backgroundColor: paper.tape, transform: [{ rotate: '-0.6deg' }] }} />
       <View style={styles.tapeLabels}>
         <Text maxFontSizeMultiplier={1.15} style={[styles.tapeStep, { color: paper.ink2 }]}>{`STEP ${index + 1} OF ${count}`}</Text>
         <Text maxFontSizeMultiplier={1.15} style={[styles.tapeName, { color: paper.ink }]}>{names[index]}</Text>
@@ -226,9 +287,9 @@ function Heading({ look, paper, children, sub }: { look: SetupLook; paper: Paper
 }
 
 /** Look 3: the page is one taped card. */
-function BigCard({ paper, children }: { paper: Paper; children: ReactNode }) {
+function BigCard({ paper, children, roomBelow }: { paper: Paper; children: ReactNode; roomBelow?: boolean }) {
   return (
-    <View style={[styles.bigCard, { backgroundColor: paper.card, boxShadow: `0 6px 20px ${paper.shadow}` }]}>
+    <View style={[styles.bigCard, roomBelow && { paddingBottom: 52 }, { backgroundColor: paper.card, boxShadow: `0 6px 20px ${paper.shadow}` }]}>
       <Dots color={paper.dot} />
       <MaskingTape color={paper.tape} tilt="-3deg" style={styles.cardTape} />
       {children}
@@ -449,7 +510,7 @@ function Alerts({ look, paper }: { look: SetupLook; paper: Paper }) {
   const missing = missingChecks(checks);
   return (
     <>
-      <Heading look={look} paper={paper} sub="Volume or power turns it off while it rings.">
+      <Heading look={look} paper={paper} sub="Volume or power turns it off.">
         {missing.length ? (look === 2 ? 'Check you can stop it' : 'make sure\nyou can stop it') : look === 2 ? 'You can stop it anytime' : 'you can stop\nit anytime'}
       </Heading>
       {checks && <RingWarning paper={paper} checks={checks} open={ring.open} look={3} />}
@@ -478,7 +539,7 @@ function Done({ look, paper, width }: { look: SetupLook; paper: Paper; width: nu
 }
 
 const styles = StyleSheet.create({
-  scroll: { flexGrow: 1, justifyContent: 'center', paddingVertical: 24 },
+  centred: { flexGrow: 1, justifyContent: 'center', paddingVertical: 24 },
   foot: { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 12 },
   back: { fontFamily: FONT.hand, fontSize: 22, lineHeight: 26 },
   trailName: { position: 'absolute', top: 36, width: 100, textAlign: 'center', fontFamily: FONT.hand, fontSize: 19, lineHeight: 22 },

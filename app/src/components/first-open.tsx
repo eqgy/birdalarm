@@ -38,7 +38,7 @@ export function FirstOpen() {
   const { ready, settings } = useStore();
   const [finished, setFinished] = useState(false);
   // On web, ?setup=N shows the pages again whatever's saved, to compare looks.
-  const look = previewVariant('setup', 1);
+  const look = previewVariant('setup', 3);
   const forced = previewVariant('setup', -1) >= 0;
   if (!ready || finished || (settings.regionConfirmed && !forced)) return null;
   return look === 0 ? <Pages /> : <SetupFlow look={look as SetupLook} onDone={() => setFinished(true)} />;
