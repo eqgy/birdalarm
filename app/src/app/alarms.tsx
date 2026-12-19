@@ -8,7 +8,7 @@ import { coverageEnds } from '@shared/queue';
 import type { AlarmRule } from '@shared/types';
 
 import { Signature } from '@/components/journal/app-name';
-import { DAY_NAMES, DayCircles, fmtDate, fmtTime, NextTicket, SNOOZE_OPTIONS, SIDE_BUTTONS_STOP, Stepper, STOPPERS, whenDay } from '@/components/journal/alarm-bits';
+import { DAY_NAMES, DayCircles, EmptyTicket, fmtDate, fmtTime, NextTicket, SNOOZE_OPTIONS, Stepper, whenDay } from '@/components/journal/alarm-bits';
 import { Choice, Dots, Hand, LabelTape, MaskingTape } from '@/components/journal/bits';
 import { Folder } from '@/components/journal/folders';
 import { Page } from '@/components/journal/page';
@@ -20,6 +20,8 @@ import { birdById, type LibraryBird } from '@/data/birds';
 import { alarmsBroken } from '@/state/alarm-sync';
 import { useStore } from '@/state/store';
 import { previewRing, RingWarning } from '@/components/journal/ring-warning';
+import { SideButtonChoice } from '@/components/journal/side-button';
+import { previewVariant } from '@/components/journal/preview-variant';
 import { useRingChecks } from '@/state/ring-checks';
 import { Text } from '@/components/journal/text';
 import { useScreen } from '@/components/journal/screen';
@@ -129,11 +131,18 @@ function AlarmCard({ rule, index, paper }: { rule: AlarmRule; index: number; pap
 }
 
 export default function AlarmsScreen() {
-  const { settings, queue, addRule, update, alarmSync, retryAlarmSync } = useStore();
+  const { settings, queue, addRule, update, updateRule, alarmSync, retryAlarmSync } = useStore();
   const paper = useDayPaper();
   const { width } = useScreen();
-  const next = queue.upcoming[0];
+  // ?empty=N in the web preview shows the empty state, look N.
+  const emptyLook = previewVariant('empty', 0);
+  const next = emptyLook ? undefined : queue.upcoming[0];
   const ends = coverageEnds(queue);
+  const first = settings.rules[0];
+  const fix = first && {
+    label: `TURN ON ${first.days.length ? daysLabel(first.days).toUpperCase() : 'WEEKDAYS'} AT ${fmtTime(new Date(2000, 0, 1, first.hour, first.minute).getTime())}`,
+    onPress: () => updateRule(first.id, { enabled: true, ...(first.days.length ? {} : { days: [1, 2, 3, 4, 5] }) }),
+  };
   const note = [styles.note, { color: paper.ink2 }];
   const ring = useRingChecks();
   const preview = previewRing();
@@ -160,7 +169,7 @@ export default function AlarmsScreen() {
             )}
           </>
         ) : (
-          <Text style={[note, { marginTop: 26 }]}>Nothing set yet. Turn an alarm on and pick at least one day.</Text>
+          <EmptyTicket paper={paper} width={Math.min(width, 560) - 2 * MARGIN} look={emptyLook || 3} fix={fix} />
         )}
 
         <Text style={note}>
@@ -168,8 +177,8 @@ export default function AlarmsScreen() {
             (Platform.OS !== 'web' && Constants.executionEnvironment !== ExecutionEnvironment.StoreClient
               ? "This copy of the app can't ring. It was built without its alarm code (modules/dawn-alarm)."
               : "This is a preview, so it won't ring. The installed app will.")}
-          {alarmSync.kind === 'syncing' && 'Setting your alarms…'}
-          {alarmSync.kind === 'ok' &&
+          {next && alarmSync.kind === 'syncing' && 'Setting your alarms…'}
+          {next && alarmSync.kind === 'ok' &&
             (alarmsBroken(alarmSync)
               ? `The app set ${alarmSync.count} alarms, but the phone only has ${alarmSync.held}.`
               : 'All set on this phone.')}
@@ -177,7 +186,7 @@ export default function AlarmsScreen() {
             'Alarms are turned off for Warble Awake. You can turn them on in Settings › Apps › Warble Awake.'}
           {alarmSync.kind === 'error' && `Something went wrong setting your alarms (${alarmSync.message}).`}
         </Text>
-        {alarmSync.kind === 'ok' && alarmSync.held !== undefined && alarmSync.first !== undefined && (
+        {next && alarmSync.kind === 'ok' && alarmSync.held !== undefined && alarmSync.first !== undefined && (
           <Text style={[note, { marginTop: 6 }]}>
             On the phone: {alarmSync.held} {alarmSync.held === 1 ? 'alarm' : 'alarms'}. The first is {whenDay(alarmSync.first)} at {fmtTime(alarmSync.first)}.
           </Text>
@@ -203,25 +212,8 @@ export default function AlarmsScreen() {
             ? `Snooze gives you ${settings.snoozeMinutes} more minutes, then the same bird sings again.`
             : 'No snooze. Stop is the only button.'}
         </Text>
-        {SIDE_BUTTONS_STOP ? (
-          <View style={styles.stopRow}>
-            <View style={{ flex: 1 }}>
-              <Hand paper={paper}>side buttons</Hand>
-              <Text style={[styles.stopNote, { color: paper.ink }]}>Press volume or power to turn the alarm off.</Text>
-            </View>
-          </View>
-        ) : settings.snoozeMinutes > 0 && (
-          <View style={styles.stopRow}>
-            <View style={{ flex: 1 }}>
-              <Hand paper={paper}>stop snoozes too</Hand>
-              <Text style={[styles.stopNote, { color: paper.ink }]}>
-                {settings.stopSnoozes
-                  ? `${STOPPERS} snooze. Tap “I’m up” to turn the alarm off.`
-                  : `${STOPPERS} turn the alarm off.`}
-              </Text>
-            </View>
-            <Toggle paper={paper} label="Stop snoozes too" value={settings.stopSnoozes} onChange={(stopSnoozes) => update({ stopSnoozes })} />
-          </View>
+        {settings.snoozeMinutes > 0 && (
+          <SideButtonChoice paper={paper} snoozes={settings.stopSnoozes} onChange={(stopSnoozes) => update({ stopSnoozes })} width={Math.min(width, 560) - 2 * MARGIN - 40} />
         )}
         <Signature paper={paper} />
       </Folder>

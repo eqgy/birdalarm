@@ -28,6 +28,7 @@ import { NameCollage } from '@/components/journal/collage';
 import { FocusImage } from '@/components/journal/focus-image';
 import { useReduceMotion } from '@/components/journal/motion';
 import { FONT, type Paper } from '@/components/journal/paper';
+import { SideButtonChoice } from '@/components/journal/side-button';
 import { previewRing, RingWarning } from '@/components/journal/ring-warning';
 import { previewVariant } from '@/components/journal/preview-variant';
 import { useScreen } from '@/components/journal/screen';
@@ -422,6 +423,7 @@ function Snooze({ look, paper, width }: { look: SetupLook; paper: Paper; width: 
       <Text style={[styles.note, { color: paper.ink2, textAlign: look === 2 ? 'left' : 'center' }]}>
         {minutes ? `The same bird sings again after ${minutes} minutes,\nas often as you like.` : 'Stop is the only button.'}
       </Text>
+      {minutes > 0 && <SideButtonChoice paper={paper} snoozes={settings.stopSnoozes} onChange={(stopSnoozes) => update({ stopSnoozes })} width={inner} />}
     </>
   );
 }

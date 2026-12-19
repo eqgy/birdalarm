@@ -3,7 +3,7 @@
  * to read. Text also grows with the iPhone's text size setting, up to a limit that keeps the
  * layout together; places with a fixed size set a lower one.
  */
-import { StyleSheet, Text as RNText, type TextProps } from 'react-native';
+import { Platform, StyleSheet, Text as RNText, useWindowDimensions, type TextProps } from 'react-native';
 
 import { useStore } from '@/state/store';
 
@@ -20,6 +20,16 @@ const EASY: Record<string, { family: string; scale: number }> = {
   OldStandardTT_400Regular: { family: 'Lexend_400Regular', scale: 0.92 },
   OldStandardTT_400Regular_Italic: { family: 'Lexend_400Regular', scale: 0.92 },
 };
+
+/** ?textscale=1.6 in the web preview stands in for the phone's text size setting. */
+const PREVIEW_SCALE =
+  Platform.OS === 'web' && typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('textscale')) || 1 : 1;
+
+/** How much the phone's text size setting enlarges text (1 = standard). */
+export function useTextScale() {
+  const { fontScale } = useWindowDimensions();
+  return PREVIEW_SCALE !== 1 ? PREVIEW_SCALE : fontScale;
+}
 
 export function useEasyRead() {
   return useStore().settings.reading === 'easy';
@@ -43,6 +53,11 @@ export function Text({ style, maxFontSizeMultiplier = 1.6, ...props }: TextProps
         flat.lineHeight === undefined || fontSize === undefined ? flat.lineHeight : Math.max(flat.lineHeight, Math.round(fontSize * 1.28));
       shown = { ...flat, fontFamily: swap.family, ...(fontSize !== undefined && { fontSize }), ...(lineHeight !== undefined && { lineHeight }) };
     }
+  }
+  if (PREVIEW_SCALE !== 1) {
+    const flat = StyleSheet.flatten(shown) ?? {};
+    const k = Math.min(PREVIEW_SCALE, maxFontSizeMultiplier || PREVIEW_SCALE);
+    shown = { ...flat, ...(flat.fontSize !== undefined && { fontSize: flat.fontSize * k }), ...(flat.lineHeight !== undefined && { lineHeight: flat.lineHeight * k }) };
   }
   return <RNText {...props} maxFontSizeMultiplier={maxFontSizeMultiplier} style={shown} />;
 }

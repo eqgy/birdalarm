@@ -12,18 +12,19 @@ import Svg, { Circle, G, Line, Path } from 'react-native-svg';
 
 import type { AlarmRule } from '@shared/types';
 
-import { DayCircles, NextTicket, SIDE_BUTTONS_STOP, SNOOZE_OPTIONS, Stepper, STOPPERS } from '@/components/journal/alarm-bits';
+import { DayCircles, NextTicket, SNOOZE_OPTIONS, Stepper } from '@/components/journal/alarm-bits';
 import { BirdFigure, figureSize, SPARROW } from '@/components/journal/bird-shapes';
-import { Choice, Dots, Hand, LabelTape, MaskingTape } from '@/components/journal/bits';
+import { Choice, Dots, LabelTape, MaskingTape } from '@/components/journal/bits';
 import { NameCollage } from '@/components/journal/collage';
 import { useReduceMotion } from '@/components/journal/motion';
 import { FONT, type Paper } from '@/components/journal/paper';
 import { useScreen } from '@/components/journal/screen';
 import { Text } from '@/components/journal/text';
 import { useDayPaper } from '@/components/journal/use-day-paper';
-import { Press, Toggle } from '@/components/ui';
+import { Press } from '@/components/ui';
 import { birdById, photoFor, REGION_NAMES } from '@/data/birds';
 import { useStore } from '@/state/store';
+import { SideButtonChoice } from '@/components/journal/side-button';
 import { FocusImage } from '@/components/journal/focus-image';
 import { previewRing, RingWarning } from '@/components/journal/ring-warning';
 import { missingChecks, useRingChecks } from '@/state/ring-checks';
@@ -227,7 +228,9 @@ function Snooze({ paper }: { paper: Paper }) {
   const [rule] = useMainAlarm();
   const minutes = settings.snoozeMinutes;
   const short = twelveHour();
-  const small = useScreen().height < 700;
+  const screen = useScreen();
+  const small = screen.height < 700;
+  const screenW = screen.width;
   const at = (n: number) => {
     const total = ((rule?.hour ?? 6) * 60 + (rule?.minute ?? 45) + n * minutes) % 1440;
     const h = Math.floor(total / 60);
@@ -262,26 +265,9 @@ function Snooze({ paper }: { paper: Paper }) {
         </View>
       </Card>
       {minutes > 0 && !small && <Text style={[styles.aside, { color: paper.accent }]}>snooze as often as you like</Text>}
-      {SIDE_BUTTONS_STOP ? (
-        <View style={styles.stopRow}>
-          <View style={{ flex: 1 }}>
-            <Hand paper={paper}>side buttons</Hand>
-            <Text style={[styles.stopNote, { color: paper.ink }]}>Press volume or power to turn the alarm off.</Text>
-          </View>
-        </View>
-      ) : minutes > 0 && (
-        <View style={styles.stopRow}>
-          <View style={{ flex: 1 }}>
-            <Hand paper={paper}>stop snoozes too</Hand>
-            <Text style={[styles.stopNote, { color: paper.ink }]}>
-              {settings.stopSnoozes
-                ? `${STOPPERS} snooze. Tap “I’m up” to turn the alarm off.`
-                : `${STOPPERS} turn the alarm off.`}
-            </Text>
-          </View>
-          <Toggle paper={paper} label="Stop snoozes too" value={settings.stopSnoozes} onChange={(stopSnoozes) => update({ stopSnoozes })} />
-        </View>
-      )}
+      {minutes > 0 && (
+          <SideButtonChoice paper={paper} snoozes={settings.stopSnoozes} onChange={(stopSnoozes) => update({ stopSnoozes })} width={screenW - 88} />
+        )}
     </>
   );
 }

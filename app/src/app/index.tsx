@@ -302,29 +302,17 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
                 song={song}
                 still={still}
                 onZoom={() => setZooming(true)}
+                fav={fav}
+                onFav={toggleFav}
+                onShare={label !== 'from the library' ? () => setSharing(true) : undefined}
               />
             </View>
             <View onLayout={(e) => measureLower(e.nativeEvent.layout.height)}>
             <Text style={[styles.hand, { marginTop: tight ? 14 : 30, color: paper.accent }]}>did you know?</Text>
             <Text style={[styles.fact, { color: paper.ink }]}>{bird.fact}</Text>
 
-            <View style={[styles.actions, tight && { marginTop: 14 }]}>
-              <LabelTape
-                color={paper.tapeB}
-                ink={paper.tapeBInk}
-                light
-                tilt="-1deg"
-                height={30}
-                size={13}
-                // ︎ keeps the hearts as plain ink; without it iPhones draw a red emoji.
-                label={fav ? '♥︎ FAVORITE' : '♡︎ FAVORITE'}
-                accessibilityLabel={fav ? 'Favorite. Tap to remove' : 'Add to favorites'}
-                onPress={toggleFav}
-              />
-              {label !== 'from the library' && (
-                <LabelTape color={paper.tapeB} ink={paper.tapeBInk} light tilt="1.5deg" height={30} size={13} label="SHARE" onPress={() => setSharing(true)} />
-              )}
-              {label === 'from the library' && (
+            {label === 'from the library' && (
+              <View style={[styles.actions, tight && { marginTop: 14 }]}>
                 <LabelTape
                   color={paper.tapeB}
                   ink={paper.tapeBInk}
@@ -336,8 +324,8 @@ function BirdScene({ bird, label, date, wokeAt }: { bird: LibraryBird; label: st
                   accessibilityLabel="Back to today's bird"
                   onPress={() => router.setParams({ bird: undefined })}
                 />
-              )}
-            </View>
+              </View>
+            )}
             </View>
           </View>
         </View>
