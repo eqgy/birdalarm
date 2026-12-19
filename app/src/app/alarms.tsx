@@ -19,6 +19,8 @@ import { Press, Toggle } from '@/components/ui';
 import { birdById, type LibraryBird } from '@/data/birds';
 import { alarmsBroken } from '@/state/alarm-sync';
 import { useStore } from '@/state/store';
+import { previewRing, RingWarning } from '@/components/journal/ring-warning';
+import { useRingChecks } from '@/state/ring-checks';
 import { Text } from '@/components/journal/text';
 import { useScreen } from '@/components/journal/screen';
 
@@ -133,10 +135,15 @@ export default function AlarmsScreen() {
   const next = queue.upcoming[0];
   const ends = coverageEnds(queue);
   const note = [styles.note, { color: paper.ink2 }];
+  const ring = useRingChecks();
+  const preview = previewRing();
+  const checks = preview?.checks ?? ring.checks;
 
   return (
     <Page paper={paper} title="Alarms" current="alarms">
       <View style={styles.body}>
+        {/* Android: if the phone won't show a ringing alarm or its Stop button, that comes first. */}
+        {checks && <RingWarning paper={paper} checks={checks} open={ring.open} look={preview?.look} />}
         {settings.rules.map((rule, i) => (
           <AlarmCard key={rule.id} rule={rule} index={i} paper={paper} />
         ))}

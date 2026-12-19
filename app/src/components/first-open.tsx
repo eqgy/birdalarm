@@ -24,6 +24,8 @@ import { useDayPaper } from '@/components/journal/use-day-paper';
 import { Press, Toggle } from '@/components/ui';
 import { birdById, focusOf, photoFor, REGION_NAMES } from '@/data/birds';
 import { useStore } from '@/state/store';
+import { previewRing, RingWarning } from '@/components/journal/ring-warning';
+import { missingChecks, useRingChecks } from '@/state/ring-checks';
 
 const STEPS = ['when', 'snooze', 'reading', 'where'];
 /** The page after the four steps. */
@@ -392,9 +394,11 @@ function Where({ paper, onChosen }: { paper: Paper; onChosen: () => void }) {
 function AllSet({ paper, width }: { paper: Paper; width: number }) {
   const { queue } = useStore();
   const next = queue.upcoming[0];
+  const ring = useRingChecks();
+  const checks = previewRing()?.checks ?? ring.checks;
   return (
     <>
-      <Text maxFontSizeMultiplier={1.3} accessibilityRole="header" style={[styles.allSet, { color: paper.ink }]}>you’re all set</Text>
+      <Text maxFontSizeMultiplier={1.3} accessibilityRole="header" style={[styles.allSet, { color: paper.ink }]}>{missingChecks(checks).length ? 'almost set' : 'you’re all set'}</Text>
       <View style={styles.perch}>
         <BirdFigure shape={SPARROW} length={190} color={paper.ink} />
         <View style={[styles.wire, { backgroundColor: paper.ink2 }]} />
@@ -402,9 +406,16 @@ function AllSet({ paper, width }: { paper: Paper; width: number }) {
       {next ? (
         <>
           <NextTicket fireAt={next.fireAt} paper={paper} width={width} />
-          <Text style={[styles.aside, { color: paper.ink2 }]}>
-            {Platform.OS === 'android' ? 'say yes if your phone asks to send notifications' : 'your phone will ask to allow alarms'}
-          </Text>
+          {checks && missingChecks(checks).length > 0 ? (
+            // Android: make sure the alarm will be able to show itself and its Stop button.
+            <View style={{ marginTop: 24 }}>
+              <RingWarning paper={paper} checks={checks} open={ring.open} look={3} />
+            </View>
+          ) : (
+            <Text style={[styles.aside, { color: paper.ink2 }]}>
+              {Platform.OS === 'android' ? 'say yes if your phone asks to send notifications' : 'your phone will ask to allow alarms'}
+            </Text>
+          )}
         </>
       ) : (
         <Text style={[styles.aside, { color: paper.ink2 }]}>no alarm yet. you can add one on the Alarms page.</Text>

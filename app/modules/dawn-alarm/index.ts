@@ -34,6 +34,20 @@ interface DawnAlarmNative {
   snoozes(): Promise<{ alarmId: string; count: number }>;
   /** Android only: what the home screen widgets show (see src/state/widget-sync.ts). */
   setWidget?(json: string): Promise<void>;
+  /** Android only: whether a ringing alarm can be seen and stopped. */
+  ringChecks?(): Promise<RingChecks>;
+  /** Android only: opens the phone's settings page for one check. */
+  openRingSettings?(which: keyof RingChecks): Promise<void>;
+}
+
+/** What a ringing alarm needs on Android to show itself and its Stop button. */
+export interface RingChecks {
+  /** Notifications on, including the "Ringing alarm" channel: the Stop button lives there. */
+  notifications: boolean;
+  /** Full-screen alerts allowed: the ringing screen takes over the lock screen. */
+  fullScreen: boolean;
+  /** Alarms & reminders allowed: it rings at the exact minute. */
+  exactAlarms: boolean;
 }
 
 export const DawnAlarm = requireOptionalNativeModule<DawnAlarmNative>('DawnAlarm');
