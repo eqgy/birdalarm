@@ -10,8 +10,11 @@ package expo.modules.dawnalarm
 import android.Manifest
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.exception.Exceptions
@@ -90,6 +93,51 @@ class DawnAlarmModule : Module() {
     AsyncFunction("cancelAll") { ->
       AlarmStore.all(context).forEach { AlarmScheduler.cancel(context, it.key) }
     }
+
+    // Whether a ringing alarm can be seen and stopped: notifications on (so the Stop button shows)
+    // and full-screen alerts allowed (so the ringing screen takes over the lock screen).
+    AsyncFunction("ringChecks") { ->
+      ringChecks()
+    }
+
+    // Opens the phone's own settings page for one of the checks above.
+    AsyncFunction("openRingSettings") { which: String ->
+      val pkg = context.packageName
+      val intent = when {
+        which == "fullScreen" && Build.VERSION.SDK_INT >= 34 ->
+          Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:$pkg"))
+        which == "fullScreen" ->
+          Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, pkg)
+            .putExtra(Settings.EXTRA_CHANNEL_ID, RingingService.RINGING_CHANNEL)
+        else -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg)
+      }
+      try {
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+      } catch (e: Exception) {
+        // Some phones lack the exact page; the app's own settings page always exists.
+        context.startActivity(
+          Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+      }
+    }
+  }
+
+  private fun ringChecks(): Map<String, Boolean> {
+    val manager = context.getSystemService(NotificationManager::class.java)
+    // Make the channel now, so turning it down in settings is something we can see.
+    RingingService.ringingChannel(context)
+    val channel = manager.getNotificationChannel(RingingService.RINGING_CHANNEL)
+    val channelOn = channel == null || channel.importance != NotificationManager.IMPORTANCE_NONE
+    // Below "high", Android shows the alarm as a quiet line in the shade instead of the ringing screen.
+    val channelLoud = channel == null || channel.importance >= NotificationManager.IMPORTANCE_HIGH
+    val notifications = mayNotify() && manager.areNotificationsEnabled() && channelOn
+    val fullScreen = (Build.VERSION.SDK_INT < 34 || manager.canUseFullScreenIntent()) && channelLoud
+    return mapOf(
+      "notifications" to notifications,
+      "fullScreen" to fullScreen,
+      "exactAlarms" to AlarmScheduler.canScheduleExact(context),
+    )
   }
 
   private fun AlarmRequest.toPlan() = AlarmPlan(
