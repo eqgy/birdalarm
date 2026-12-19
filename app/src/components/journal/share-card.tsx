@@ -55,7 +55,7 @@ function Card({ ref, bird, paper }: { ref: Ref<ViewInstance>; bird: ShareBird; p
   );
   return (
     // No background colour anywhere on this view: whatever isn't paper stays see-through.
-    <View ref={ref} collapsable={false} style={{ width: CARD_W, padding: PAD }}>
+    <View ref={ref} collapsable={Platform.OS === 'web' ? undefined : false} style={{ width: CARD_W, padding: PAD }}>
       <View style={{ width: SHEET_W, height: H, transform: [{ rotate: '-2deg' }] }}>
         <Svg style={{ position: 'absolute', left: -PAD, top: -PAD }} width={SHEET_W + 2 * PAD} height={H + 2 * PAD} viewBox={`${-PAD} ${-PAD} ${SHEET_W + 2 * PAD} ${H + 2 * PAD}`}>
           <Path d={toPath(outline, 0, 6)} fill="rgba(40,28,16,0.10)" />

@@ -27,6 +27,8 @@ import { useStore } from '@/state/store';
 import { FocusImage } from '@/components/journal/focus-image';
 import { previewRing, RingWarning } from '@/components/journal/ring-warning';
 import { missingChecks, useRingChecks } from '@/state/ring-checks';
+import { previewVariant } from '@/components/journal/preview-variant';
+import { SetupFlow, type SetupLook } from '@/components/setup-flow';
 
 const STEPS = ['when', 'snooze', 'reading', 'where'];
 /** The page after the four steps. */
@@ -34,8 +36,12 @@ const DONE = STEPS.length;
 
 export function FirstOpen() {
   const { ready, settings } = useStore();
-  if (!ready || settings.regionConfirmed) return null;
-  return <Pages />;
+  const [finished, setFinished] = useState(false);
+  // On web, ?setup=N shows the pages again whatever's saved, to compare looks.
+  const look = previewVariant('setup', 1);
+  const forced = previewVariant('setup', -1) >= 0;
+  if (!ready || finished || (settings.regionConfirmed && !forced)) return null;
+  return look === 0 ? <Pages /> : <SetupFlow look={look as SetupLook} onDone={() => setFinished(true)} />;
 }
 
 function Pages() {
@@ -167,8 +173,8 @@ function Card({ paper, children }: { paper: Paper; children: ReactNode }) {
 }
 
 /** Whether this phone tells the time with AM and PM. */
-const twelveHour = () => !new Date(2000, 0, 1, 13).toLocaleTimeString(undefined, { hour: 'numeric' }).includes('13');
-const pad = (n: number) => String(n).padStart(2, '0');
+export const twelveHour = () => !new Date(2000, 0, 1, 13).toLocaleTimeString(undefined, { hour: 'numeric' }).includes('13');
+export const pad = (n: number) => String(n).padStart(2, '0');
 
 function useMainAlarm() {
   const { settings, updateRule } = useStore();
@@ -322,7 +328,7 @@ function Reading({ paper }: { paper: Paper }) {
 }
 
 /** Birds you're likely to have heard, to show what "your region" means. */
-const NEIGHBOURS: Record<string, { id: string; name: string }[]> = {
+export const NEIGHBOURS: Record<string, { id: string; name: string }[]> = {
   'north-america': [
     { id: 'northern-cardinal', name: 'cardinal' },
     { id: 'american-robin', name: 'robin' },
