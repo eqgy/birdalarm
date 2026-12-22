@@ -26,6 +26,7 @@ import { previewVariant } from '@/components/journal/preview-variant';
 import { useRingChecks } from '@/state/ring-checks';
 import { Text } from '@/components/journal/text';
 import { useScreen } from '@/components/journal/screen';
+import { ALARM_LINE, ALARM_LINES, isBedtime, useVisitLine } from '@/data/footer-lines';
 
 /** "Weekdays", "Weekends", "Every day", or "Mon, Wed, Fri". */
 function daysLabel(days: number[]) {
@@ -133,6 +134,7 @@ function AlarmCard({ rule, index, paper }: { rule: AlarmRule; index: number; pap
 
 export default function AlarmsScreen() {
   const { settings, queue, addRule, update, updateRule, alarmSync, retryAlarmSync } = useStore();
+  const dayLine = useVisitLine('alarms', ALARM_LINES.length);
   const paper = useDayPaper();
   const { width } = useScreen();
   // ?empty=N in the web preview shows the empty state, look N.
@@ -219,7 +221,7 @@ export default function AlarmsScreen() {
         {settings.snoozeMinutes > 0 && (
           <SideButtonChoice paper={paper} snoozes={settings.stopSnoozes} onChange={(stopSnoozes) => update({ stopSnoozes })} width={Math.min(width, 560) - 2 * MARGIN - 40} />
         )}
-        <Signature paper={paper} />
+        <Signature paper={paper} line={isBedtime(new Date(), queue.upcoming[0]?.fireAt) ? ALARM_LINE : ALARM_LINES[dayLine]} />
       </Folder>
     </Page>
   );

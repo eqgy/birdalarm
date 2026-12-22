@@ -20,6 +20,7 @@ import { useStore } from '@/state/store';
 import { Text } from '@/components/journal/text';
 import { useScreen } from '@/components/journal/screen';
 import { FocusImage } from '@/components/journal/focus-image';
+import { birdsLine } from '@/data/footer-lines';
 
 const SIDE = 20;
 const GAP = 14;
@@ -289,7 +290,7 @@ export default function LibraryScreen() {
             )}
           </View>
         ))}
-        <Signature paper={paper} />
+        <Signature paper={paper} line={birdsLine(settings.met.length)} />
       </View>
     </Page>
     {changed && (
