@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
+import { wallClock } from '@shared/queue';
 import type { ScheduledAlarm } from '@shared/types';
 
 import { birdById, recordingFor } from '@/data/birds';
@@ -44,6 +45,7 @@ export function useAlarmSync(upcoming: ScheduledAlarm[], ready: boolean, snoozeM
       upcoming.map((a) => ({
         id: a.id,
         fireAt: a.fireAt,
+        ...wallClock(a),
         // The alarm's title is the bird's name, so you see who's singing when it rings. In guess
         // mode it gives nothing away: no name, and no id to find a photo with.
         title: guess ? 'Who is this?' : (birdById(a.birdId)?.commonName ?? 'Good morning'),

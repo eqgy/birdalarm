@@ -33,8 +33,13 @@ struct DawnAlarmMetadata: AlarmMetadata {
 
 struct AlarmRequest: Record {
   @Field var id: String = ""
-  /// Epoch milliseconds.
-  @Field var fireAt: Double = 0
+  /// The date and time on the phone's clock (month 1-12, hour 0-23). The alarm is set from these,
+  /// in the phone's own time zone, never from a timestamp worked out elsewhere.
+  @Field var year: Int = 0
+  @Field var month: Int = 0
+  @Field var day: Int = 0
+  @Field var hour: Int = 0
+  @Field var minute: Int = 0
   /// Title shown on the Lock Screen and in the Dynamic Island.
   @Field var title: String = "Good morning"
   /// Exact filename of a sound in the app bundle, e.g. "american-robin.caf". Nil = system sound.
@@ -73,6 +78,11 @@ public class DawnAlarmModule: Module {
   public func definition() -> ModuleDefinition {
     Name("DawnAlarm")
 
+    // The first launch of a new build clears whatever an older build left on the phone.
+    OnCreate {
+      Self.cancelAlarmsFromOtherBuilds()
+    }
+
     /// "notDetermined" | "authorized" | "denied"
     AsyncFunction("authorizationStatus") { () -> String in
       Self.stateName(AlarmManager.shared.authorizationState)
@@ -104,7 +114,10 @@ public class DawnAlarmModule: Module {
       var failed = 0
       var firstFailure = ""
       for request in alarms {
-        let date = Date(timeIntervalSince1970: request.fireAt / 1000)
+        guard let date = Self.localDate(request) else {
+          failed += 1
+          continue
+        }
         guard date > now else { continue }
         do {
           try await Self.schedule(request, at: date)
@@ -146,6 +159,8 @@ public class DawnAlarmModule: Module {
       let id = uuid(for: "timer:" + timer.id)
       try? AlarmManager.shared.cancel(id: id)
       try await DawnScheduler.scheduleTimer(id: id, request: timer)
+      let timers = UserDefaults.standard.stringArray(forKey: Self.timersKey) ?? []
+      UserDefaults.standard.set(Array(Set(timers + [id.uuidString])), forKey: Self.timersKey)
     }
 
     AsyncFunction("cancelTimer") { (id: String) in
@@ -157,6 +172,39 @@ public class DawnAlarmModule: Module {
         try? AlarmManager.shared.cancel(id: existing.id)
       }
     }
+  }
+
+  private static let buildKey = "dawnAlarmBuild"
+  private static let timersKey = "dawnAlarmTimers"
+
+  /// iOS keeps alarms across app updates, so an older build's alarms would still ring. When the
+  /// version or build number changes, cancel them all. One that's ringing right now is left to be
+  /// stopped by hand, and so is a running timer. The app then sets its alarms afresh.
+  private static func cancelAlarmsFromOtherBuilds() {
+    let info = Bundle.main.infoDictionary
+    let build = "\(info?["CFBundleShortVersionString"] ?? "")-\(info?["CFBundleVersion"] ?? "")"
+    guard UserDefaults.standard.string(forKey: buildKey) != build else { return }
+    let timers = Set(UserDefaults.standard.stringArray(forKey: timersKey) ?? [])
+    do {
+      for alarm in try AlarmManager.shared.alarms
+      where alarm.state != .alerting && !timers.contains(alarm.id.uuidString) {
+        try AlarmManager.shared.cancel(id: alarm.id)
+      }
+      UserDefaults.standard.set(build, forKey: buildKey)
+    } catch {
+      // Left unmarked, so the next launch tries again.
+    }
+  }
+
+  /// When the phone's clock next reads this date and time. A time skipped by spring-forward comes
+  /// out an hour later; one that happens twice in the autumn is the first.
+  private static func localDate(_ request: AlarmRequest) -> Date? {
+    guard request.year > 0 else { return nil }
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = .current
+    return calendar.date(from: DateComponents(
+      year: request.year, month: request.month, day: request.day,
+      hour: request.hour, minute: request.minute))
   }
 
   private static func schedule(_ request: AlarmRequest, at date: Date) async throws {

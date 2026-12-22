@@ -9,8 +9,14 @@ export type AlarmAuthorization = 'notDetermined' | 'authorized' | 'denied';
 
 export interface AlarmRequest {
   id: string;
-  /** Epoch milliseconds. */
+  /** Epoch milliseconds. Android schedules from this. */
   fireAt: number;
+  /** The date and time on the phone's clock (month 1-12, hour 0-23). iPhone schedules from these. */
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
   title: string;
   /** The bird dealt to this morning, for the Live Activity. */
   birdName?: string;
