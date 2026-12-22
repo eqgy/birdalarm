@@ -159,8 +159,6 @@ public class DawnAlarmModule: Module {
       let id = uuid(for: "timer:" + timer.id)
       try? AlarmManager.shared.cancel(id: id)
       try await DawnScheduler.scheduleTimer(id: id, request: timer)
-      let timers = UserDefaults.standard.stringArray(forKey: Self.timersKey) ?? []
-      UserDefaults.standard.set(Array(Set(timers + [id.uuidString])), forKey: Self.timersKey)
     }
 
     AsyncFunction("cancelTimer") { (id: String) in
@@ -175,19 +173,18 @@ public class DawnAlarmModule: Module {
   }
 
   private static let buildKey = "dawnAlarmBuild"
-  private static let timersKey = "dawnAlarmTimers"
 
   /// iOS keeps alarms across app updates, so an older build's alarms would still ring. When the
-  /// version or build number changes, cancel them all. One that's ringing right now is left to be
-  /// stopped by hand, and so is a running timer. The app then sets its alarms afresh.
+  /// version or build number changes, cancel them all. One that's ringing or counting down (a snooze or a
+  /// timer) is left alone: this launch may be from pressing Snooze on it. The app then sets its
+  /// alarms afresh.
   private static func cancelAlarmsFromOtherBuilds() {
     let info = Bundle.main.infoDictionary
     let build = "\(info?["CFBundleShortVersionString"] ?? "")-\(info?["CFBundleVersion"] ?? "")"
     guard UserDefaults.standard.string(forKey: buildKey) != build else { return }
-    let timers = Set(UserDefaults.standard.stringArray(forKey: timersKey) ?? [])
     do {
       for alarm in try AlarmManager.shared.alarms
-      where alarm.state != .alerting && !timers.contains(alarm.id.uuidString) {
+      where alarm.state != .alerting && alarm.state != .countdown {
         try AlarmManager.shared.cancel(id: alarm.id)
       }
       UserDefaults.standard.set(build, forKey: buildKey)
