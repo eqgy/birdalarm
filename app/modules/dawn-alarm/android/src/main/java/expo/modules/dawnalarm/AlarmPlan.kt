@@ -19,6 +19,8 @@ data class AlarmPlan(
   /** Whether the volume buttons snooze and "I'm up" is how you turn it off. */
   val stopSnoozes: Boolean,
   val isSnooze: Boolean = false,
+  /** A timer, not a morning: re-setting alarms leaves it alone, and it has no snooze. */
+  val isTimer: Boolean = false,
 ) {
   /** A snooze is kept apart from the morning it came from, so re-setting alarms leaves it alone. */
   val key: String get() = if (isSnooze) snoozeKey(morning) else morning
@@ -33,6 +35,7 @@ data class AlarmPlan(
     .put("snoozeMinutes", snoozeMinutes)
     .put("stopSnoozes", stopSnoozes)
     .put("isSnooze", isSnooze)
+    .put("isTimer", isTimer)
 
   companion object {
     fun snoozeKey(morning: String) = "$morning#snooze"
@@ -47,6 +50,7 @@ data class AlarmPlan(
       snoozeMinutes = o.optInt("snoozeMinutes"),
       stopSnoozes = o.optBoolean("stopSnoozes"),
       isSnooze = o.optBoolean("isSnooze"),
+      isTimer = o.optBoolean("isTimer"),
     )
   }
 }

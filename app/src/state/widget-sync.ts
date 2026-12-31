@@ -16,6 +16,8 @@ import { AppState } from 'react-native';
 import { dayNumber } from '@shared/daily';
 import type { QueueState } from '@shared/queue';
 
+import type { TimerItem } from './store';
+
 import { birdOfDay, localDateKey, photoFor, type LibraryBird } from '@/data/birds';
 import { sunsetMs } from '@/data/sun';
 import { clueFor } from '@/data/teasers';
@@ -26,7 +28,7 @@ import { DawnAlarm } from '../../modules/dawn-alarm';
 export const APP_GROUP = 'group.io.github.dawnchorus.app';
 const storage = new ExtensionStorage(APP_GROUP);
 
-function write(queue: QueueState, library: LibraryBird[], blocked: string[], region: string | undefined, guess: boolean, revealed: string | undefined) {
+function write(queue: QueueState, library: LibraryBird[], blocked: string[], region: string | undefined, guess: boolean, revealed: string | undefined, timers: TimerItem[] = []) {
   const alarms = [...queue.fired.slice(-5), ...queue.upcoming];
   const days = Array.from({ length: 8 }, (_, i) => {
     const date = new Date();
@@ -57,6 +59,8 @@ function write(queue: QueueState, library: LibraryBird[], blocked: string[], reg
     opened: localDateKey(),
     days,
     alarms: queue.upcoming.slice(0, 20).map((a) => Math.round(a.fireAt / 1000)),
+    // The timer that ends soonest, while one runs: the iPhone widget counts it down.
+    timer: running(timers),
   });
   try {
     storage.set('widget', json);
@@ -64,6 +68,12 @@ function write(queue: QueueState, library: LibraryBird[], blocked: string[], reg
   } catch {}
   // Only the Android module has this.
   DawnAlarm?.setWidget?.(json).catch(() => {});
+}
+
+function running(timers: TimerItem[]) {
+  const now = Date.now();
+  const next = timers.filter((t) => t.endsAt && t.endsAt > now).sort((a, b) => a.endsAt! - b.endsAt!)[0];
+  return next ? { label: next.label, ends: Math.round(next.endsAt! / 1000) } : undefined;
 }
 
 export function useWidgetSync(
@@ -74,12 +84,13 @@ export function useWidgetSync(
   ready: boolean,
   guess: boolean,
   revealed: string | undefined,
+  timers: TimerItem[] = [],
 ) {
-  const sig = `${guess}|${revealed}|${library.length}|${blocked.join(',')}|${region}|${queue.upcoming.map((a) => `${a.localDate}@${a.fireAt}`).join(',')}|${queue.fired.length}`;
+  const sig = `${guess}|${revealed}|${library.length}|${blocked.join(',')}|${region}|${queue.upcoming.map((a) => `${a.localDate}@${a.fireAt}`).join(',')}|${queue.fired.length}|${timers.map((t) => `${t.label}@${t.endsAt ?? ''}`).join(',')}`;
 
   // Whenever the alarms or settings change...
   useEffect(() => {
-    if (ready && library.length) write(queue, library, blocked, region, guess, revealed);
+    if (ready && library.length) write(queue, library, blocked, region, guess, revealed, timers);
     // `sig` captures everything the payload depends on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sig, ready]);
@@ -87,8 +98,8 @@ export function useWidgetSync(
   // ...and every time the app comes to the front, so "opened today" and the days stay fresh.
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active' && ready && library.length) write(queue, library, blocked, region, guess, revealed);
+      if (state === 'active' && ready && library.length) write(queue, library, blocked, region, guess, revealed, timers);
     });
     return () => sub.remove();
-  }, [queue, library, blocked, region, ready, guess, revealed]);
+  }, [queue, library, blocked, region, ready, guess, revealed, timers]);
 }

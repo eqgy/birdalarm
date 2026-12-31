@@ -201,3 +201,35 @@ export function birdOfDay(localDate: string, library: LibraryBird[], blocked: re
 export type Focus = { focusX?: number; focusY?: number };
 export const focusOf = (f?: Focus) =>
   ({ left: `${Math.round((f?.focusX ?? 0.5) * 100)}%`, top: `${Math.round((f?.focusY ?? 0.5) * 100)}%` }) as const;
+
+/**
+ * Where in the frame the bird's head goes: centred across, a bit above the middle so the body
+ * fits below it. The same rule is used by the Android widgets (BirdArt.kt) and the iPhone widget
+ * photos (pipeline/make_widget_photos.py).
+ */
+export const HEAD_AT = { x: 0.5, y: 0.38 };
+
+/**
+ * How far along to slide a photo that's cropped to fill a frame (CSS object-position), so the
+ * focus point lands at HEAD_AT, or as near as it can without leaving a gap.
+ * `photoShape` and `frameShape` are height divided by width.
+ */
+export function cropPosition(f: Focus | undefined, photoShape: number, frameShape: number) {
+  const fx = f?.focusX ?? 0.5;
+  const fy = f?.focusY ?? 0.5;
+  // How much bigger than the frame the scaled photo is, along the side that spills over.
+  const tall = photoShape > frameShape;
+  const r = tall ? photoShape / frameShape : frameShape / photoShape;
+  const slide = (focus: number, target: number) => (r <= 1.001 ? 0.5 : Math.min(1, Math.max(0, (focus * r - target) / (r - 1))));
+  const pct = (v: number) => `${Math.round(v * 1000) / 10}%`;
+  return {
+    left: pct(tall ? 0.5 : slide(fx, HEAD_AT.x)),
+    top: pct(tall ? slide(fy, HEAD_AT.y) : 0.5),
+  } as const;
+}
+
+const SHAPE_BY_SOURCE = new Map<number, number>(
+  Object.entries(PHOTO_FILES).flatMap(([id, src]) => (PHOTO_SHAPES[id] ? [[src, PHOTO_SHAPES[id]!] as [number, number]] : [])),
+);
+/** Height divided by width of a bundled bird photo, if it's one of the library photos. */
+export const shapeOfSource = (source: number) => SHAPE_BY_SOURCE.get(source);

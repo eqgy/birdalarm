@@ -10,7 +10,7 @@
  * The headers and bodies are siblings in the scroll view, so a folder's body covers the bottom
  * of its own tab's lip, and a folder still in the pile covers the one before it.
  */
-import { Image } from 'expo-image';
+
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode } from 'react';
 import { Animated, ScrollView, StyleSheet, View } from 'react-native';
@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { Press } from '@/components/ui';
-import { type Focus, focusOf } from '@/data/birds';
+import { type Focus } from '@/data/birds';
 
 import { DashedRule, Dots, Hand, LabelTape, MaskingTape, Postmark, RubberStamp, TICKET_CREAM, TicketShape } from './bits';
 import { FONT, ICONS, rgba, type Paper } from './paper';
@@ -28,6 +28,7 @@ import { PaperTexture } from './texture';
 import { FOLD, MARGIN } from './top-bar';
 import { Text } from './text';
 import { useScreen } from '@/components/journal/screen';
+import { FocusImage } from '@/components/journal/focus-image';
 
 export const HEADER_H = 64;
 export const PILE_STEP = 22;
@@ -53,9 +54,13 @@ function tabLefts(width: number, margin: number) {
 export const pileTop = (i: number, count: number, viewH: number, lift: number) =>
   viewH - HEADER_H - (count - 1 - i) * PILE_STEP - lift;
 
+/** A tab that stands out from the plain folder colour: its own fill, label ink, outline, or a taped label. */
+export type TabLook = { tab?: string; ink?: string; edge?: string; tape?: { color: string; ink: string } };
+
 export function FolderHeader({
-  index, count, label, bg, paper, width, margin, fold, lift, viewH, naturalY, scrollY, onPress,
+  index, count, label, bg, paper, width, margin, fold, lift, viewH, naturalY, scrollY, onPress, look,
 }: {
+  look?: TabLook;
   index: number;
   count: number;
   label: string;
@@ -82,7 +87,7 @@ export function FolderHeader({
   return (
     <Animated.View
       style={{ height: HEADER_H, marginTop: index ? -TUCK : 0, transform: [{ translateY: stick }, { rotate: TILT[index]! }], transformOrigin: '50% 100%' }}>
-      <FolderTop index={index} label={label} bg={bg} paper={paper} width={width} margin={margin} fold={fold} lipBottom={-(18 + lift)} onPress={onPress} />
+      <FolderTop index={index} label={label} bg={bg} paper={paper} width={width} margin={margin} fold={fold} lipBottom={-(18 + lift)} onPress={onPress} look={look} />
     </Animated.View>
   );
 }
@@ -91,23 +96,26 @@ export function FolderHeader({
  * A folder's top edge and its labelled tab. No shadow: a shadow cast up onto the folder above
  * reads as a gap between them.
  */
-function FolderTop({ index, label, bg, paper, width, margin, fold, lipBottom, onPress, accessibilityLabel }: {
+function FolderTop({ index, label, bg, paper, width, margin, fold, lipBottom, onPress, accessibilityLabel, look }: {
   index: number; label: string; bg: string; paper: Paper; width: number; margin: number; fold: number;
-  lipBottom: number; onPress?: () => void; accessibilityLabel?: string;
+  lipBottom: number; onPress?: () => void; accessibilityLabel?: string; look?: TabLook;
 }) {
   const [tl, tr] = TAB_RADIUS[index]!;
   const [ll, lr] = LIP_RADIUS[index]!;
   const lip = fold ? { borderTopLeftRadius: ll, borderTopRightRadius: lr } : { borderTopLeftRadius: 10, borderTopRightRadius: 10 };
   const tab = { borderTopLeftRadius: tl, borderTopRightRadius: tr };
-  const words = (
-    <>
-      <Text maxFontSizeMultiplier={1.15} numberOfLines={1} style={{ alignSelf: 'stretch', textAlign: 'center', color: paper.ink, fontFamily: FONT.hand, fontSize: 24, lineHeight: 28, transform: [{ rotate: LABEL_TILT[index]! }] }}>{label}</Text>
-    </>
+  const words = look?.tape ? (
+    <View style={{ transform: [{ rotate: LABEL_TILT[index]! }] }} pointerEvents="none">
+      <LabelTape color={look.tape.color} ink={look.tape.ink} height={26} size={12} tight label={label.toUpperCase()} />
+    </View>
+  ) : (
+    <Text maxFontSizeMultiplier={1.15} numberOfLines={1} style={{ alignSelf: 'stretch', textAlign: 'center', color: look?.ink ?? paper.ink, fontFamily: FONT.hand, fontSize: 24, lineHeight: 28, transform: [{ rotate: LABEL_TILT[index]! }] }}>{label}</Text>
   );
+  const edge = look?.edge ? { borderWidth: 2, borderBottomWidth: 0, borderColor: look.edge } : undefined;
   return (
     <>
       <View style={[styles.lip, lip, { left: fold, right: fold, bottom: lipBottom, backgroundColor: bg }]} />
-      <View style={[styles.tab, tab, { left: tabLefts(width, margin)[index], width: TAB_W[index], backgroundColor: bg }]}>
+      <View style={[styles.tab, tab, edge, { left: tabLefts(width, margin)[index], width: TAB_W[index], backgroundColor: look?.tab ?? bg }]}>
         {onPress ? (
           <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? `${label} folder`} hitSlop={6} style={[StyleSheet.absoluteFill, tab, styles.tabInner]}>
             {words}
@@ -126,7 +134,8 @@ function FolderTop({ index, label, bg, paper, width, margin, fold, lipBottom, on
  * The copy of a folder's tab that collects under the top bar, the way the tabs wait at the bottom.
  * It sits over the page, rides up with the real tab for the last stretch, then stays.
  */
-export function PinnedFolder({ index, label, bg, paper, width, margin, fold, top, naturalY, scrollY, onPress }: {
+export function PinnedFolder({ index, label, bg, paper, width, margin, fold, top, naturalY, scrollY, onPress, look }: {
+  look?: TabLook;
   index: number; label: string; bg: string; paper: Paper; width: number; margin: number; fold: number;
   /** Where this tab comes to rest on screen. */
   top: number;
@@ -154,7 +163,7 @@ export function PinnedFolder({ index, label, bg, paper, width, margin, fold, top
         </View>
       )}
       {/* Neighbouring lips tilt opposite ways, so each reaches well under the next or the page peeks through at one end. */}
-      <FolderTop index={index} label={label} bg={bg} paper={paper} width={width} margin={margin} fold={fold} lipBottom={-14} onPress={onPress} accessibilityLabel={`Back to ${label}`} />
+      <FolderTop index={index} label={label} bg={bg} paper={paper} width={width} margin={margin} fold={fold} lipBottom={-14} onPress={onPress} accessibilityLabel={`Back to ${label}`} look={look} />
     </Animated.View>
     </>
   );
@@ -379,7 +388,7 @@ export function LocationPage({ paper, folderBg, birdId, name, habitat, months, m
               transform: [{ rotate: '4deg' }],
             }}>
             <View style={{ height: 66, backgroundColor: '#D9D1C0', overflow: 'hidden' }}>
-              {photo && <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={focusOf(focus)} />}
+              {photo && <FocusImage source={photo} style={StyleSheet.absoluteFill} focus={focus} />}
             </View>
             <Text maxFontSizeMultiplier={1.15} numberOfLines={2} style={[styles.mono, { marginTop: 4, color: '#27221C', fontSize: 6.5, lineHeight: 8, letterSpacing: 0.6, textAlign: 'center' }]}>
               {name.toUpperCase()}
@@ -415,7 +424,7 @@ function Snapshot({ source, focus, name, paper, onPress }: { source?: number; fo
     <>
       <View style={{ aspectRatio: 1, padding: 4, backgroundColor: paper.dark ? '#E2DDD3' : '#FFFFFF', boxShadow: `0 1px 3px ${paper.shadowStrong}` }}>
         <View style={{ flex: 1, backgroundColor: '#D9D1C0', overflow: 'hidden' }}>
-          {source && <Image source={source} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={focusOf(focus)} transition={300} />}
+          {source && <FocusImage source={source} style={StyleSheet.absoluteFill} focus={focus} transition={300} />}
         </View>
       </View>
       <Text numberOfLines={2} style={{ marginTop: 6, color: paper.ink, fontFamily: FONT.sans, fontSize: 12, lineHeight: 16, textAlign: 'center', textDecorationLine: onPress ? 'underline' : 'none' }}>
@@ -523,7 +532,7 @@ export function VisualPage({ paper, name, marks, plumage, photo, focus, lookalik
               {mates.map((m) => (
                 <Press key={m.id} onPress={m.open} accessibilityRole="link" accessibilityLabel={`Open the ${m.name}`} style={{ width: 68, alignItems: 'center' }}>
                   <View style={{ width: 56, height: 56, borderRadius: 28, overflow: 'hidden', backgroundColor: '#D9D1C0', borderWidth: 2, borderColor: paper.card }}>
-                    {m.photo && <Image source={m.photo} style={{ flex: 1 }} contentFit="cover" contentPosition={focusOf(m.focus)} transition={300} />}
+                    {m.photo && <FocusImage source={m.photo} style={{ flex: 1 }} focus={m.focus} transition={300} />}
                   </View>
                   <Text numberOfLines={2} style={{ marginTop: 6, color: paper.ink, fontFamily: FONT.sans, fontSize: 12, lineHeight: 15, textAlign: 'center' }}>{m.name}</Text>
                 </Press>

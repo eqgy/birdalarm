@@ -4,7 +4,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { Press } from '@/components/ui';
 
-import { TICKET_CREAM, TicketShape } from './bits';
+import { LabelTape, TICKET_CREAM, TicketShape } from './bits';
 import { FONT, ICONS, type Paper } from './paper';
 import { Text } from './text';
 
@@ -12,7 +12,6 @@ const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 export const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 export const SNOOZE_OPTIONS = [0, 5, 9, 15];
 /** What you can hit without looking on iPhone. Whether they snooze or stop is a setting there. */
-export const STOPPERS = 'Stop and the side button';
 /** On Android the buttons on the side always turn the alarm off, so there's no setting for it. */
 export const SIDE_BUTTONS_STOP = Platform.OS === 'android';
 
@@ -95,6 +94,48 @@ export function NextTicket({ fireAt, bird, paper, width }: { fireAt: number; bir
   );
 }
 
+/**
+ * In place of the ticket when no alarm will ring. Three looks to compare with ?empty=1|2|3 (3 is the default):
+ *   1 Just a handwritten line.
+ *   2 A faded ticket with no day or time on it.
+ *   3 The faded ticket, with a button that turns your first alarm on.
+ */
+export function EmptyTicket({ paper, width, look, fix }: {
+  paper: Paper;
+  width: number;
+  look: number;
+  /** Turns the first alarm on, with weekdays if it has no days. Shown in look 3. */
+  fix?: { label: string; onPress: () => void };
+}) {
+  const grey = '#655D52';
+  const line = 'No alarm will ring. Turn one on and pick at least one day.';
+  if (look === 1) return <Text style={[styles.emptyLine, { color: paper.ink2 }]}>{line.toLowerCase()}</Text>;
+  return (
+    <>
+      <View style={[styles.ticket, { opacity: 0.6 }]} accessible accessibilityLabel={line}>
+        <TicketShape width={width} height={92} stub={96} shadow="transparent" cream={paper.dark ? '#E2DDD3' : TICKET_CREAM} />
+        <View style={styles.ticketRow}>
+          <View style={styles.ticketMain}>
+            <Text maxFontSizeMultiplier={1.15} style={[styles.mono, { color: grey }]}>NEXT WARBLE</Text>
+            <Text maxFontSizeMultiplier={1.15} numberOfLines={1} adjustsFontSizeToFit style={[styles.ticketDay, { color: grey }]}>none set</Text>
+            <Text maxFontSizeMultiplier={1.15} numberOfLines={1} adjustsFontSizeToFit style={[styles.ticketNote, { color: grey }]}>
+              turn an alarm on, pick a day
+            </Text>
+          </View>
+          <View style={styles.stub}>
+            <Text maxFontSizeMultiplier={1.15} style={[styles.stubTime, { color: grey }]}>– : –</Text>
+          </View>
+        </View>
+      </View>
+      {look === 3 && fix && (
+        <View style={{ alignItems: 'center', marginTop: 20 }}>
+          <LabelTape color={paper.dayAccent} ink="#FFFFFF" tilt="-1deg" height={38} size={13} label={fix.label} onPress={fix.onPress} />
+        </View>
+      )}
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
   stepper: { alignItems: 'center' },
   stepBtn: { width: 44, height: 30, borderRadius: 15, borderWidth: 1.5, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
@@ -110,4 +151,5 @@ const styles = StyleSheet.create({
   stub: { width: 96, alignItems: 'center', justifyContent: 'center' },
   stubTime: { marginTop: 2, color: '#1F1B16', fontFamily: FONT.serif, fontSize: 24, lineHeight: 28 },
   mono: { fontFamily: FONT.mono, fontSize: 10, lineHeight: 13, letterSpacing: 1.4 },
+  emptyLine: { marginTop: 26, fontFamily: FONT.hand, fontSize: 22, lineHeight: 25, textAlign: 'center' },
 });

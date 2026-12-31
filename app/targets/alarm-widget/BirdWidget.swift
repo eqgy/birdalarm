@@ -42,20 +42,34 @@ struct WidgetData: Decodable {
     enum CodingKeys: String, CodingKey { case day, id, name, clue, sunset, alarm }
   }
 
+  /// A running timer: its name and when it rings (epoch seconds).
+  struct RunningTimer: Decodable {
+    let label: String
+    let ends: Double
+  }
+
   let opened: String
   let days: [Day]
+  let timer: RunningTimer?
 
   init(from decoder: Decoder) throws {
     let c = try decoder.container(keyedBy: CodingKeys.self)
     opened = try c.decodeIfPresent(String.self, forKey: .opened) ?? ""
     days = try c.decodeIfPresent([Day].self, forKey: .days) ?? []
+    timer = try? c.decodeIfPresent(RunningTimer.self, forKey: .timer)
   }
 
   init(opened: String, days: [Day]) {
-    self.opened = opened; self.days = days
+    self.opened = opened; self.days = days; self.timer = nil
   }
 
-  enum CodingKeys: String, CodingKey { case opened, days }
+  enum CodingKeys: String, CodingKey { case opened, days, timer }
+
+  /// The timer still counting down at a moment, if any.
+  func runningTimer(at date: Date) -> RunningTimer? {
+    guard let timer, Date(timeIntervalSince1970: timer.ends) > date else { return nil }
+    return timer
+  }
 
   static func load() -> WidgetData? {
     guard let json = UserDefaults(suiteName: appGroup)?.string(forKey: "widget"),
@@ -114,6 +128,7 @@ struct WidgetData: Decodable {
       if d.sunset > 0 { times.append(Date(timeIntervalSince1970: d.sunset)) }
       if d.alarm > 0 { times.append(Date(timeIntervalSince1970: d.alarm)) }
     }
+    if let timer { times.append(Date(timeIntervalSince1970: timer.ends)) }
     var midnight = Calendar.current.startOfDay(for: now)
     for _ in 0..<8 {
       guard let next = Calendar.current.date(byAdding: .day, value: 1, to: midnight) else { break }
@@ -270,6 +285,16 @@ struct BirdWidgetView: View {
     }()
     return VStack(alignment: .leading, spacing: 2) {
       Spacer()
+      if let timer = entry.data?.runningTimer(at: entry.date) {
+        // A running timer takes the words; the bird stays behind it.
+        Text(timer.label.uppercased())
+          .font(.system(size: 11, weight: .semibold)).tracking(1.2)
+          .foregroundStyle(cream.opacity(0.8))
+        Text(timerInterval: entry.date...Date(timeIntervalSince1970: timer.ends), countsDown: true)
+          .font(.system(size: 30, weight: .light, design: .serif))
+          .monospacedDigit()
+          .foregroundStyle(cream)
+      } else {
       switch mode {
       case .bird(let day, let wokeYou):
         Text(day.name)
@@ -291,6 +316,7 @@ struct BirdWidgetView: View {
           .minimumScaleFactor(0.8)
       case nil:
         Text("Warble Awake").font(.system(size: 19, design: .serif)).foregroundStyle(cream)
+      }
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)

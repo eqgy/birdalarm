@@ -66,8 +66,10 @@ internal object BirdArt {
     val scale = max(into.width() / photo.width, into.height() / photo.height)
     val width = into.width() / scale
     val height = into.height() / scale
-    val left = (photo.width - width) * focusX
-    val top = (photo.height - height) * focusY
+    // The bird's head goes centred across and a bit above the middle, as near as the photo allows
+    // (the same rule as cropPosition in app/src/data/birds.ts).
+    val left = (focusX * photo.width - 0.5f * width).coerceIn(0f, max(0f, photo.width - width))
+    val top = (focusY * photo.height - 0.38f * height).coerceIn(0f, max(0f, photo.height - height))
     val from = Rect(left.toInt(), top.toInt(), (left + width).toInt(), (top + height).toInt())
     canvas.drawBitmap(photo, from, into, paint)
   }

@@ -100,6 +100,14 @@ const BIRD_HUE: Record<string, Hue> = {
   'yellow-bellied-sapsucker': 'red', 'wood-duck': 'teal',
 };
 
+/** A colour `t` of the way from `a` to `b` (both #RRGGBB). */
+export function mixHex(a: string, b: string, t: number) {
+  const pa = parseInt(a.replace('#', ''), 16);
+  const pb = parseInt(b.replace('#', ''), 16);
+  const ch = (s: number) => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t);
+  return '#' + [16, 8, 0].map((s) => ch(s).toString(16).padStart(2, '0')).join('');
+}
+
 export function rgba(hex: string, alpha: number) {
   const n = parseInt(hex.replace('#', ''), 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;

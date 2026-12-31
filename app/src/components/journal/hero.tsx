@@ -6,13 +6,15 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { Press } from '@/components/ui';
+
+import { previewVariant } from './preview-variant';
 import { type Focus } from '@/data/birds';
 
 import { DateStamp, TICKET_CREAM } from './bits';
 import { Clipping, clippingBox } from './clipping';
 import { PlayGlyph, type Song } from './folders';
 import { FONT, type Paper } from './paper';
-import { Text } from './text';
+import { Text, useTextScale } from './text';
 
 // Above the clipping, and below it.
 const ABOVE = 12;
@@ -23,14 +25,50 @@ const BELOW = 18 - 20;
  * a tall photo gets a taller clipping if it fits.
  */
 export const areaH = (width: number, shape?: number, room?: number) =>
-  ABOVE + clippingBox(width, shape, room === undefined ? undefined : room - ABOVE - BELOW).h + BELOW;
+  ABOVE + clippingBox(width, shape, room === undefined ? undefined : room - ABOVE - BELOW).h + BELOW + (ACTS === 3 ? UNDER : 0);
+
+/**
+ * Favourite and Share sit beside the play button (?acts=): 1 round buttons along the clipping's
+ * bottom edge, 2 stacked in the gap beside the clipping, 3 plain icons in a row under it.
+ */
+const ACTS = previewVariant('acts', 1);
+/** Room the row of look 3 adds under the clipping. */
+const UNDER = 44;
+/** How big the date stamp is (?stamp=): 1 as it was, 2 smaller, 3 smallest. */
+const STAMP = [98, 80, 66][previewVariant('stamp', 2) - 1] ?? 80;
+
+const HEART = 'M12 20.3s-7.6-4.5-9.4-9.3C1.4 7.8 3.5 4.6 6.9 4.6c2.1 0 3.7 1.2 5.1 3.1 1.4-1.9 3-3.1 5.1-3.1 3.4 0 5.5 3.2 4.3 6.4-1.8 4.8-9.4 9.3-9.4 9.3z';
+const SHARE = 'M12 3.5v11.5M7.8 7.6 12 3.5l4.2 4.1M7 10.5H5.8a1.3 1.3 0 0 0-1.3 1.3v7.4a1.3 1.3 0 0 0 1.3 1.3h12.4a1.3 1.3 0 0 0 1.3-1.3v-7.4a1.3 1.3 0 0 0-1.3-1.3H17';
+
+/** A heart or share icon, as a round paper button or bare ink. */
+function Icon({ d, filled, label, onPress, paper, bare, at }: {
+  d: string; filled?: boolean; label: string; onPress: () => void; paper: Paper; bare?: boolean; at: { left: number; top: number };
+}) {
+  const size = bare ? 40 : 42;
+  return (
+    <Press
+      onPress={onPress}
+      hitSlop={6}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      depth={0.9}
+      style={[
+        { position: 'absolute', left: at.left, top: at.top, width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center' },
+        !bare && { backgroundColor: paper.dark ? '#E2DDD3' : TICKET_CREAM, borderWidth: 3, borderColor: paper.paper, boxShadow: `0 4px 10px ${paper.shadow}` },
+      ]}>
+      <Svg width={bare ? 24 : 20} height={bare ? 24 : 20} viewBox="0 0 24 24">
+        <Path d={d} fill={filled ? (bare ? paper.accent : paper.dayAccent) : 'none'} stroke={bare ? paper.accent : paper.dayAccent} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      </Svg>
+    </Press>
+  );
+}
 
 /**
  * The clipping, with the date stamp on its corner, the play button on its bottom right corner,
  * and "hear its song" written in the gap beside it with an arrow down to the button.
  */
 export function ClippingArea({
-  width, room, paper, date, birdId, name, photo, shape, focus, caption, credit, alt, ring, stampDay, stampMonth, dateLong, song, still, onZoom,
+  width, room, paper, date, birdId, name, photo, shape, focus, caption, credit, alt, ring, stampDay, stampMonth, dateLong, song, still, onZoom, fav, onFav, onShare,
 }: {
   width: number;
   /** Height the area may take, so a tall photo can use empty space on the page. */
@@ -54,7 +92,13 @@ export function ClippingArea({
   still: boolean;
   /** Opens the photo full screen. */
   onZoom: () => void;
+  fav: boolean;
+  onFav: () => void;
+  /** Left out for a bird looked up from the library. */
+  onShare?: () => void;
 }) {
+  // With large text there's no room for the note and its arrow; the button says what it does.
+  const big = useTextScale() >= 1.3;
   const { w: clipW, h: sheetH } = clippingBox(width, shape, room === undefined ? undefined : room - ABOVE - BELOW);
   const right = clipW;
   const bx = right - 4;
@@ -79,7 +123,7 @@ export function ClippingArea({
   return (
     <View style={{ height: areaH(width, shape, room), alignSelf: 'stretch' }}>
       <View style={{ position: 'absolute', left: 0, top: ABOVE, width: clipW, height: sheetH }}>
-        <Clipping date={date} birdId={birdId} width={clipW} height={sheetH} photo={photo} focus={focus} caption={caption} credit={credit} paper={paper} still={still} alt={alt} onPress={onZoom} />
+        <Clipping date={date} birdId={birdId} width={clipW} height={sheetH} photo={photo} focus={focus} caption={caption} credit={credit} paper={paper} still={still} alt={alt} onPress={onZoom} captionRoom={ACTS === 1 ? (onShare ? 140 : 88) : 30} />
       </View>
       <DateStamp
         ring={ring}
@@ -92,9 +136,10 @@ export function ClippingArea({
         outline={!paper.dark}
         speck={paper.dark ? paper.accent : TICKET_CREAM}
         accessibilityLabel={dateLong}
-        style={{ position: 'absolute', left: right - 34, top: -10, transform: [{ rotate: '8deg' }] }}
+        size={STAMP}
+        style={{ position: 'absolute', left: right - STAMP * 0.35, top: -STAMP * 0.1, transform: [{ rotate: '8deg' }] }}
       />
-      {song.available && (
+      {song.available && !big && ACTS !== 2 && (
         <>
           {/* Sits on the top of the arrow, whether it takes one line or two. */}
           <View style={{ position: 'absolute', left: right + 10, top: 60, height: 92, width: noteW, justifyContent: 'flex-end' }}>
@@ -129,6 +174,24 @@ export function ClippingArea({
         ]}>
         <PlayGlyph playing={song.playing} color={paper.onAccent} size={18} />
       </Press>
+      {ACTS === 1 && (
+        <>
+          <Icon d={HEART} filled={fav} label={fav ? 'Favorite. Tap to remove' : 'Add to favorites'} onPress={onFav} paper={paper} at={{ left: bx - 30 - (onShare ? 104 : 52), top: by - 21 }} />
+          {onShare && <Icon d={SHARE} label="Share" onPress={onShare} paper={paper} at={{ left: bx - 82, top: by - 21 }} />}
+        </>
+      )}
+      {ACTS === 2 && (
+        <>
+          <Icon d={HEART} filled={fav} label={fav ? 'Favorite. Tap to remove' : 'Add to favorites'} onPress={onFav} paper={paper} at={{ left: right + 10 + noteW / 2 - 21, top: by - (onShare ? 126 : 70) }} />
+          {onShare && <Icon d={SHARE} label="Share" onPress={onShare} paper={paper} at={{ left: right + 10 + noteW / 2 - 21, top: by - 74 }} />}
+        </>
+      )}
+      {ACTS === 3 && (
+        <>
+          <Icon bare d={HEART} filled={fav} label={fav ? 'Favorite. Tap to remove' : 'Add to favorites'} onPress={onFav} paper={paper} at={{ left: bx - 30 - (onShare ? 100 : 50), top: ABOVE + sheetH + 2 }} />
+          {onShare && <Icon bare d={SHARE} label="Share" onPress={onShare} paper={paper} at={{ left: bx - 80, top: ABOVE + sheetH + 2 }} />}
+        </>
+      )}
     </View>
   );
 }

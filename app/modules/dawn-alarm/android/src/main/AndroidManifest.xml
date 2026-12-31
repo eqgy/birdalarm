@@ -21,6 +21,10 @@
       android:exported="false" />
 
     <receiver
+      android:name="expo.modules.dawnalarm.TimerCancelReceiver"
+      android:exported="false" />
+
+    <receiver
       android:name="expo.modules.dawnalarm.BootReceiver"
       android:directBootAware="true"
       android:exported="false">

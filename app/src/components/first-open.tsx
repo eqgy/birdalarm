@@ -4,7 +4,7 @@
  * Every page starts filled in, so you can go straight through. Nothing is set on the phone, or
  * asked of you, until the last one.
  */
-import { Image } from 'expo-image';
+
 import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, BackHandler, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,18 +12,24 @@ import Svg, { Circle, G, Line, Path } from 'react-native-svg';
 
 import type { AlarmRule } from '@shared/types';
 
-import { DayCircles, NextTicket, SIDE_BUTTONS_STOP, SNOOZE_OPTIONS, Stepper, STOPPERS } from '@/components/journal/alarm-bits';
+import { DayCircles, NextTicket, SNOOZE_OPTIONS, Stepper } from '@/components/journal/alarm-bits';
 import { BirdFigure, figureSize, SPARROW } from '@/components/journal/bird-shapes';
-import { Choice, Dots, Hand, LabelTape, MaskingTape } from '@/components/journal/bits';
+import { Choice, Dots, LabelTape, MaskingTape } from '@/components/journal/bits';
 import { NameCollage } from '@/components/journal/collage';
 import { useReduceMotion } from '@/components/journal/motion';
 import { FONT, type Paper } from '@/components/journal/paper';
 import { useScreen } from '@/components/journal/screen';
 import { Text } from '@/components/journal/text';
 import { useDayPaper } from '@/components/journal/use-day-paper';
-import { Press, Toggle } from '@/components/ui';
-import { birdById, focusOf, photoFor, REGION_NAMES } from '@/data/birds';
+import { Press } from '@/components/ui';
+import { birdById, photoFor, REGION_NAMES } from '@/data/birds';
 import { useStore } from '@/state/store';
+import { SideButtonChoice } from '@/components/journal/side-button';
+import { FocusImage } from '@/components/journal/focus-image';
+import { previewRing, RingWarning } from '@/components/journal/ring-warning';
+import { missingChecks, useRingChecks } from '@/state/ring-checks';
+import { previewVariant } from '@/components/journal/preview-variant';
+import { SetupFlow, type SetupLook } from '@/components/setup-flow';
 
 const STEPS = ['when', 'snooze', 'reading', 'where'];
 /** The page after the four steps. */
@@ -31,8 +37,12 @@ const DONE = STEPS.length;
 
 export function FirstOpen() {
   const { ready, settings } = useStore();
-  if (!ready || settings.regionConfirmed) return null;
-  return <Pages />;
+  const [finished, setFinished] = useState(false);
+  // On web, ?setup=N shows the pages again whatever's saved, to compare looks.
+  const look = previewVariant('setup', 3);
+  const forced = previewVariant('setup', -1) >= 0;
+  if (!ready || finished || (settings.regionConfirmed && !forced)) return null;
+  return look === 0 ? <Pages /> : <SetupFlow look={look as SetupLook} onDone={() => setFinished(true)} />;
 }
 
 function Pages() {
@@ -164,8 +174,8 @@ function Card({ paper, children }: { paper: Paper; children: ReactNode }) {
 }
 
 /** Whether this phone tells the time with AM and PM. */
-const twelveHour = () => !new Date(2000, 0, 1, 13).toLocaleTimeString(undefined, { hour: 'numeric' }).includes('13');
-const pad = (n: number) => String(n).padStart(2, '0');
+export const twelveHour = () => !new Date(2000, 0, 1, 13).toLocaleTimeString(undefined, { hour: 'numeric' }).includes('13');
+export const pad = (n: number) => String(n).padStart(2, '0');
 
 function useMainAlarm() {
   const { settings, updateRule } = useStore();
@@ -218,7 +228,9 @@ function Snooze({ paper }: { paper: Paper }) {
   const [rule] = useMainAlarm();
   const minutes = settings.snoozeMinutes;
   const short = twelveHour();
-  const small = useScreen().height < 700;
+  const screen = useScreen();
+  const small = screen.height < 700;
+  const screenW = screen.width;
   const at = (n: number) => {
     const total = ((rule?.hour ?? 6) * 60 + (rule?.minute ?? 45) + n * minutes) % 1440;
     const h = Math.floor(total / 60);
@@ -253,26 +265,9 @@ function Snooze({ paper }: { paper: Paper }) {
         </View>
       </Card>
       {minutes > 0 && !small && <Text style={[styles.aside, { color: paper.accent }]}>snooze as often as you like</Text>}
-      {SIDE_BUTTONS_STOP ? (
-        <View style={styles.stopRow}>
-          <View style={{ flex: 1 }}>
-            <Hand paper={paper}>side buttons</Hand>
-            <Text style={[styles.stopNote, { color: paper.ink }]}>Press volume or power to turn the alarm off.</Text>
-          </View>
-        </View>
-      ) : minutes > 0 && (
-        <View style={styles.stopRow}>
-          <View style={{ flex: 1 }}>
-            <Hand paper={paper}>stop snoozes too</Hand>
-            <Text style={[styles.stopNote, { color: paper.ink }]}>
-              {settings.stopSnoozes
-                ? `${STOPPERS} snooze. Tap “I’m up” to turn the alarm off.`
-                : `${STOPPERS} turn the alarm off.`}
-            </Text>
-          </View>
-          <Toggle paper={paper} label="Stop snoozes too" value={settings.stopSnoozes} onChange={(stopSnoozes) => update({ stopSnoozes })} />
-        </View>
-      )}
+      {minutes > 0 && (
+          <SideButtonChoice paper={paper} snoozes={settings.stopSnoozes} onChange={(stopSnoozes) => update({ stopSnoozes })} width={screenW - 88} />
+        )}
     </>
   );
 }
@@ -319,7 +314,7 @@ function Reading({ paper }: { paper: Paper }) {
 }
 
 /** Birds you're likely to have heard, to show what "your region" means. */
-const NEIGHBOURS: Record<string, { id: string; name: string }[]> = {
+export const NEIGHBOURS: Record<string, { id: string; name: string }[]> = {
   'north-america': [
     { id: 'northern-cardinal', name: 'cardinal' },
     { id: 'american-robin', name: 'robin' },
@@ -356,7 +351,7 @@ function Where({ paper, onChosen }: { paper: Paper; onChosen: () => void }) {
                   accessibilityLabel={birdById(n.id)?.commonName}
                   style={[styles.snap, { backgroundColor: paper.dark ? '#E2DDD3' : '#FFFFFF', boxShadow: `0 4px 10px ${paper.shadowStrong}`, transform: [{ translateY: [8, -4, 8][i]! }, { rotate: ['-6deg', '2deg', '6deg'][i]! }] }]}>
                   <View style={styles.snapPhoto}>
-                    {photo && <Image source={photo.source} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={focusOf(photo.credit)} />}
+                    {photo && <FocusImage source={photo.source} style={StyleSheet.absoluteFill} focus={photo.credit} />}
                   </View>
                   <Text maxFontSizeMultiplier={1.15} numberOfLines={1} adjustsFontSizeToFit style={styles.snapName}>{n.name}</Text>
                 </View>
@@ -392,9 +387,11 @@ function Where({ paper, onChosen }: { paper: Paper; onChosen: () => void }) {
 function AllSet({ paper, width }: { paper: Paper; width: number }) {
   const { queue } = useStore();
   const next = queue.upcoming[0];
+  const ring = useRingChecks();
+  const checks = previewRing()?.checks ?? ring.checks;
   return (
     <>
-      <Text maxFontSizeMultiplier={1.3} accessibilityRole="header" style={[styles.allSet, { color: paper.ink }]}>you’re all set</Text>
+      <Text maxFontSizeMultiplier={1.3} accessibilityRole="header" style={[styles.allSet, { color: paper.ink }]}>{missingChecks(checks).length ? 'almost set' : 'you’re all set'}</Text>
       <View style={styles.perch}>
         <BirdFigure shape={SPARROW} length={190} color={paper.ink} />
         <View style={[styles.wire, { backgroundColor: paper.ink2 }]} />
@@ -402,9 +399,16 @@ function AllSet({ paper, width }: { paper: Paper; width: number }) {
       {next ? (
         <>
           <NextTicket fireAt={next.fireAt} paper={paper} width={width} />
-          <Text style={[styles.aside, { color: paper.ink2 }]}>
-            {Platform.OS === 'android' ? 'say yes if your phone asks to send notifications' : 'your phone will ask to allow alarms'}
-          </Text>
+          {checks && missingChecks(checks).length > 0 ? (
+            // Android: make sure the alarm will be able to show itself and its Stop button.
+            <View style={{ marginTop: 24 }}>
+              <RingWarning paper={paper} checks={checks} open={ring.open} look={3} />
+            </View>
+          ) : (
+            <Text style={[styles.aside, { color: paper.ink2 }]}>
+              {Platform.OS === 'android' ? 'say yes if your phone asks to send notifications' : 'your phone will ask to allow alarms'}
+            </Text>
+          )}
         </>
       ) : (
         <Text style={[styles.aside, { color: paper.ink2 }]}>no alarm yet. you can add one on the Alarms page.</Text>

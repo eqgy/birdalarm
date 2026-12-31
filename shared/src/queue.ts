@@ -72,11 +72,11 @@ export function planTopUp(prev: QueueState, rules: readonly AlarmRule[], ctx: To
   const fired = [...prev.fired, ...justFired].sort((a, b) => a.fireAt - b.fireAt).slice(-FIRED_HISTORY);
 
   // 2. Work out which alarms *should* exist now: main window first, then backups.
-  interface Wanted { ruleId: string; fireAt: number; localDate: string; backup: boolean }
+  interface Wanted { ruleId: string; fireAt: number; localDate: string; hour: number; minute: number; backup: boolean }
   const wanted = new Map<string, Wanted>();
   for (const rule of rules) {
     nextOccurrences(rule, ctx.now, size + backups, ctx.timeZone).forEach((occ, i) => {
-      wanted.set(alarmId(rule.id, occ.localDate), { ruleId: rule.id, ...occ, backup: i >= size });
+      wanted.set(alarmId(rule.id, occ.localDate), { ruleId: rule.id, ...occ, hour: rule.hour, minute: rule.minute, backup: i >= size });
     });
   }
 
@@ -92,7 +92,7 @@ export function planTopUp(prev: QueueState, rules: readonly AlarmRule[], ctx: To
       : w?.backup
         ? a.birdId === backupBird
         : library.has(a.birdId) && !ctx.blocked.has(a.birdId);
-    if (w && w.fireAt === a.fireAt && w.backup === !!a.backup && birdOk) {
+    if (w && w.fireAt === a.fireAt && w.hour === a.hour && w.minute === a.minute && w.backup === !!a.backup && birdOk) {
       keep.push(a);
       wanted.delete(a.id);
     } else {
@@ -104,7 +104,7 @@ export function planTopUp(prev: QueueState, rules: readonly AlarmRule[], ctx: To
   let deck = prev.deck;
   const schedule: ScheduledAlarm[] = [];
   for (const [id, w] of [...wanted].sort((x, y) => x[1].fireAt - y[1].fireAt)) {
-    const base = { id, ruleId: w.ruleId, fireAt: w.fireAt, localDate: w.localDate };
+    const base = { id, ruleId: w.ruleId, fireAt: w.fireAt, localDate: w.localDate, hour: w.hour, minute: w.minute };
     const dated = ctx.birdForDate?.(w.localDate, w.ruleId);
     if (dated !== undefined) {
       schedule.push({ ...base, birdId: dated, ...(w.backup ? { backup: true } : {}) });
@@ -119,6 +119,12 @@ export function planTopUp(prev: QueueState, rules: readonly AlarmRule[], ctx: To
 
   const upcoming = [...keep, ...schedule].sort((a, b) => a.fireAt - b.fireAt);
   return { state: { deck, upcoming, fired }, schedule, cancel };
+}
+
+/** The date and time on the phone's clock that an alarm was set for. No time zone, no timestamp. */
+export function wallClock(a: ScheduledAlarm) {
+  const [year, month, day] = a.localDate.split("-").map(Number) as [number, number, number];
+  return { year, month, day, hour: a.hour, minute: a.minute };
 }
 
 /** Which bird a given alarm played (or will play). Used for the "Who woke you up" card. */

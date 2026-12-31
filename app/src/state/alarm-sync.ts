@@ -7,11 +7,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
+import { inOrder } from '@shared/in-order';
+import { wallClock } from '@shared/queue';
 import type { ScheduledAlarm } from '@shared/types';
 
 import { birdById, recordingFor } from '@/data/birds';
 
-import { DawnAlarm, type AlarmAuthorization } from '../../modules/dawn-alarm';
+import { DawnAlarm, type AlarmAuthorization, type AlarmRequest } from '../../modules/dawn-alarm';
+
+// One at a time: two overlapping runs could leave an alarm from the older list on the phone.
+const replaceAll = inOrder((alarms: AlarmRequest[]) => DawnAlarm!.replaceAll(alarms));
 
 export type AlarmSyncStatus =
   | { kind: 'unavailable' }
@@ -40,10 +45,11 @@ export function useAlarmSync(upcoming: ScheduledAlarm[], ready: boolean, snoozeM
     if (sig === last.current && attempt === 0) return;
     let cancelled = false;
     setStatus({ kind: 'syncing' });
-    DawnAlarm.replaceAll(
+    replaceAll(
       upcoming.map((a) => ({
         id: a.id,
         fireAt: a.fireAt,
+        ...wallClock(a),
         // The alarm's title is the bird's name, so you see who's singing when it rings. In guess
         // mode it gives nothing away: no name, and no id to find a photo with.
         title: guess ? 'Who is this?' : (birdById(a.birdId)?.commonName ?? 'Good morning'),

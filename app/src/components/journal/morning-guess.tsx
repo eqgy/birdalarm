@@ -2,7 +2,7 @@
  * Guess mode, on the morning an alarm has rung: the bird sings and you say who it was before the
  * page about it opens. Right first time, for a bird that's woken you before, earns a gold star.
  */
-import { Image } from 'expo-image';
+
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { goldEarned, starFor } from '@shared/quiz';
 import type { ScheduledAlarm } from '@shared/types';
 
-import { birdById, focusOf, photoFor } from '@/data/birds';
+import { birdById, photoFor } from '@/data/birds';
 import { useStore } from '@/state/store';
 
 import { Signature } from './app-name';
@@ -21,6 +21,7 @@ import { FONT } from './paper';
 import { StarMark } from './star';
 import { Text } from './text';
 import { useDayPaper } from './use-day-paper';
+import { FocusImage } from '@/components/journal/focus-image';
 
 export function MorningGuess({ alarm }: { alarm: ScheduledAlarm }) {
   const { library, settings, update } = useStore();
@@ -49,7 +50,7 @@ export function MorningGuess({ alarm }: { alarm: ScheduledAlarm }) {
           <View style={styles.reveal} accessibilityLiveRegion="polite">
             <Hand paper={paper}>{right ? 'you got it!' : 'it was the'}</Hand>
             <View style={[styles.face, { borderColor: paper.card }]}>
-              {photo && <Image source={photo.source} style={{ flex: 1 }} contentFit="cover" contentPosition={focusOf(photo.credit)} />}
+              {photo && <FocusImage source={photo.source} style={{ flex: 1 }} focus={photo.credit} />}
             </View>
             <Text style={[styles.name, { color: paper.ink }]}>{bird.commonName}</Text>
             {right && star && (

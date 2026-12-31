@@ -1,0 +1,92 @@
+APP STORE CONNECT — Warble Awake
+================================
+Bundle ID: io.github.dawnchorus.app
+Version:   1.0.0
+Platform:  iOS 26.0+
+
+NAME (max 30 chars)
+-------------------
+Warble Awake
+
+SUBTITLE (max 30 chars)
+-----------------------
+Wake to birdsong each morning
+
+DESCRIPTION (max 4000 chars)
+-----------------------------
+Warble Awake wakes you with a different birdsong every morning — a natural, unhurried alternative to the standard alarm.
+
+Each day brings a new bird. You'll see its photo, read a fact about it, and learn what to listen for, where to find it, and what it looks like in the field.
+
+FEATURES
+
+• A new bird each morning — robin, wood thrush, cardinal, chickadee, and dozens more
+• Real field recordings, not synthesised sounds
+• Detailed bird profiles: field marks, song description, habitat, range, and size comparison
+• Set the time and days that work for you
+• Gentle snooze — the same bird sings again a few minutes later
+• Half asleep? The side button and Stop just snooze. Tap "I'm up" to turn the alarm off (you can change this)
+• Guess mode: hide the bird until you've guessed it from its song
+• A journal of the birds you've met, with practice rounds and a weekly recap
+
+BIRDS INCLUDED
+
+125 birds from North America and Europe, including robins, thrushes, sparrows, warblers, finches, wrens, orioles, owls, and more.
+
+ABOUT THE RECORDINGS
+
+Every song is a real recording of a real bird, shared under an open licence. Credits are in the app.
+
+PRIVACY
+
+No account required. No ads. No tracking. All your alarm settings stay on your device.
+
+PROMOTIONAL TEXT (max 170 chars — can update without new build)
+---------------------------------------------------------------
+A different bird wakes you every morning. Real songs, real birds, real field recordings.
+
+KEYWORDS (max 100 chars, comma-separated)
+-----------------------------------------
+birdsong,alarm,bird,nature,morning,dawn,wren,robin,thrush,cardinal,sparrow,warbler,wake
+
+SUPPORT URL
+-----------
+(add before submission: a public page where people can reach you)
+
+PRIVACY POLICY URL
+------------------
+(add before submission)
+
+CATEGORIES
+----------
+Primary:   Lifestyle
+Secondary: Education
+
+AGE RATING
+----------
+4+  (no objectionable content)
+
+WHAT'S NEW (v1.0.0)
+--------------------
+First release. 125 birds. Real field recordings. Gentle birdsong alarms.
+
+
+SCREENSHOT NOTES
+----------------
+DO NOT UPLOAD AS IS: these are drawn mockups, not captures of the app.
+Replace them with real screenshots from a TestFlight build before a public release.
+Size: 1320 × 2868 (iPhone 6.9" Display). The app also supports iPad, so iPad
+screenshots are needed too.
+Apple will auto-scale for smaller iPhones — no other sizes required.
+
+Files in store/screenshots/final/:
+  01-today-wood-thrush.png  — Today screen: Wood Thrush
+  02-today-cardinal.png     — Today screen: Northern Cardinal
+  03-alarms.png             — Alarms screen
+  04-detail-robin.png       — Detail view: American Robin
+  05-variety.png            — 6-bird variety grid with marketing copy
+
+APP ICON
+--------
+1024 × 1024 RGB PNG: app/assets/images/icon.png (wren postmark design)
+(App Store Connect auto-generates all sizes from this file via EAS build)

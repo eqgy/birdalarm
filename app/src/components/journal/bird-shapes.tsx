@@ -47,13 +47,35 @@ export function figureSize(shape: BirdShape, length: number) {
   return { width: shape.box[2] * k, height: shape.box[3] * k };
 }
 
-export function BirdFigure({ shape, length, color }: { shape: BirdShape; length: number; color: string }) {
+/**
+ * How the figure is drawn: solid ink; a pencil outline; a paper cut-out with a shadow under it
+ * (`fill` is the paper, `color` the shadow and legs); or a pale rubber-stamp print.
+ */
+export type FigureLook = 'ink' | 'outline' | 'cutout' | 'stamp';
+
+export function BirdFigure({ shape, length, color, look = 'ink', fill }: {
+  shape: BirdShape; length: number; color: string; look?: FigureLook; fill?: string;
+}) {
   const [x, y, w, h] = shape.box;
+  // Drawing units per point on screen, so lines keep the same weight at any size.
+  const pt = shape.span / length;
+  const flip = shape.mirror ? `translate(${2 * x + w} 0) scale(-1 1)` : undefined;
+  const legs = <Path d={shape.legs} fill="none" stroke={color} strokeWidth={look === 'outline' ? Math.min(shape.legWidth, 1.6 * pt) : shape.legWidth} strokeLinecap="round" strokeLinejoin="round" />;
   return (
-    <Svg {...figureSize(shape, length)} viewBox={`${x} ${y} ${w} ${h}`}>
-      <G transform={shape.mirror ? `translate(${2 * x + w} 0) scale(-1 1)` : undefined}>
-        <Path d={shape.legs} fill="none" stroke={color} strokeWidth={shape.legWidth} strokeLinecap="round" strokeLinejoin="round" />
-        <Path d={shape.body} fill={color} />
+    <Svg {...figureSize(shape, length)} viewBox={look === 'ink' ? `${x} ${y} ${w} ${h}` : `${x - 3 * pt} ${y - 3 * pt} ${w + 6 * pt} ${h + 6 * pt}`} opacity={look === 'stamp' ? 0.62 : 1}>
+      <G transform={flip}>
+        {look === 'cutout' && <Path d={shape.body} fill={color} opacity={0.35} transform={`translate(${1.5 * pt} ${2 * pt})`} />}
+        {legs}
+        {look === 'outline' ? (
+          <Path d={shape.body} fill="none" stroke={color} strokeWidth={1.6 * pt} strokeLinejoin="round" />
+        ) : look === 'stamp' ? (
+          <>
+            <Path d={shape.body} fill={color} opacity={0.55} />
+            <Path d={shape.body} fill="none" stroke={color} strokeWidth={1.4 * pt} strokeDasharray={`${3 * pt} ${1.5 * pt}`} />
+          </>
+        ) : (
+          <Path d={shape.body} fill={look === 'cutout' ? (fill ?? color) : color} />
+        )}
       </G>
     </Svg>
   );

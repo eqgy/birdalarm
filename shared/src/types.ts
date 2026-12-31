@@ -41,6 +41,9 @@ export interface ScheduledAlarm {
   fireAt: number;
   /** Local calendar date it fires on, "YYYY-MM-DD". */
   localDate: string;
+  /** The wall-clock time it was set for, 0-23 and 0-59. The iPhone schedules from these, not from fireAt. */
+  hour: number;
+  minute: number;
   birdId: string;
   /**
    * Backup alarms cover the days after the main queue, in case the app isn't opened.

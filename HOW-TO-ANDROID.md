@@ -36,6 +36,12 @@ Set an alarm a few minutes ahead each time.
 - [ ] **Snooze** brings it back after the snooze time.
 - [ ] A volume button snoozes it (with "stop snoozes too" on).
 - [ ] **I'm up** turns it off and opens the app.
+- [ ] It starts barely audible and takes about 45 seconds to reach full alarm volume.
+- [ ] The notification always has a **Stop** button, and it works.
+- [ ] With the screen off or another app open, a volume button stops it, and so does the power button.
+- [ ] Turn off full-screen alerts (Settings › Apps › Warble Awake › Notifications, or "Full screen intents" on Android 14): it still rings, the screen turns on, and volume, power and Stop all stop it. The Alarms page shows a red warning.
+- [ ] Turn off notifications: the Alarms page shows the warning, and its button opens the right settings page.
+- [ ] Leave it ringing: it stops by itself after 5 minutes and leaves a quiet "stopped by itself" note.
 - [ ] It still rings after you restart the phone without opening the app.
 - [ ] It rings overnight. Some makers (Xiaomi, Huawei, OnePlus) stop apps to save battery. If it doesn't ring, set Warble Awake's battery use to "Unrestricted" in the phone's settings.
 

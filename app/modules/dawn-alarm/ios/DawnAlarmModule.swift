@@ -23,12 +23,23 @@ struct DawnAlarmMetadata: AlarmMetadata {
   var birdName: String = ""
   /// The bird's id, which is also the name of its photo in the widget's assets.
   var birdId: String = ""
+  /// "timer" for a timer; empty for a morning alarm.
+  var kind: String = ""
+  /// A timer's name, e.g. "Pasta".
+  var label: String = ""
+  /// Which Lock Screen layout a timer uses (1, 2 or 3).
+  var look: Int = 1
 }
 
 struct AlarmRequest: Record {
   @Field var id: String = ""
-  /// Epoch milliseconds.
-  @Field var fireAt: Double = 0
+  /// The date and time on the phone's clock (month 1-12, hour 0-23). The alarm is set from these,
+  /// in the phone's own time zone, never from a timestamp worked out elsewhere.
+  @Field var year: Int = 0
+  @Field var month: Int = 0
+  @Field var day: Int = 0
+  @Field var hour: Int = 0
+  @Field var minute: Int = 0
   /// Title shown on the Lock Screen and in the Dynamic Island.
   @Field var title: String = "Good morning"
   /// Exact filename of a sound in the app bundle, e.g. "american-robin.caf". Nil = system sound.
@@ -40,6 +51,16 @@ struct AlarmRequest: Record {
   @Field var snoozeMinutes: Double = 0
   /// Whether Stop and the side button snooze, leaving "I'm up" to turn the alarm off.
   @Field var stopSnoozes: Bool = false
+}
+
+struct TimerRequest: Record {
+  @Field var id: String = ""
+  @Field var seconds: Double = 0
+  @Field var label: String = ""
+  @Field var birdName: String = ""
+  @Field var birdId: String = ""
+  @Field var sound: String? = nil
+  @Field var look: Int = 1
 }
 
 /// Some alarms were set and some weren't. The message says how many, and why the first one failed.
@@ -56,6 +77,11 @@ final class AlarmKitDeniedException: Exception {
 public class DawnAlarmModule: Module {
   public func definition() -> ModuleDefinition {
     Name("DawnAlarm")
+
+    // The first launch of a new build clears whatever an older build left on the phone.
+    OnCreate {
+      Self.cancelAlarmsFromOtherBuilds()
+    }
 
     /// "notDetermined" | "authorized" | "denied"
     AsyncFunction("authorizationStatus") { () -> String in
@@ -88,7 +114,10 @@ public class DawnAlarmModule: Module {
       var failed = 0
       var firstFailure = ""
       for request in alarms {
-        let date = Date(timeIntervalSince1970: request.fireAt / 1000)
+        guard let date = Self.localDate(request) else {
+          failed += 1
+          continue
+        }
         guard date > now else { continue }
         do {
           try await Self.schedule(request, at: date)
@@ -120,11 +149,59 @@ public class DawnAlarmModule: Module {
       }
     }
 
+    /// A timer is an AlarmKit countdown, like a snooze: replaceAll() leaves it alone while it runs.
+    AsyncFunction("startTimer") { (timer: TimerRequest) async throws in
+      var state = AlarmManager.shared.authorizationState
+      if state == .notDetermined {
+        state = try await AlarmManager.shared.requestAuthorization()
+      }
+      guard state == .authorized else { throw AlarmKitDeniedException() }
+      let id = uuid(for: "timer:" + timer.id)
+      try? AlarmManager.shared.cancel(id: id)
+      try await DawnScheduler.scheduleTimer(id: id, request: timer)
+    }
+
+    AsyncFunction("cancelTimer") { (id: String) in
+      try? AlarmManager.shared.cancel(id: uuid(for: "timer:" + id))
+    }
+
     AsyncFunction("cancelAll") { () throws in
       for existing in try AlarmManager.shared.alarms {
         try? AlarmManager.shared.cancel(id: existing.id)
       }
     }
+  }
+
+  private static let buildKey = "dawnAlarmBuild"
+
+  /// iOS keeps alarms across app updates, so an older build's alarms would still ring. When the
+  /// version or build number changes, cancel them all. One that's ringing or counting down (a snooze or a
+  /// timer) is left alone: this launch may be from pressing Snooze on it. The app then sets its
+  /// alarms afresh.
+  private static func cancelAlarmsFromOtherBuilds() {
+    let info = Bundle.main.infoDictionary
+    let build = "\(info?["CFBundleShortVersionString"] ?? "")-\(info?["CFBundleVersion"] ?? "")"
+    guard UserDefaults.standard.string(forKey: buildKey) != build else { return }
+    do {
+      for alarm in try AlarmManager.shared.alarms
+      where alarm.state != .alerting && alarm.state != .countdown {
+        try AlarmManager.shared.cancel(id: alarm.id)
+      }
+      UserDefaults.standard.set(build, forKey: buildKey)
+    } catch {
+      // Left unmarked, so the next launch tries again.
+    }
+  }
+
+  /// When the phone's clock next reads this date and time. A time skipped by spring-forward comes
+  /// out an hour later; one that happens twice in the autumn is the first.
+  private static func localDate(_ request: AlarmRequest) -> Date? {
+    guard request.year > 0 else { return nil }
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = .current
+    return calendar.date(from: DateComponents(
+      year: request.year, month: request.month, day: request.day,
+      hour: request.hour, minute: request.minute))
   }
 
   private static func schedule(_ request: AlarmRequest, at date: Date) async throws {

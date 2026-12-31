@@ -14,11 +14,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, G, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { type Focus, focusOf } from '@/data/birds';
+import { type Focus } from '@/data/birds';
 
 import { MaskingTape, useSvgId } from './bits';
 import { FONT, hashStr, seeded, type Paper } from './paper';
 import { Text } from './text';
+import { previewVariant } from './preview-variant';
+import { FocusImage } from '@/components/journal/focus-image';
 
 const CREASES = [
   require('../../../assets/paper/crease-0.png'),
@@ -187,7 +189,7 @@ export const toPath = (pts: Pt[], dx = 0, dy = 0) =>
   'M' + pts.map(([x, y]) => `${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}`).join(' L') + ' Z';
 
 export function Clipping({
-  date, birdId, width: W, height: SH = SHEET_H, photo, focus, caption, credit, paper, still, alt, onPress,
+  date, birdId, width: W, height: SH = SHEET_H, photo, focus, caption, credit, paper, still, alt, onPress, captionRoom = 30,
 }: {
   date: string;
   birdId: string;
@@ -201,8 +203,14 @@ export function Clipping({
   still: boolean;
   alt: string;
   onPress: () => void;
+  /** Room the caption leaves on its right for the buttons over that corner. */
+  captionRoom?: number;
 }) {
   const key = `${date}/${birdId}`;
+  // Where the credit shows once the "i" is tapped (?credit=): 1 a strip over the photo, 2 in place of
+  // the caption, 3 a paper tag above the "i".
+  const creditLook = previewVariant('credit', 3);
+  const [showCredit, setShowCredit] = useState(false);
   const [t, setT] = useState(() => (opened.has(key) ? END : 0));
   const raf = useRef(0);
   const clipId = useSvgId('outside');
@@ -271,13 +279,36 @@ export function Clipping({
         style={StyleSheet.absoluteFill}>
         <View style={[StyleSheet.absoluteFill, styles.sheet]}>
           <View style={styles.photo}>
-            {photo && <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={focusOf(focus)} />}
+            {photo && <FocusImage source={photo} style={StyleSheet.absoluteFill} focus={focus} />}
             {/* Newsprint takes the colour out of a photo and warms it. */}
             <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(176,136,80,0.07)' }]} />
             <Halftone />
+            {credit && settled && (
+              <>
+                {showCredit && creditLook === 3 && (
+                  <View style={[styles.creditTag, { maxWidth: W - 44, boxShadow: `0 3px 8px ${paper.shadowStrong}` }]}>
+                    <Text maxFontSizeMultiplier={1.3} style={styles.creditTagText}>Photo: {credit}</Text>
+                  </View>
+                )}
+                {/* The photo's credit, behind a small "i" on the photo's corner. */}
+                <Pressable
+                  onPress={() => setShowCredit((v) => !v)}
+                  hitSlop={12}
+                  accessibilityRole="button"
+                  accessibilityLabel={showCredit ? 'Hide photo credit' : `Photo credit: ${credit}`}
+                  style={[styles.info, showCredit && { backgroundColor: '#27221C' }]}>
+                  <Text maxFontSizeMultiplier={1} style={[styles.infoText, showCredit && { color: '#FFFFFF' }]}>i</Text>
+                </Pressable>
+              </>
+            )}
+            {credit && showCredit && creditLook === 1 && (
+              <View style={styles.creditStrip}>
+                <Text maxFontSizeMultiplier={1.3} style={styles.creditStripText}>Photo: {credit}</Text>
+              </View>
+            )}
           </View>
-          <Text maxFontSizeMultiplier={1.15} style={styles.caption}>
-            {caption} {credit ? <Text style={{ fontFamily: FONT.news }}>Photo: {credit}</Text> : null}
+          <Text maxFontSizeMultiplier={1.15} numberOfLines={2} style={[styles.caption, { paddingRight: captionRoom }]}>
+            {credit && showCredit && creditLook === 2 ? <Text style={{ fontFamily: FONT.news }}>Photo: {credit}</Text> : caption}
           </Text>
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: mix(wf, 'wrap') }]}>
             <Veil />
@@ -327,4 +358,10 @@ const styles = StyleSheet.create({
   photo: { flex: 1, overflow: 'hidden', backgroundColor: '#D9D1C0' },
   // Stops short of the play button, which sits on this corner.
   caption: { marginTop: 6, paddingRight: 30, fontFamily: FONT.newsItalic, fontSize: 11, lineHeight: 13, color: '#27221C' },
+  info: { position: 'absolute', zIndex: 2, left: 6, bottom: 6, width: 22, height: 22, borderRadius: 11, backgroundColor: 'rgba(250,246,236,0.88)', alignItems: 'center', justifyContent: 'center' },
+  infoText: { color: '#27221C', fontFamily: FONT.serifItalic, fontSize: 15, lineHeight: 18 },
+  creditStrip: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingVertical: 6, paddingLeft: 34, paddingRight: 10, backgroundColor: 'rgba(20,16,12,0.74)' },
+  creditStripText: { color: '#FFFFFF', fontFamily: FONT.sans, fontSize: 11, lineHeight: 14 },
+  creditTag: { position: 'absolute', left: 6, bottom: 34, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: '#FBF6EA', transform: [{ rotate: '-1.5deg' }] },
+  creditTagText: { color: '#27221C', fontFamily: FONT.sans, fontSize: 11, lineHeight: 14 },
 });
