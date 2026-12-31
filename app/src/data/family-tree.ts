@@ -28,7 +28,7 @@ export const FAMILY_TREE: Branch = {
       name: 'Everyone else',
       branches: [
         { name: 'Pigeons and doves' },
-        { name: 'Hummingbirds' },
+        { name: 'Nightjars and hummingbirds', branches: [{ name: 'Nightjars' }, { name: 'Hummingbirds' }] },
         { name: 'Cranes' },
         { name: 'Plovers' },
         { name: 'Water birds', branches: [{ name: 'Loons' }, { name: 'Cormorants' }, { name: 'Herons' }] },
@@ -38,7 +38,10 @@ export const FAMILY_TREE: Branch = {
             {
               name: 'Owls and woodpeckers',
               note: 'Surprisingly, closer to each other than to songbirds.',
-              branches: [{ name: 'Owls' }, { name: 'Woodpeckers' }],
+              branches: [
+                { name: 'Owls and barn owls', branches: [{ name: 'Owls' }, { name: 'Barn owls' }] },
+                { name: 'Woodpeckers' },
+              ],
             },
             {
               name: 'Perching birds',
@@ -108,6 +111,7 @@ export const LOOKALIKE_FAMILY: Record<string, string> = {
   'Golden-crowned Sparrow': 'New World sparrows',
   "Lincoln's Sparrow": 'New World sparrows',
   'Vesper Sparrow': 'New World sparrows',
+  'Lark Bunting': 'New World sparrows',
   'Bay-breasted Warbler': 'New World warblers',
   'Black-throated Gray Warbler': 'New World warblers',
   'Blackburnian Warbler': 'New World warblers',
@@ -157,7 +161,9 @@ export const LOOKALIKE_FAMILY: Record<string, string> = {
   'Mallard': 'Ducks',
   'Loggerhead Shrike': 'Shrikes',
   'Long-billed Thrasher': 'Mockingbirds and thrashers',
+  'Lesser Nighthawk': 'Nightjars',
   'Long-eared Owl': 'Owls',
+  'Short-eared Owl': 'Owls',
   'Spotted Owl': 'Owls',
   'Western Screech Owl': 'Owls',
   'Mistle Thrush': 'Thrushes',
@@ -166,6 +172,7 @@ export const LOOKALIKE_FAMILY: Record<string, string> = {
   'Varied Thrush': 'Thrushes',
   'Western Bluebird': 'Thrushes',
   'Pacific Wren': 'Wrens',
+  'Rock Wren': 'Wrens',
   'Sedge Wren': 'Wrens',
   'Red-throated Loon': 'Loons',
   'Semipalmated Plover': 'Plovers',
